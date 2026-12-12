@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "m-tools-subscription-proxy",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  // Same-origin route: the page calls /api/fetch without CORS ever
+  // entering the picture; everything else on the zone keeps flowing to
+  // GitHub Pages.
+  "routes": [
+    {
+      "pattern": "sdttttt.online/api/fetch",
+      "zone_name": "sdttttt.online",
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
+}

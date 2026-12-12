@@ -91,6 +91,9 @@ m-tools/
 │   │                     #   typecheck/test）→ build（darwin universal / windows amd64 安装包）
 │   │                     #   → release（tag 触发）
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
+├── worker/               # ⭐ 订阅拉取代理（Cloudflare Worker，自选部署）：worker.ts +
+│                         #   wrangler.jsonc（同域路由 sdttttt.online/api/fetch）+ README（部署步骤）；
+│                         #   同源调用无 CORS，凭据只经用户自己的 Cloudflare 账号
 └── THIRD-PARTY-NOTICES.md
 ```
 
@@ -230,9 +233,11 @@ m-tools/
   v2ray 输出 base64 包裹的逐行链接；不支持项逐节点进 `skipped`（含原因），不静默丢弃。
 - `convertSubscription(text, from, to)`（from 支持 `auto` → detect）；`sniffSubscription`
   空/纯空白返回 `null`（旧 Go 版回退 v2ray，此处收窄——页面自行提示）。
-- **拉取**（`fetch.ts`）：浏览器 fetch，15s `AbortSignal.timeout`、流式读取 16MB 封顶、仅
-  http/https、非 200 抛中文状态错误；**CORS 失败抛引导文案**（提示下载后粘贴/上传）——订阅
-  站几乎不带 CORS 头，公共代理会泄露订阅凭据，禁用。页面另有"上传订阅文件"入口兜底。
+- **拉取**（`fetch.ts`，两级降级）：15s `AbortSignal.timeout`、流式读取 16MB 封顶、仅
+  http/https、非 200 抛中文状态错误。① 先直连（带 CORS 头的订阅站零依赖直用）；② CORS
+  拦截（TypeError）→ 走**同源代理** `/api/fetch`（Cloudflare Worker，`worker/`，自选部署——
+  同源调用无 CORS，凭据只经用户自己的账号，绝不使用公共代理）；③ 两者皆失败 → 引导
+  粘贴/上传。Worker 只接受 `Sec-Fetch-Site: same-origin` 的请求（防开放代理滥用）。
 - 输出 nodeNames 供快速复制；结果卡统计（总数 = 节点 + 跳过）在页面本地推导。
 - YAML 用 js-yaml@5；base64 自写 TextEncoder 版（非 latin1 安全，标准 + URL-safe 字母表）；
   JSON 用原生（对象插入序保序）。

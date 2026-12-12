@@ -3,6 +3,7 @@ node_modules/
 /build/
 /.mygo/
 /.agents/
+/.wrangler/
 mygo_windows_*.syso
 /m-tools
 /m-tools.exe
