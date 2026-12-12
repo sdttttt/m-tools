@@ -3,12 +3,12 @@
   "name": "m-tools-subscription-proxy",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  // Same-origin route: the page calls /api/fetch without CORS ever
-  // entering the picture; everything else on the zone keeps flowing to
-  // GitHub Pages.
+  // Dedicated subdomain route (the page calls it cross-origin; the
+  // worker answers with CORS headers). Everything else on the zone keeps
+  // flowing to GitHub Pages.
   "routes": [
     {
-      "pattern": "sdttttt.online/api/fetch",
+      "pattern": "api-fetch.sdttttt.online/*",
       "zone_name": "sdttttt.online",
     },
   ],

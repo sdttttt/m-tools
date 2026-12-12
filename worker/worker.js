@@ -22,6 +22,8 @@ function json(body, status) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      // Error bodies are read by the page (cross-origin), too.
+      "access-control-allow-origin": "*",
     },
   });
 }
@@ -41,10 +43,13 @@ export default {
     if (request.method !== "GET") {
       return json({ error: "method not allowed" }, 405);
     }
-    // Same-origin browser fetches always send Sec-Fetch-Site: same-origin.
-    // Requiring it keeps random crawlers from using this as an open proxy.
-    if (request.headers.get("sec-fetch-site") !== "same-origin") {
-      return json({ error: "forbidden: only same-origin page calls are served" }, 403);
+    // The page calls this worker cross-origin (sdttttt.online → the
+    // api-fetch subdomain), so the browser sends Sec-Fetch-Site:
+    // same-site — same registrable domain, which still keeps random
+    // third-party sites and crawlers (cross-site) out.
+    const site = request.headers.get("sec-fetch-site");
+    if (site !== "same-origin" && site !== "same-site") {
+      return json({ error: "forbidden: only the m-tools site may call this proxy" }, 403);
     }
 
     const target = new URL(request.url).searchParams.get("url");

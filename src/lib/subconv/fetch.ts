@@ -14,10 +14,10 @@ export interface FetchSubscriptionResult {
 const FETCH_TIMEOUT_MS = 15_000;
 // Subscriptions are text, a few MB at most; anything larger is suspicious.
 const FETCH_MAX_BYTES = 16 << 20;
-// Same-origin proxy route (Cloudflare Worker on sdttttt.online/api/fetch).
-// A missing route surfaces as TypeError and lands in the paste/upload
-// guidance below.
-const PROXY_PATH = "/api/fetch?url=";
+// Subscription proxy: a Cloudflare Worker on the api-fetch subdomain
+// (same registrable domain as the page). A missing deployment surfaces
+// as TypeError and lands in the paste/upload guidance below.
+const PROXY_PATH = "https://api-fetch.sdttttt.online/api/fetch?url=";
 
 export async function fetchSubscription(rawURL: string): Promise<FetchSubscriptionResult> {
   const url = parseFetchURL(rawURL);
@@ -39,7 +39,7 @@ export async function fetchSubscription(rawURL: string): Promise<FetchSubscripti
   };
 }
 
-/** Second step: the same-origin Cloudflare Worker proxying the subscription. */
+/** Second step: the subscription proxy (Cloudflare Worker on the api-fetch subdomain). */
 async function fetchViaProxy(url: string): Promise<FetchSubscriptionResult> {
   let res: Response;
   try {

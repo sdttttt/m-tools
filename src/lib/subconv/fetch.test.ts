@@ -111,7 +111,9 @@ describe("fetchSubscription", () => {
     expect(res.body).toBe("proxied");
     // second call must be the same-origin proxy with the encoded target
     const proxyURL = fetchMock.mock.calls[1]?.[0] as string;
-    expect(proxyURL).toBe("/api/fetch?url=https%3A%2F%2Fexample.com%2Fsub");
+    expect(proxyURL).toBe(
+      "https://api-fetch.sdttttt.online/api/fetch?url=https%3A%2F%2Fexample.com%2Fsub",
+    );
   });
 
   it("keeps direct fetches as call one (no proxy roundtrip on success)", async () => {

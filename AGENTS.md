@@ -93,7 +93,7 @@ m-tools/
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
 ├── worker/               # ⭐ 订阅拉取代理（Cloudflare Worker，自选部署）：worker.ts +
 │                         #   wrangler.jsonc（同域路由 sdttttt.online/api/fetch）+ README（部署步骤）；
-│                         #   同源调用无 CORS，凭据只经用户自己的 Cloudflare 账号
+│                         #   部署在子域 api-fetch.sdttttt.online（wrangler 自选部署）；凭据只经用户自己的 Cloudflare 账号
 └── THIRD-PARTY-NOTICES.md
 ```
 
@@ -235,9 +235,10 @@ m-tools/
   空/纯空白返回 `null`（旧 Go 版回退 v2ray，此处收窄——页面自行提示）。
 - **拉取**（`fetch.ts`，两级降级）：15s `AbortSignal.timeout`、流式读取 16MB 封顶、仅
   http/https、非 200 抛中文状态错误。① 先直连（带 CORS 头的订阅站零依赖直用）；② CORS
-  拦截（TypeError）→ 走**同源代理** `/api/fetch`（Cloudflare Worker，`worker/`，自选部署——
-  同源调用无 CORS，凭据只经用户自己的账号，绝不使用公共代理）；③ 两者皆失败 → 引导
-  粘贴/上传。Worker 只接受 `Sec-Fetch-Site: same-origin` 的请求（防开放代理滥用）。
+  拦截（TypeError）→ 走**代理** `api-fetch.sdttttt.online/api/fetch`（Cloudflare Worker，
+  `worker/`，自选部署；与站点同一可注册域，凭据只经用户自己的账号，绝不使用公共代理）；
+  ③ 两者皆失败 → 引导粘贴/上传。Worker 只接受 `Sec-Fetch-Site: same-origin/same-site`
+  （同一可注册域）的请求，防开放代理滥用。
 - 输出 nodeNames 供快速复制；结果卡统计（总数 = 节点 + 跳过）在页面本地推导。
 - YAML 用 js-yaml@5；base64 自写 TextEncoder 版（非 latin1 安全，标准 + URL-safe 字母表）；
   JSON 用原生（对象插入序保序）。
