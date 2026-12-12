@@ -16,7 +16,7 @@
 
 ## 使用
 
-**网页版**：<https://sdttttt.github.io/m-tools/>（master 分支自动部署），数据全在本地处理。
+**网页版**：<https://sdttttt.online/m-tools/>（master 分支自动部署），数据全在本地处理。
 
 **桌面版**：从 [Releases](https://github.com/sdttttt/m-tools/releases) 下载安装包
 （macOS universal / Windows x64）。桌面版与网页版共用同一套前端实现，MyGo 仅作
