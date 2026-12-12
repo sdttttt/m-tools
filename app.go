@@ -1,8 +1,7 @@
-// Package mtools holds app-level assets and build-time hooks that must live
-// at the repository root: go:embed cannot reference paths above the package
-// directory, so the bundled-ffmpeg embedding (with_ffmpeg build) registers
-// itself with the ffmpeg module from here. cmd/m-tools imports this package
-// for that side effect and for the shared app metadata.
+// Package mtools holds app-level metadata that the desktop shell reads.
+// The web deployment reads the same values from mygo.config.ts (version)
+// via a Vite define. Lives at the repository root next to mygo.config.ts,
+// the other half of the version sync pair.
 package mtools
 
 // AppName is the human-facing app name, matching mygo.config.ts.

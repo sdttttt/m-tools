@@ -1,0 +1,102 @@
+import { createResource, createSignal, For, Show } from "solid-js";
+import { sysInfo } from "~/lib/sysinfo";
+import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/card";
+import { ThemeToggle } from "~/components/ThemeToggle";
+import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
+import Mp4GifTool from "~/tools/Mp4Gif";
+import ImageConvTool from "~/tools/ImageConv";
+import ImageResizeTool from "~/tools/ImageResize";
+import ImageOptimizeTool from "~/tools/ImageOptimize";
+import SubConvTool from "~/tools/SubConv";
+
+type ToolId = "mp4gif" | "imgconv" | "imgresize" | "imgoptimize" | "subconv";
+
+const TOOLS: { id: ToolId; name: string; desc: string }[] = [
+  { id: "mp4gif", name: "MP4 → GIF", desc: "视频转 GIF 动图，可裁剪、调帧率与画质" },
+  {
+    id: "imgconv",
+    name: "图片格式转换",
+    desc: "PNG / JPEG / GIF / WebP / BMP / TIFF 互转，支持批量",
+  },
+  {
+    id: "imgresize",
+    name: "图片大小",
+    desc: "按比例或自定义尺寸调整图片大小，可顺带转格式",
+  },
+  {
+    id: "imgoptimize",
+    name: "图片质量优化",
+    desc: "像素级无损压缩 PNG / JPEG / TIFF / GIF，输出 -min 副本",
+  },
+  {
+    id: "subconv",
+    name: "订阅转换",
+    desc: "v2ray / Clash / sing-box 订阅互转，本地解析不上传，支持 7 种协议",
+  },
+];
+
+export default function App() {
+  const [tool, setTool] = createSignal<ToolId | null>(null);
+  const [info] = createResource(sysInfo);
+
+  return (
+    <div class="flex min-h-screen flex-col">
+      <header class="flex items-center justify-between gap-3 px-8 pb-2 pt-6">
+        <div class="flex items-center gap-3">
+          <Show when={tool()} fallback={<h1 class="m-0 text-xl font-semibold">M-Tools</h1>}>
+            {(t) => (
+              <>
+                <MotionButton variant="outline" size="sm" onClick={() => setTool(null)}>
+                  ← 返回
+                </MotionButton>
+                <h1 class="m-0 text-xl font-semibold">{TOOLS.find((x) => x.id === t())?.name}</h1>
+              </>
+            )}
+          </Show>
+          <p class="m-0 mt-1 text-sm text-muted-foreground">个人工具箱</p>
+        </div>
+        <ThemeToggle />
+      </header>
+      <main class="flex-1 px-8 py-4">
+        <Show
+          when={tool()}
+          fallback={
+            <div class={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4 ${ENTER_VIEW}`}>
+              <For each={TOOLS}>
+                {(t, i) => (
+                  <Card
+                    class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary hover:shadow-md ${ENTER}`}
+                    style={{ "animation-delay": `${i() * 40}ms` }}
+                    onClick={() => setTool(t.id)}
+                  >
+                    <CardContent class="p-4">
+                      <CardTitle class="text-base font-medium">{t.name}</CardTitle>
+                      <CardDescription class="mt-1 text-xs">{t.desc}</CardDescription>
+                    </CardContent>
+                  </Card>
+                )}
+              </For>
+            </div>
+          }
+        >
+          <FadeSwap when={tool()}>
+            {tool() === "mp4gif" && <Mp4GifTool />}
+            {tool() === "imgconv" && <ImageConvTool />}
+            {tool() === "imgresize" && <ImageResizeTool />}
+            {tool() === "imgoptimize" && <ImageOptimizeTool />}
+            {tool() === "subconv" && <SubConvTool />}
+          </FadeSwap>
+        </Show>
+      </main>
+      <footer class="px-8 py-3 text-xs">
+        <Show when={info()}>
+          {(v) => (
+            <span class="text-muted-foreground">
+              {v().platform} · v{v().appVer} · {v().language}
+            </span>
+          )}
+        </Show>
+      </footer>
+    </div>
+  );
+}
