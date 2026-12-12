@@ -40,6 +40,10 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        # Creates the Pages site (Actions build source) on first deploy;
+        # the repository had none before this workflow existed.
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
