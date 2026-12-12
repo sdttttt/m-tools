@@ -2,101 +2,110 @@
 
 本仓库的原创代码以 Zero-Clause BSD（0BSD）发布，全文见 [`LICENSE`](LICENSE)。
 
-分发的桌面应用是单个 Go 二进制，内部静态链接下表第 1 节的 Go 模块，并内嵌打包后的前端
-bundle（第 2 节）与从 registry 复制的源码（第 3 节）。这些第三方组件各自保留原有许可，
-0BSD 不适用于它们；本文件即为 MIT / Apache-2.0 / BSD-3-Clause 要求的声明保留。
+分发的桌面应用是一个 MyGo 壳二进制，内嵌打包后的前端 bundle（第 2 节）与从 registry 复制的
+源码（第 3 节）；网页部署（GitHub Pages）分发同一个前端 bundle。所有工具逻辑都在前端运行，
+其中的第三方组件各自保留原有许可，0BSD 不适用于它们；本文件即为 MIT / Apache-2.0 /
+BSD-3-Clause 要求的声明保留。
 
-新增任何会被编译进二进制或被打进前端 bundle 的依赖时，请同步更新本文件。
+新增任何会进入产物 bundle 的依赖时，请先确认无 copyleft（GPL / AGPL / MPL / EPL），再同步
+更新本文件。
 
-## 1. Go 二进制中静态链接的模块
+## 1. 桌面壳二进制中静态链接的模块
 
-| 模块                        | 版本     | 许可         | 版权声明                              |
-| --------------------------- | -------- | ------------ | ------------------------------------- |
-| `github.com/egoist/mygo`    | v0.10.0  | MIT          | Copyright (c) 2026 MyGo contributors  |
-| `github.com/ebitengine/purego` | v0.11.3 | Apache-2.0 | 见下文 Apache License 2.0             |
-| `golang.org/x/image`        | v0.48.0  | BSD-3-Clause | Copyright 2009 The Go Authors         |
-| `golang.org/x/net`          | v0.63.0  | BSD-3-Clause | Copyright 2009 The Go Authors         |
-| `golang.org/x/text`         | v0.44.0  | BSD-3-Clause | Copyright 2009 The Go Authors         |
-| `gopkg.in/yaml.v3`          | v3.0.1   | Apache-2.0 及 MIT 双许可 | Copyright 2011-2019 Canonical Ltd   |
-| Go 标准库（含 vendored `golang.org/x/crypto`、`golang.org/x/sys`） | go1.27.3 | BSD-3-Clause | Copyright 2009 The Go Authors |
+| 模块                                                               | 版本     | 许可         | 版权声明                             |
+| ------------------------------------------------------------------ | -------- | ------------ | ------------------------------------ |
+| `github.com/egoist/mygo`                                           | v0.10.0  | MIT          | Copyright (c) 2026 MyGo contributors |
+| `github.com/ebitengine/purego`                                     | v0.11.3  | Apache-2.0   | 见下文 Apache License 2.0            |
+| `golang.org/x/net`                                                 | v0.59.0  | BSD-3-Clause | Copyright 2009 The Go Authors        |
+| `golang.org/x/text`                                                | v0.43.0  | BSD-3-Clause | Copyright 2009 The Go Authors        |
+| Go 标准库（含 vendored `golang.org/x/crypto`、`golang.org/x/sys`） | go1.27.3 | BSD-3-Clause | Copyright 2009 The Go Authors        |
 
-（模块图中存在但未被链接进本应用的依赖，例如 MyGo 原生 GoUI 渲染器与音频解码库，不在此列。
-`-tags with_webp` 构建额外静态链接 `github.com/chai2010/webp` 及其内嵌的 libwebp C 源码，
-见下文第 6 节；默认构建不包含。）
+（`x/net` 与 `x/text` 是 mygo 的间接依赖，随模块图进入壳二进制。模块图中存在但未被链接进
+本应用的依赖，例如 MyGo 原生 GoUI 渲染器与音频解码库，不在此列。）
 
-## 2. 内嵌前端 bundle（`webview/dist`，运行于系统 webview）
+## 2. 前端 bundle（`dist`，网页部署与桌面壳共用）
 
 ### MIT
 
-| 包                                                                                         | 版本              | 版权声明                                         |
-| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------ |
-| `solid-js`                                                                                 | 1.9.19            | Copyright (c) 2016-2025 Ryan Carniato             |
-| `@kobalte/core`                                                                            | 0.13.14           | Copyright (c) 2024 jer3m01                       |
-| `@kobalte/utils`                                                                           | 0.9.2             | Copyright (c) 2022 Fabien Marie-Louise           |
-| `@corvu/utils`                                                                             | 0.4.2             | Copyright (c) 2023-2024 Jasmin Noetzli           |
-| `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                              | 1.8.0 / 1.8.0 / 0.2.12 | Copyright (c) 2021-present Floating UI contributors |
-| `solid-presence`                                                                           | 0.2.0             | Copyright (c) 2023-2025 Jasmin Noetzli           |
-| `solid-prevent-scroll`                                                                      | 0.1.11            | Copyright (c) 2023-2025 Jasmin Noetzli           |
-| `@solid-primitives/*`（event-listener、keyed、map、media、props、refs、resize-observer、rootless、static-store、trigger、utils） | 2.4.6 / 1.5.3 / 0.4.13 / 2.3.6 / 3.2.4 / 1.1.4 / 2.2.0 / 1.5.4 / 0.1.4 / 1.2.4 / 6.4.1 | Copyright (c) 2021 Solid Primitives Working Group |
-| `clsx`                                                                                     | 2.1.1             | Copyright (c) Luke Edwards                       |
-| `tailwind-merge`                                                                           | 3.7.0             | Copyright (c) 2021 Dany Castillo                 |
-| `mygo-runtime`                                                                             | 0.10.0            | Copyright (c) 2026 MyGo contributors             |
+| 包                                                                                                                               | 版本                                                                           | 版权声明                                            |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| `solid-js`                                                                                                                       | 1.9.19                                                                         | Copyright (c) 2016-2025 Ryan Carniato               |
+| `@kobalte/core`                                                                                                                  | 0.13.14                                                                        | Copyright (c) 2024 jer3m01                          |
+| `@kobalte/utils`                                                                                                                 | 0.9.2                                                                          | Copyright (c) 2022 Fabien Marie-Louise              |
+| `@corvu/utils`                                                                                                                   | 0.4.2                                                                          | Copyright (c) 2023-2024 Jasmin Noetzli              |
+| `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                                                                    | 1.8.0 / 1.8.0 / 0.2.12                                                         | Copyright (c) 2021-present Floating UI contributors |
+| `solid-presence`                                                                                                                 | 0.2.0                                                                          | Copyright (c) 2023-2025 Jasmin Noetzli              |
+| `solid-prevent-scroll`                                                                                                           | 0.1.11                                                                         | Copyright (c) 2023-2025 Jasmin Noetzli              |
+| `@solid-primitives/*`（event-listener、keyed、map、media、props、refs、resize-observer、rootless、static-store、trigger、utils） | 2.4.6 / 1.5.3 / 0.4.13 / 2.3.6 / 1.1.4 / 2.2.0 / 1.5.4 / 0.1.4 / 1.2.4 / 6.4.1 | Copyright (c) 2021 Solid Primitives Working Group   |
+| `clsx`                                                                                                                           | 2.1.1                                                                          | Copyright (c) Luke Edwards                          |
+| `tailwind-merge`                                                                                                                 | 3.7.0                                                                          | Copyright (c) 2021 Dany Castillo                    |
+| `mygo-runtime`                                                                                                                   | 0.10.0                                                                         | Copyright (c) 2026 MyGo contributors                |
+| `gifenc`（GIF 编码）                                                                                                             | 1.0.3                                                                          | Copyright (c) 2021 Matt DesLauriers                 |
+| `image-q`（调色板量化与抖动）                                                                                                    | 4.0.0                                                                          | Copyright (c) 2015 Igor Bezkrovny                   |
+| `gifuct-js`（GIF 解码）                                                                                                          | 2.1.2                                                                          | Copyright (c) 2015 Matt Way                         |
+| `js-yaml`（Clash 订阅解析）                                                                                                      | 5.6.0                                                                          | Copyright (C) 2011-2015 Vitaly Puzrin               |
+| `utif`（TIFF 解码）                                                                                                              | 3.1.0                                                                          | Copyright (c) 2017 Photopea                         |
+| `fflate`（deflate 压缩）                                                                                                         | 0.8.4                                                                          | Copyright (c) 2026 Arjun Barrett                    |
+| `fast-png`（16-bit PNG 解码）                                                                                                    | 8.0.0                                                                          | Copyright (c) 2015 Michaël Zasso                    |
+| `pica`（图像高质量缩放，Lanczos3）                                                                                               | 10.0.3                                                                         | Copyright (C) 2014-2017 Vitaly Puzrin               |
 
 ### Apache-2.0
 
-| 包                            | 版本   | 上游                                          |
-| ----------------------------- | ------ | --------------------------------------------- |
-| `class-variance-authority`    | 0.7.1  | https://cva.style （作者 Joe Bell）           |
-| `@internationalized/number`   | 3.6.9  | Adobe react-spectrum（https://github.com/adobe/react-spectrum） |
+| 包                                                            | 版本   | 上游                                                                          |
+| ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| `class-variance-authority`                                    | 0.7.1  | https://cva.style （作者 Joe Bell）                                           |
+| `@internationalized/number`                                   | 3.6.9  | Adobe react-spectrum（https://github.com/adobe/react-spectrum）               |
+| `browser-fs-access`（文件选择/保存统一封装）                  | 0.39.0 | https://github.com/GoogleChromeLabs/browser-fs-access （作者 Thomas Steiner） |
+| `@jsquash/webp`（libwebp 的 WASM 封装，WebP 无损编码）        | 1.5.0  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
+| `@jsquash/png`（Rust png crate 的 WASM 封装，PNG 全色重编码） | 3.1.1  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
+
+`@jsquash/*` 的 WASM 产物内编译自下列上游库（均随产物分发，声明一并保留）：
+
+- **libwebp**（@jsquash/webp 内嵌）：BSD 3-Clause，Copyright (c) Google Inc.；另附 Google
+  专利授权（`PATENTS`）。源码：<https://developers.google.com/speed/webp>。
+- **image-rs `png` crate**（@jsquash/png 内嵌）：MIT OR Apache-2.0 双许可，版权
+  image-rs contributors。源码：<https://github.com/image-rs/image>。
+
+### BSD 3-Clause
+
+| 包                              | 版本  | 版权声明                                                                                   |
+| ------------------------------- | ----- | ------------------------------------------------------------------------------------------ |
+| `mp4box`（MP4/MOV/M4V demuxer） | 2.6.0 | Copyright (c) GPAC contributors（Cyril Concolato 等），<https://gpac.github.io/mp4box.js/> |
+
+libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..." 条款指 Google）。
 
 ## 3. 仓库内复制的第三方源码（保留 MIT 许可）
 
-- `webview/src/components/ui/*.tsx` —— 从 [solid-ui](https://www.solid-ui.com) registry 复制的组件，
+- `src/components/ui/*.tsx` —— 从 [solid-ui](https://www.solid-ui.com) registry 复制的组件，
   MIT License，版权归 solid-ui / shadcn 各自作者。
-- `webview/src/lib/utils.ts` —— `cn()` 组合工具，源自 shadcn/solid-ui 的同类实现，MIT License。
+- `src/lib/utils.ts` —— `cn()` 组合工具，源自 shadcn/solid-ui 的同类实现，MIT License。
 
 这些文件的版权与许可归原作者，不因本仓库采用 0BSD 而变更。
 
 ## 4. 仅构建期使用（不随产物分发）
 
-| 包                                                                                       | 许可         |
-| ---------------------------------------------------------------------------------------- | ------------ |
-| `typescript`                                                                            | Apache-2.0   |
-| `mygo-cli`（含各平台二进制）                                                             | MIT          |
-| `vite`、`rolldown`、`vite-plugin-solid`、`oxlint`、`oxfmt`、`postcss`、`autoprefixer`、`tailwindcss`、`tailwindcss-animate`、`@babel/*`、`babel-preset-solid`、`babel-plugin-jsx-dom-expressions` | MIT          |
-| `lightningcss`                                                                          | MPL-2.0      |
-| `caniuse-lite`                                                                          | CC-BY-4.0    |
-| `baseline-browser-mapping`                                                              | Apache-2.0   |
-| `@types/node`                                                                           | MIT          |
+| 包                                                                                                                                                                                                | 许可       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `typescript`                                                                                                                                                                                      | Apache-2.0 |
+| `mygo-cli`（含各平台二进制）                                                                                                                                                                      | MIT        |
+| `vite`、`rolldown`、`vite-plugin-solid`、`oxlint`、`oxfmt`、`postcss`、`autoprefixer`、`tailwindcss`、`tailwindcss-animate`、`@babel/*`、`babel-preset-solid`、`babel-plugin-jsx-dom-expressions` | MIT        |
+| `vitest`                                                                                                                                                                                          | MIT        |
+| `lightningcss`                                                                                                                                                                                    | MPL-2.0    |
+| `caniuse-lite`                                                                                                                                                                                    | CC-BY-4.0  |
+| `baseline-browser-mapping`                                                                                                                                                                        | Apache-2.0 |
+| `@types/node`、`@types/js-yaml`、`@types/pica`                                                                                                                                                    | MIT        |
 
 `lightningcss`（MPL-2.0）仅作为 vite 的构建期 CSS 工具使用，未修改其源码；MPL 的文件级
-互惠义务不及于本项目自身代码与其构建产出（`webview/dist`）。`caniuse-lite`（CC-BY-4.0）
+互惠义务不及于本项目自身代码与其构建产出（`dist`）。`caniuse-lite`（CC-BY-4.0）
 是 browserslist 的构建期数据，不进入产物。
 
 ## 5. 运行时外部依赖（未捆绑分发）
 
-- **ffmpeg / ffprobe**：默认构建（`bun run build`）不捆绑，运行时由用户系统的 PATH 或
-  `$MTOOLS_FFMPEG_DIR` 提供。ffmpeg 自身按 LGPL-2.1-or-later 或 GPL 发布，取决于所用
-  构建；本应用通过命令行子进程调用它，属独立程序。
-  若启用 `-tags with_ffmpeg` 捆绑 ffmpeg，则发行包必须随附 ffmpeg 自身的许可文本与源码
-  获取方式（建议只捆绑 `--disable-gpl --disable-nonfree` 的 LGPL 构建）。
 - **Windows WebView2 Runtime / macOS WKWebView**：操作系统或 OEM 组件，由
   Microsoft / Apple 分发，本项目不再分发它们。
 
-## 6. `-tags with_webp` 构建变体（默认构建不含）
-
-启用 `-tags with_webp` 时，`webp/` 模块会静态链接以下组件以获得 WebP 编解码能力：
-
-| 组件                        | 版本    | 许可         | 版权声明                              |
-| --------------------------- | ------- | ------------ | ------------------------------------- |
-| `github.com/chai2010/webp`  | v1.4.0  | BSD 3-Clause | Copyright (c) 2014 chaishushan@gmail.com |
-| libwebp（chai2010/webp 内嵌 C 源码） | 1.4.0 | BSD 3-Clause | Copyright (c) Google Inc.       |
-
-两者许可全文见下方 BSD 3-Clause（chai2010/webp 的 "Neither the name..." 条款指其作者；
-libwebp 源码与 `PATENTS` 随该模块一同分发，源码获取方式：
-<https://github.com/chai2010/webp> 与 <https://developers.google.com/speed/webp>）。
-默认构建不含 WebP 编解码，应用表现为：WebP 目标格式不可选、WebP 源文件提示需
-`with_webp` 构建。发布带此 tag 的变体时，本节即为其声明保留。
+（工具逻辑全部在浏览器内运行，无外部进程依赖：视频解码走浏览器 WebCodecs，
+图像编解码走浏览器能力 + 随 bundle 分发的 WASM 模块，见第 2 节。）
 
 ## 许可全文
 
@@ -163,10 +172,9 @@ SOFTWARE.
       not limited to compiled object code, generated documentation,
       and conversions to other media types.
 
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
+      "Work" shall mean the work of authorship, whether in Source or Object
+      form, made available under the terms of this License, whether
+      explicitly or by operation of law.
 
       "Derivative Works" shall mean any work, whether in Source or Object
       form, that is based on (or derived from) the Work and for which the
@@ -178,17 +186,15 @@ SOFTWARE.
 
       "Contribution" shall mean any work of authorship, including
       the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
+      to that Work or Derivative Works that are intentionally submitted
+      to Licensor for inclusion in the Work by the copyright owner or by an
+      individual or Legal Entity authorized to submit on behalf of the
+      copyright owner. For the purposes of this definition, "submitted"
       means any form of electronic, verbal, or written communication sent
       to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
+      communication on electronic mailing lists, source code and documentation,
+      and source code and documentation modifications to any part of the
+      Work.
 
       "Contributor" shall mean Licensor and any individual or Legal Entity
       on behalf of whom a Contribution has been received by Licensor and
@@ -209,7 +215,7 @@ SOFTWARE.
       where such license applies only to those patent claims licensable
       by such Contributor that are necessarily infringed by their
       Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
+      with the Work to which such Contribution(s) is submitted. If You
       institute patent litigation against any entity (including a
       cross-claim or counterclaim in a lawsuit) alleging that the Work
       or a Contribution incorporated within the Work constitutes direct
@@ -219,8 +225,7 @@ SOFTWARE.
 
    4. Redistribution. You may reproduce and distribute copies of the
       Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
+      modifications, provided that You meet the following conditions:
 
       (a) You must give any other recipients of the Work or
           Derivative Works a copy of this License; and
@@ -269,17 +274,19 @@ SOFTWARE.
    6. Trademarks. This License does not grant permission to use the trade
       names, trademarks, service marks, or product names of the Licensor,
       except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
+      origin of the Work and reproducing the content of any NOTICE file.
 
    7. Disclaimer of Warranty. Unless required by applicable law or
       agreed to in writing, Licensor provides the Work (and each
       Contributor provides its Contributions) on an "AS IS" BASIS,
       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
+      implied, including, without limitation, the warranties of
+      MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+      NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+      HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+      WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+      OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+      DEALINGS IN THE WORK.
 
    8. Limitation of Liability. In no event and under no legal theory,
       whether in tort (including negligence), contract, or otherwise,
@@ -287,19 +294,18 @@ SOFTWARE.
       negligent acts) or agreed to in writing, shall any Contributor be
       liable to You for damages, including any direct, indirect, special,
       incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
+      result of this License or the Work (including but not limited to
+      damages for loss of goodwill, work stoppage, computer failure or
+      malfunction, or any and all commercial damages or losses), even if
+      such Contributor has been advised of the possibility of such damages.
 
    9. Accepting Warranty or Additional Liability. While redistributing
       the Work or Derivative Works thereof, You may choose to offer,
       and charge a fee for, acceptance of support, warranty, indemnity,
       or other liability obligations and/or rights consistent with this
       License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
+      on Your own behalf and on Your sole responsibility, not on behalf of
+      any other Contributor, and only if You agree to indemnify,
       defend, and hold each Contributor harmless for any liability
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
@@ -312,7 +318,7 @@ SOFTWARE.
 ### BSD 3-Clause License
 
 ```text
-Copyright 2009 The Go Authors.
+Copyright <YEAR> <COPYRIGHT HOLDER>
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -324,7 +330,7 @@ notice, this list of conditions and the following disclaimer.
 copyright notice, this list of conditions and the following disclaimer
 in the documentation and/or other materials provided with the
 distribution.
-   * Neither the name of Google LLC nor the names of its
+   * Neither the name of the copyright holder nor the names of its
 contributors may be used to endorse or promote products derived from
 this software without specific prior written permission.
 
@@ -341,4 +347,5 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-Google 另附专利授权声明（Go 项目 `PATENTS` 文件），随 `golang.org/x/*` 一同提供。
+各组件的版权行见上文对应表格（Go 侧组件版权行 `Copyright 2009 The Go Authors`，Go 项目另附
+专利授权声明 `PATENTS`；libwebp 的版权行为 `Copyright (c) Google Inc.`）。
