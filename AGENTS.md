@@ -41,8 +41,7 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 - 前端不 import `mygo-runtime`（桌面壳只在 mygo build 时内嵌 dist；`mygo-runtime` 仍在依赖里
   仅因历史遗留，新代码禁止引入）。
 - 版本号唯一来源 `mygo.config.ts` 的 `version`；`app.go` 的 `Version` 常量与之同步（CI 检查
-  一致性），网页版页脚经 vite `define`（`__APP_VERSION__`）读同一个值（`vite.config.ts` 直接
-  import `./mygo.config`）。
+  一致性）。网页页脚显示构建日期：vite 构建时注入 `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
 
 ## 目录结构
 
@@ -57,7 +56,7 @@ m-tools/
 ├── package.json          # 单一 manifest：mygo 编排脚本 + 全部前端依赖与脚本
 ├── bun.lock              # 单一 lock
 ├── index.html            # 前端入口 HTML
-├── vite.config.ts        # base "./" + __APP_VERSION__ define + solid 插件 + ~ 别名
+├── vite.config.ts        # base "./" + __BUILD_DATE__ define + solid 插件 + ~ 别名
 ├── vitest.config.ts      # node 环境、~ 别名；只收 src/**/*.test.ts
 ├── tsconfig.json         # strict；jsx preserve；paths ~/* → src
 ├── tailwind.config.ts    # darkMode 走 .dark 类；颜色映射 hsl(var(--x)) token
@@ -68,13 +67,12 @@ m-tools/
 ├── src/                  # ⭐ 前端源码
 │   ├── index.tsx         # render(App)；import index.css
 │   ├── App.tsx           # 首页工具网格 + 视图切换 + 页脚（sysInfo 浏览器信息行）
-│   ├── env.d.ts          # __APP_VERSION__ 声明
+│   ├── env.d.ts          # __BUILD_DATE__ 声明
 │   ├── tools/            # 各工具页面（Mp4Gif.tsx / ImageConv.tsx / ImageResize.tsx /
 │   │                     #   ImageOptimize.tsx / SubConv.tsx）
 │   ├── components/       # ThemeToggle / TrimTimeline / InfoTip / motion；ui/ 是 registry 复制件
 │   ├── lib/
 │   │   ├── files.ts      # 共享：pickFiles（选文件）/ saveBlob（保存；返回实际文件名，取消返回 null）
-│   │   ├── sysinfo.ts    # 共享：页脚浏览器信息（平台/语言/版本）
 │   │   ├── theme.ts      # 主题唯一来源（light|dark|system，localStorage + matchMedia）
 │   │   ├── img.ts        # 图片工具页共享表（格式/画质标签、probeAll、行状态）
 │   │   ├── utils.ts      # cn()

@@ -1,5 +1,4 @@
-import { createResource, createSignal, For, Show } from "solid-js";
-import { sysInfo } from "~/lib/sysinfo";
+import { createSignal, For, Show } from "solid-js";
 import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/card";
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
@@ -37,7 +36,6 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
 
 export default function App() {
   const [tool, setTool] = createSignal<ToolId | null>(null);
-  const [info] = createResource(sysInfo);
 
   return (
     <div class="flex min-h-screen flex-col">
@@ -89,13 +87,7 @@ export default function App() {
         </Show>
       </main>
       <footer class="px-8 py-3 text-xs">
-        <Show when={info()}>
-          {(v) => (
-            <span class="text-muted-foreground">
-              {v().platform} · v{v().appVer} · {v().language}
-            </span>
-          )}
-        </Show>
+        <span class="text-muted-foreground">构建于 {__BUILD_DATE__}</span>
       </footer>
     </div>
   );

@@ -4,9 +4,6 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import tailwindcss from "tailwindcss";
 import autoprefixer from "autoprefixer";
-// Single source of truth for the version: the desktop shell (app.go) and
-// the web footer (via the __APP_VERSION__ define below) both read it.
-import mygoConfig from "./mygo.config";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -15,7 +12,8 @@ export default defineConfig({
   // shell and deployed under the GitHub Pages project subpath.
   base: "./",
   define: {
-    __APP_VERSION__: JSON.stringify(mygoConfig.version),
+    // Build date (UTC) shown in the page footer; stamped at build time.
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
   plugins: [solid()],
   resolve: {
