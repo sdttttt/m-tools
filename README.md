@@ -3,7 +3,7 @@
 一个跑在浏览器里的个人工具箱（macOS / Windows 也有桌面版），为了方便网上冲浪做的。
 所有工具逻辑都在本地浏览器中运行，不上传任何文件。
 
-<img width="671" height="554" alt="图片" src="https://github.com/user-attachments/assets/cbb3dd26-04de-43f9-8509-3c2e8b7a112c" />
+<img width="908" height="320" alt="图片" src="https://github.com/user-attachments/assets/7e648bc9-aaf1-4768-a4f8-0f0a7efd417d" />
 
 ## 功能
 
