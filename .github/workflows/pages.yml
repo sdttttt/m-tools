@@ -1,6 +1,10 @@
 # Deploy the web build to GitHub Pages on every master push. The same
 # dist/ is embedded into the desktop shell by `mygo build` (CI), so the
 # two deployments share one artifact source.
+#
+# Build and deploy are separate jobs: re-running a failed deploy then
+# never re-uploads the artifact (two same-name artifacts make the
+# deployment fail with an ambiguity error).
 name: Pages
 
 on:
@@ -20,11 +24,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,6 +51,13 @@ jobs:
         with:
           path: dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
