@@ -1,0 +1,51 @@
+# Deploy the web build to GitHub Pages on every master push. The same
+# dist/ is embedded into the desktop shell by `mygo build` (CI), so the
+# two deployments share one artifact source.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+
+# Pages deployment needs the write scopes; the workflow stays read-only
+# otherwise.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One Pages deployment at a time; newer pushes supersede in-flight ones.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Build frontend
+        run: |
+          bun install --frozen-lockfile
+          bun run build:web
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

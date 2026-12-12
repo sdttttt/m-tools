@@ -43,16 +43,21 @@ jobs:
           filters: |
             source:
               - "*.go"
-              - "**/*.go"
               - "go.mod"
               - "go.sum"
               - "bun.lock"
               - "package.json"
               - "mygo.config.ts"
-              - "cmd/**"
-              - "internal/**"
-              - "ffmpeg/**"
-              - "webview/**"
+              - "desktop/**"
+              - "src/**"
+              - "index.html"
+              - "public/**"
+              - "vite.config.ts"
+              - "vitest.config.ts"
+              - "tsconfig.json"
+              - "tailwind.config.ts"
+              - "ui.config.json"
+              - ".oxfmtrc.json"
               - "resources/**"
 
   test:
@@ -70,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The Go side is only the desktop shell now; it still must compile.
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -82,9 +88,7 @@ jobs:
           bun-version: 1.4.4
 
       - name: Install dependencies
-        run: |
-          bun install --frozen-lockfile
-          cd webview && bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Check app versions
         shell: bash
@@ -115,39 +119,10 @@ jobs:
             exit 1
           fi
 
-      - name: Check the generated TypeScript client is up to date
-        run: |
-          bun run generate
-          git diff --exit-code -- webview/src/mygo.ts
-
-      - name: Go checks
+      - name: Go shell checks
         run: |
           go vet ./...
           go build ./...
-          go test ./...
-
-      # The with_webp variant compiles the cgo webp codec (chai2010/webp
-      # vendors the libwebp sources, so no system libwebp needed). Ubuntu's
-      # default gcc is enough; the stub build is covered by the steps above.
-      - name: webp variant checks
-        run: |
-          go build -tags with_webp ./...
-          go vet -tags with_webp ./...
-          go test -tags with_webp ./internal/imgfmt/ ./internal/imgconv/ ./internal/imgresize/
-          cd webp
-          go vet ./...
-          go test ./...
-          go test -tags with_webp ./...
-
-      - name: Install ffmpeg for the module's integration tests
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-
-      - name: ffmpeg module checks
-        run: |
-          cd ffmpeg
-          go vet ./...
           go test ./...
 
       - name: MyGo checks
@@ -155,10 +130,10 @@ jobs:
 
       - name: Frontend checks
         run: |
-          cd webview
           bun run format:check
           bun run lint
           bun run typecheck
+          bun run test
 
   build:
     name: build (${{ matrix.platform }})
@@ -194,9 +169,7 @@ jobs:
           bun-version: 1.4.4
 
       - name: Install dependencies
-        run: |
-          bun install --frozen-lockfile
-          cd webview && bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Build app
         run: bunx mygo build --platform ${{ matrix.platform }}
