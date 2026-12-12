@@ -2,6 +2,7 @@ node_modules/
 /dist/
 /build/
 /.mygo/
+/.agents/
 mygo_windows_*.syso
 /m-tools
 /m-tools.exe

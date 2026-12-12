@@ -13,7 +13,6 @@ on:
       - "LICENSE"
       - "THIRD-PARTY-NOTICES.md"
       - ".gitignore"
-      - ".agents/**"
 
 # Read-only by default; the release job asks for write access.
 permissions:

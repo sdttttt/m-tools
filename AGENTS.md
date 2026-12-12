@@ -250,7 +250,7 @@ m-tools/
 
 ## CI 与发布（.github/workflows/ci.yml）
 
-- 路径过滤：PR 级 `paths-ignore`（.md/LICENSE/THIRD-PARTY-NOTICES.md/.gitignore/.agents/**）
+- 路径过滤：PR 级 `paths-ignore`（.md/LICENSE/THIRD-PARTY-NOTICES.md/.gitignore）
   直接跳过；master push 由 `changes` job（`dorny/paths-filter@v3`，白名单在 ci.yml 的
   `changes` job 里维护）判定，纯文档改动跳过 `test`/`build`；tag push 无条件全跑（不要给
   push 加触发级 `paths`/`paths-ignore`，会误杀 release）。
