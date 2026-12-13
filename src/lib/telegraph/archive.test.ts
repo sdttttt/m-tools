@@ -152,6 +152,28 @@ describe("downloadTelegraphArchive", () => {
     ]);
   });
 
+  it("numbers entries by document position, not source filename order", async () => {
+    // Source filenames are deliberately opposite to their page order: the
+    // entry numbered 01 must still be the FIRST image on the page.
+    const html =
+      `<html><body><article>` +
+      `<img src="/file/zz-last.webp">` +
+      `<img src="/file/aa-first.png">` +
+      `</article></body></html>`;
+    stubFetch((url) => {
+      if (url.includes(encodeURIComponent(PAGE)))
+        return mockResponse({ contentType: "text/html", body: html });
+      if (url.includes(encodeURIComponent("https://telegra.ph/file/zz-last.webp")))
+        return mockResponse({ bytes: new Uint8Array([0x5a, 0x5a]), contentType: "image/webp" });
+      return mockResponse({ bytes: new Uint8Array([0x61, 0x61]), contentType: "image/png" });
+    });
+
+    const result = await downloadTelegraphArchive(PAGE, () => {});
+    const entries = unzipSync(new Uint8Array(await result.blob.arrayBuffer()));
+    expect(entries["01.webp"]).toEqual(new Uint8Array([0x5a, 0x5a])); // first on page
+    expect(entries["02.png"]).toEqual(new Uint8Array([0x61, 0x61])); // second on page
+  });
+
   it("reports a friendly error when the article has no media", async () => {
     stubFetch((url) =>
       url.includes(encodeURIComponent(PAGE))

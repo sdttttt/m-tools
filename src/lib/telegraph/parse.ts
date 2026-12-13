@@ -25,7 +25,10 @@ export function extFor(media: TelegraphMedia): string {
   return media.kind === "video" ? ".mp4" : ".jpg";
 }
 
-/** Extract media in document order, deduplicated by absolute URL. */
+/** Extract media in document order — the order images appear on the
+ * page, which for a linear telegra.ph article is exactly the reading
+ * order. Deduplicated by absolute URL (first occurrence wins); numbered
+ * archive entries must follow this order, never source-filename order. */
 export function parseTelegraphMedia(html: string, pageURL: string): TelegraphMedia[] {
   // Media only appears inside <article>; fall back to the whole document
   // when a variant page omits it.
