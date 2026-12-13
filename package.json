@@ -29,14 +29,12 @@
     "image-q": "^4.0.0",
     "js-yaml": "^5.6.0",
     "mp4box": "^2.6.0",
-    "mygo-runtime": "0.10.0",
     "pica": "^10.0.3",
     "solid-js": "^1.9.21",
     "tailwind-merge": "^3.7.3",
     "utif": "^3.1.0"
   },
   "devDependencies": {
-    "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.6.12",
     "@types/pica": "^9.0.5",
     "mygo-cli": "^0.10.0",
