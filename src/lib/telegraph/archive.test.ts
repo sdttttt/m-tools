@@ -118,6 +118,40 @@ describe("downloadTelegraphArchive", () => {
     ]);
   });
 
+  it("downloads strictly sequentially: requests never overlap", async () => {
+    // Third-party image hosts rate-limit or hotlink-ban bursts, so the
+    // loop must be sequential by contract. Record request lifecycles and
+    // fail if a second fetch ever starts while one is still in flight.
+    const events: string[] = [];
+    let inFlight = 0;
+    let overlapped = false;
+    stubFetch(async (url) => {
+      if (inFlight > 0) overlapped = true;
+      inFlight++;
+      const label = decodeURIComponent(url.replace(/^.*\?url=/, ""));
+      events.push(`start ${label}`);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      events.push(`end   ${label}`);
+      inFlight--;
+      if (url.includes(encodeURIComponent(PAGE)))
+        return mockResponse({ contentType: "text/html", body: PAGE_HTML });
+      return mockResponse({ bytes: new Uint8Array([1]) });
+    });
+
+    const result = await downloadTelegraphArchive(PAGE, () => {});
+    expect(result.mediaCount).toBe(2);
+    expect(overlapped).toBe(false);
+    // strict alternation: end of one request precedes the start of the next
+    expect(events).toEqual([
+      `start ${PAGE}`,
+      `end   ${PAGE}`,
+      "start https://telegra.ph/file/aaa.jpg",
+      "end   https://telegra.ph/file/aaa.jpg",
+      "start https://telegra.ph/file/bbb.png",
+      "end   https://telegra.ph/file/bbb.png",
+    ]);
+  });
+
   it("reports a friendly error when the article has no media", async () => {
     stubFetch((url) =>
       url.includes(encodeURIComponent(PAGE))

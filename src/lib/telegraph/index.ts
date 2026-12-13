@@ -62,6 +62,10 @@ export async function downloadTelegraphArchive(
   const pad = Math.max(2, String(media.length).length);
   let totalBytes = 0;
 
+  // MUST stay sequential: one file fully downloaded (and its bytes
+  // buffered) before the next request is even started. Parallel fan-out
+  // would hammer third-party image hosts (rate limits / hotlink bans)
+  // and the worker's per-day request budget alike.
   for (const [index, item] of media.entries()) {
     signal?.throwIfAborted();
     const name = `${String(index + 1).padStart(pad, "0")}${extFor(item)}`;
