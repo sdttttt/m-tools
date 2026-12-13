@@ -7,8 +7,9 @@ import ImageConvTool from "~/tools/ImageConv";
 import ImageResizeTool from "~/tools/ImageResize";
 import ImageOptimizeTool from "~/tools/ImageOptimize";
 import SubConvTool from "~/tools/SubConv";
+import TelegraphTool from "~/tools/Telegraph";
 
-type ToolId = "mp4gif" | "imgconv" | "imgresize" | "imgoptimize" | "subconv";
+type ToolId = "mp4gif" | "imgconv" | "imgresize" | "imgoptimize" | "subconv" | "telegraph";
 
 const TOOLS: { id: ToolId; name: string; desc: string }[] = [
   { id: "mp4gif", name: "MP4 → GIF", desc: "视频转 GIF 动图，可裁剪、调帧率与画质" },
@@ -31,6 +32,11 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
     id: "subconv",
     name: "订阅转换",
     desc: "v2ray / Clash / sing-box 订阅互转，本地解析不上传，支持 7 种协议",
+  },
+  {
+    id: "telegraph",
+    name: "Telegraph 存图",
+    desc: "telegra.ph 文章图片批量下载，经本站代理打包为 ZIP",
   },
 ];
 
@@ -83,6 +89,7 @@ export default function App() {
             {tool() === "imgresize" && <ImageResizeTool />}
             {tool() === "imgoptimize" && <ImageOptimizeTool />}
             {tool() === "subconv" && <SubConvTool />}
+            {tool() === "telegraph" && <TelegraphTool />}
           </FadeSwap>
         </Show>
       </main>

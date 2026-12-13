@@ -78,6 +78,9 @@ m-tools/
 │   │   ├── utils.ts      # cn()
 │   │   ├── subconv/      # ⭐ 订阅转换（自研 TS 移植）：node 中间表示 + parse-uri/clash/singbox
 │   │   │                 #   + emit 同三向 + detect + convert + fetch（CORS 引导）+ base64/url 工具
+│   │   ├── telegraph/    # ⭐ Telegraph 存图：parse（正则提取 article 内 img/video，接受 /file/ 与
+│   │   │                 #   外链图床任意 http(s) 源）+ archive（串行走代理下载 + fflate level-0 ZIP
+│   │   │                 #   + article.html 存档，宽位编号命名）
 │   │   ├── img/          # ⭐ 图片管线：probe（魔数+头解析）/decode/pipeline（convert/resize）/
 │   │   │                 #   optimize（各格式无损策略）/resize（pica）/pixel/encoders/
 │   │   │                 #   （png-palette/bmp/tiff/gif/jpeg）+ jpegmeta（JPEG 剥段）
@@ -242,6 +245,21 @@ m-tools/
 - 输出 nodeNames 供快速复制；结果卡统计（总数 = 节点 + 跳过）在页面本地推导。
 - YAML 用 js-yaml@5；base64 自写 TextEncoder 版（非 latin1 安全，标准 + URL-safe 字母表）；
   JSON 用原生（对象插入序保序）。
+
+## Telegraph 存图要点（lib/telegraph + tools/Telegraph.tsx）
+
+- **流程**：Worker 代理拉文章页 → 正则提取 `<article>` 内媒体（`<img src>`、`<video src>`、
+  `<video><source src>`；相对 `/file/` 路径按页面 URL 绝对化，**外链图床的绝对 URL 原样
+  接受**——bot 生成的文章普遍如此）→ 串行逐张经代理下载（行级进度 + 取消，取消即停止
+  发起下一张）→ fflate `zipSync(level: 0)`（图片已压缩，store 不重复压缩）+ `article.html`
+  原文存档 → `saveBlob(slug.zip)`。
+- **命名**：条目按文章顺序宽位编号（`01.jpg`…，总数 ≥100 时自动升为 3 位）；ZIP 名取
+  URL slug（decode + Windows 非法字符消毒）。
+- **URL 门禁**：仅接受 `telegra.ph` 与短域 `te.legra.ph`（重定向跟随由 Worker 处理）。
+- 解析是纯字符串逻辑，node 可测（fixture 是合成 Telegraph 结构，不携带第三方文章内容）；
+  ZIP 条目用 fflate `unzipSync` 解包验证。
+- 已知边界：单文件 16MB / 15s 上限由 Worker 决定（Telegraph 图远低于此）；Telegraph 平台
+  已冻结但服务在线，工具定位是"趁服务还在把图搬回家"。
 
 ## 版本与构建
 
