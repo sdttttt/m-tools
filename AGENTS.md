@@ -281,8 +281,10 @@ m-tools/
   `changes` job 里维护）判定，纯文档改动跳过 `test`/`build`；tag push 无条件全跑（不要给
   push 加触发级 `paths`/`paths-ignore`，会误杀 release）。
 - `test`：版本一致性、gofmt、`go vet/build/test ./...`（壳）、`bunx mygo vet .`、前端
-  `format:check`/`lint`/`typecheck`/**`test`**。通过后 `build` 在 macos-15 构建
-  `darwin/universal`、windows-latest 构建 `windows/amd64` 安装包。
+  `format:check`/`lint`/`typecheck`/**`test`**——普通 push/PR 只跑这个 job。
+- `build` **仅 tag push（vX.Y.Z）运行**：test 通过后在 macos-15 构建 `darwin/universal`、
+  windows-latest 构建 `windows/amd64` 安装包（桌面安装包是发布产物，日常 push 不构建；
+  网页部署走独立的 pages.yml）。
 - 打 tag `vX.Y.Z`：`release` 用 `gh release` 发布 dmg/exe（tag 必须与版本一致，否则 `test`
   失败）。
 - 已移除的旧检查（不要再加回）：`bun run generate` 生成物漂移（mygo.ts 已删）、webp/ffmpeg

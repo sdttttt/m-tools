@@ -137,7 +137,10 @@ jobs:
   build:
     name: build (${{ matrix.platform }})
     needs: test
-    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    # Desktop installers are release artifacts: only tag pushes build them
+    # (the release job uploads them). Regular pushes and PRs run tests only;
+    # the web deployment is the Pages workflow's business, not this one's.
+    if: ${{ !cancelled() && needs.test.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     strategy:
       fail-fast: false
       matrix:
