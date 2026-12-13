@@ -255,8 +255,12 @@ m-tools/
 - **队列**（`lib/telegraph/queue.ts`，页面接线渲染行列表）：输入的 URL **入队**而非直接
   下载；pump 循环严格串行（任何时刻只有一个请求在途，测试锁定），一篇结束自动接下一篇。
   `skipCurrent` 跳过当前篇继续队列；`cancelAll` 清空队列并中止当前（done/failed 行保留为
-  历史）；失败不阻塞队列；活动条目（queued/downloading）按 URL 去重；保存后行转 `saved`
-  并释放 blob 内存。
+  历史）；失败不阻塞队列；活动条目（queued/downloading）按 URL 去重；条目带自增 `id`
+  （快照浅拷贝间稳定，自动保存记账与同 URL 重入队都靠它）。
+- **自动保存**：条目转 `done` 后页面自动 `downloadBlob`（`lib/files.ts`，`a[download]`
+  直落下载目录）再 `markSaved`（转 `saved` 并释放 blob）。不走 File System Access 另存
+  对话框——`showSaveFilePicker` 需要即时 user activation，下载完成时早已过期，必然
+  NotAllowedError；行内保留「另存 ZIP」按钮走 `saveBlob` 对话框路径（可换位置改名）。
 - **命名**：条目按文章顺序宽位编号（`01.jpg`…，总数 ≥100 时自动升为 3 位）；ZIP 名取
   URL slug（decode + Windows 非法字符消毒）。
 - **URL 门禁**：仅接受 `telegra.ph` 与短域 `te.legra.ph`（重定向跟随由 Worker 处理）。

@@ -1,7 +1,7 @@
 import { createSignal, For, onCleanup, Show } from "solid-js";
 import { createTelegraphQueue, type QueueEntry, type QueueSnapshot } from "~/lib/telegraph/queue";
 import { downloadTelegraphArchive, validateTelegraphURL } from "~/lib/telegraph";
-import { saveBlob } from "~/lib/files";
+import { downloadBlob, saveBlob } from "~/lib/files";
 import { fmtSize } from "~/lib/img";
 import { MotionButton } from "~/components/motion";
 import { Card, CardContent } from "~/components/ui/card";
@@ -29,10 +29,26 @@ export default function TelegraphTool() {
   const [url, setUrl] = createSignal("");
   const [error, setError] = createSignal("");
 
+  // Entries whose archive was already auto-saved, by entry id (the same
+  // URL can be queued again and must auto-save again).
+  const autoSaved = new Set<number>();
+
   const queue = createTelegraphQueue({
     download: downloadTelegraphArchive,
     validate: validateTelegraphURL,
-    onChange: (s) => setSnap(s),
+    onChange: (s) => {
+      setSnap(s);
+      // Auto-save each freshly finished entry straight into the browser's
+      // download folder. The File System Access dialog needs a fresh user
+      // activation (long gone by the time a download finishes), so the
+      // dialog path stays manual via the row's save button.
+      for (const entry of s.entries) {
+        if (entry.status !== "done" || !entry.result || autoSaved.has(entry.id)) continue;
+        autoSaved.add(entry.id);
+        downloadBlob(entry.result.blob, entry.result.filename);
+        queue.markSaved(entry.url);
+      }
+    },
   });
   onCleanup(() => queue.cancelAll());
 
@@ -90,7 +106,8 @@ export default function TelegraphTool() {
             <MotionButton onClick={submit}>加入队列</MotionButton>
           </div>
           <p class="m-0 text-xs text-muted-foreground">
-            队列中的文章严格按顺序逐篇下载（绝不并行），每篇完成后自动接续下一篇。通过本站代理
+            队列中的文章严格按顺序逐篇下载（绝不并行），每篇下载完成后自动保存到浏览器的下载
+            目录，随后自动接续下一篇；需要选择保存位置时用行内的「另存 ZIP」。通过本站代理
             拉取，全部在本地打包为 ZIP，文件不经任何第三方。
           </p>
         </CardContent>
@@ -141,10 +158,11 @@ export default function TelegraphTool() {
                   <Show when={entry.status === "done" && entry.result}>
                     <div class="flex items-center justify-between gap-3">
                       <span class="text-xs text-muted-foreground">
-                        {entry.result!.mediaCount} 张 · ZIP {fmtSize(entry.result!.blob.size)}
+                        已自动保存到下载目录 ·{entry.result!.mediaCount} 张 · ZIP{" "}
+                        {fmtSize(entry.result!.blob.size)}
                       </span>
                       <MotionButton size="sm" variant="outline" onClick={() => save(entry)}>
-                        保存 ZIP
+                        另存 ZIP
                       </MotionButton>
                     </div>
                   </Show>

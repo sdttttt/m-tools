@@ -18,6 +18,9 @@ import type { TelegraphArchiveResult, TelegraphProgress } from "./index";
 export type QueueStatus = "queued" | "downloading" | "done" | "failed" | "skipped" | "saved";
 
 export interface QueueEntry {
+  /** Monotonic id, stable across snapshot copies (auto-save bookkeeping
+   * keys on it; the same URL may be queued more than once). */
+  id: number;
   url: string;
   /** Display name: the URL slug without the .zip suffix. */
   slug: string;
@@ -47,6 +50,7 @@ export interface TelegraphQueueOptions {
 
 export function createTelegraphQueue(options: TelegraphQueueOptions) {
   let entries: QueueEntry[] = [];
+  let nextId = 0;
   let running = false;
   let abort: AbortController | null = null;
   let progress: TelegraphProgress | null = null;
@@ -112,6 +116,7 @@ export function createTelegraphQueue(options: TelegraphQueueOptions) {
         throw new Error("该文章已在队列中");
       }
       entries.push({
+        id: ++nextId,
         url,
         slug: archiveName(url).replace(/\.zip$/, ""),
         status: "queued",

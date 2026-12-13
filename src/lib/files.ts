@@ -44,3 +44,17 @@ export async function saveBlob(blob: Blob, defaultName: string): Promise<string 
     throw err;
   }
 }
+
+/** Trigger a plain browser download under the given name: the file lands
+ * in the download folder with no dialog. Unlike the File System Access
+ * save dialog this needs no user activation, so it works from background
+ * jobs (auto-save after a long download). */
+export function downloadBlob(blob: Blob, name: string): void {
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  // Give the download a head start before freeing the blob URL (same
+  // grace period browser-fs-access uses for its legacy path).
+  setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
+}

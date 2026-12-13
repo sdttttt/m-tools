@@ -78,6 +78,8 @@ describe("createTelegraphQueue", () => {
       ["a-01-01", "done"],
       ["b-01-02", "done"],
     ]);
+    // Ids are monotonic and stable across snapshot copies.
+    expect(last.entries[0]!.id).toBeLessThan(last.entries[1]!.id);
   });
 
   it("a failed article is marked failed and never blocks the queue", async () => {
