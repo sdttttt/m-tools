@@ -69,7 +69,7 @@ export default function App() {
               <For each={TOOLS}>
                 {(t, i) => (
                   <Card
-                    class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary hover:shadow-md ${ENTER}`}
+                    class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary ${ENTER}`}
                     style={{ "animation-delay": `${i() * 40}ms` }}
                     onClick={() => setTool(t.id)}
                   >
