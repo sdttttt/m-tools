@@ -250,9 +250,13 @@ m-tools/
 
 - **流程**：Worker 代理拉文章页 → 正则提取 `<article>` 内媒体（`<img src>`、`<video src>`、
   `<video><source src>`；相对 `/file/` 路径按页面 URL 绝对化，**外链图床的绝对 URL 原样
-  接受**——bot 生成的文章普遍如此）→ 串行逐张经代理下载（行级进度 + 取消，取消即停止
-  发起下一张）→ fflate `zipSync(level: 0)`（图片已压缩，store 不重复压缩）+ `article.html`
-  原文存档 → `saveBlob(slug.zip)`。
+  接受**——bot 生成的文章普遍如此）→ 串行逐张经代理下载 → fflate `zipSync(level: 0)`
+  （图片已压缩，store 不重复压缩）+ `article.html` 原文存档 → `saveBlob(slug.zip)`。
+- **队列**（`lib/telegraph/queue.ts`，页面接线渲染行列表）：输入的 URL **入队**而非直接
+  下载；pump 循环严格串行（任何时刻只有一个请求在途，测试锁定），一篇结束自动接下一篇。
+  `skipCurrent` 跳过当前篇继续队列；`cancelAll` 清空队列并中止当前（done/failed 行保留为
+  历史）；失败不阻塞队列；活动条目（queued/downloading）按 URL 去重；保存后行转 `saved`
+  并释放 blob 内存。
 - **命名**：条目按文章顺序宽位编号（`01.jpg`…，总数 ≥100 时自动升为 3 位）；ZIP 名取
   URL slug（decode + Windows 非法字符消毒）。
 - **URL 门禁**：仅接受 `telegra.ph` 与短域 `te.legra.ph`（重定向跟随由 Worker 处理）。
