@@ -11,7 +11,10 @@ afterEach(() => {
 });
 
 const PAGE = "https://telegra.ph/test-post-12-13";
-const PAGE_HTML = `<html><head><title>t – Telegraph</title></head><body><article><img src="/file/aaa.jpg"><img src="/file/bbb.png"></article></body></html>`;
+const PAGE_HTML =
+  `<html><head><title>测试文章 – Telegraph</title>` +
+  `<meta property="og:title" content="测试文章"></head>` +
+  `<body><article><img src="/file/aaa.jpg"><img src="/file/bbb.png"></article></body></html>`;
 
 interface ResOpts {
   status?: number;
@@ -106,7 +109,7 @@ describe("downloadTelegraphArchive", () => {
     expect(Object.keys(entries).sort()).toEqual(["01.jpg", "02.png", "article.html"]);
     expect(entries["01.jpg"]).toEqual(new Uint8Array([1, 2, 3]));
     expect(new TextDecoder().decode(entries["article.html"])).toBe(PAGE_HTML);
-    expect(result.filename).toBe("test-post-12-13.zip");
+    expect(result.filename).toBe("测试文章.zip");
     expect(result.mediaCount).toBe(2);
     expect(result.totalBytes).toBe(7);
     expect(progress).toEqual([

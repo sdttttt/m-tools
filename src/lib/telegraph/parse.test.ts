@@ -4,7 +4,7 @@
 // any third-party article content.
 
 import { describe, expect, it } from "vitest";
-import { archiveName, extFor, parseTelegraphMedia } from "./parse";
+import { archiveName, archiveTitleName, extFor, pageTitle, parseTelegraphMedia } from "./parse";
 
 const PAGE =
   "https://telegra.ph/%E5%81%8F%E6%84%9B%E3%83%95%E3%82%A1%E3%83%A0%E3%83%95%E3%82%A1%E3%82%BF%E3%83%AB-11-24";
@@ -107,5 +107,60 @@ describe("archiveName", () => {
   it("falls back when no slug is present", () => {
     expect(archiveName("https://telegra.ph/")).toBe("telegraph.zip");
     expect(archiveName("not a url")).toBe("telegraph.zip");
+  });
+});
+
+describe("pageTitle", () => {
+  it("prefers the clean og:title over <title>", () => {
+    const html =
+      `<html><head><title>截断的标题 – Telegraph</title>` +
+      `<meta property="og:title" content="完整文章标题"></head><body></body></html>`;
+    expect(pageTitle(html)).toBe("完整文章标题");
+  });
+
+  it("strips the Telegraph suffix from <title> when og:title is absent", () => {
+    expect(
+      pageTitle("<html><head><title>偏愛ファムファタル – Telegraph</title></head></html>"),
+    ).toBe("偏愛ファムファタル");
+    expect(pageTitle("<html><head><title>My Post- Telegraph</title></head></html>")).toBe(
+      "My Post",
+    );
+  });
+
+  it("decodes HTML entities and trims", () => {
+    const html = `<html><head><meta property='og:title' content='A &amp; B &#x1F600;'></head></html>`;
+    expect(pageTitle(html)).toBe("A & B \u{1F600}");
+  });
+
+  it("returns null when the page has no usable title", () => {
+    expect(pageTitle("<html><head><title> – Telegraph</title></head></html>")).toBeNull();
+    expect(pageTitle("<html><body>no title</body></html>")).toBeNull();
+  });
+});
+
+describe("archiveTitleName", () => {
+  it("names the archive after the article title", () => {
+    const html =
+      `<html><head><title>偏愛ファムファタル – Telegraph</title>` +
+      `<meta property="og:title" content="偏愛ファムファタル"></head></html>`;
+    expect(archiveTitleName(html, PAGE)).toBe("偏愛ファムファタル.zip");
+  });
+
+  it("sanitizes title characters that are invalid in filenames", () => {
+    const html = `<html><head><meta property="og:title" content='a/b:c*"d'></head></html>`;
+    expect(archiveTitleName(html, PAGE)).toBe("a_b_c__d.zip");
+  });
+
+  it("falls back to the URL slug when the title is unusable", () => {
+    const html = `<html><body>no title</body></html>`;
+    expect(archiveTitleName(html, PAGE)).toBe("偏愛ファムファタル-11-24.zip");
+  });
+
+  it("byte-truncates very long titles", () => {
+    const longTitle = "あ".repeat(300); // 900 UTF-8 bytes
+    const html = `<html><head><meta property="og:title" content="${longTitle}"></head></html>`;
+    const name = archiveTitleName(html, PAGE);
+    expect(name.endsWith(".zip")).toBe(true);
+    expect(new TextEncoder().encode(name).length).toBeLessThanOrEqual(204);
   });
 });

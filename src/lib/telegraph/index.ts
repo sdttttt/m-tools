@@ -5,7 +5,7 @@
 // stored (level 0) — packing stays fast and lossless.
 
 import { zipSync } from "fflate";
-import { archiveName, extFor, parseTelegraphMedia, type TelegraphMedia } from "./parse";
+import { archiveTitleName, extFor, parseTelegraphMedia, type TelegraphMedia } from "./parse";
 
 export interface TelegraphProgress {
   /** "parse" once, then repeated "download" ticks per file progress. */
@@ -98,7 +98,9 @@ export async function downloadTelegraphArchive(
   const packed = zipSync(files, { level: 0 });
   return {
     blob: new Blob([packed], { type: "application/zip" }),
-    filename: archiveName(pageURL),
+    // Named after the article title shown on the page (og:title/<title>);
+    // the URL slug is the fallback for pages without a usable title.
+    filename: archiveTitleName(html, pageURL),
     mediaCount: media.length,
     totalBytes,
   };

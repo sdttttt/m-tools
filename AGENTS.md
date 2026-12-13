@@ -261,8 +261,10 @@ m-tools/
   直落下载目录）再 `markSaved`（转 `saved` 并释放 blob）。不走 File System Access 另存
   对话框——`showSaveFilePicker` 需要即时 user activation，下载完成时早已过期，必然
   NotAllowedError；行内保留「另存 ZIP」按钮走 `saveBlob` 对话框路径（可换位置改名）。
-- **命名**：条目按文章顺序宽位编号（`01.jpg`…，总数 ≥100 时自动升为 3 位）；ZIP 名取
-  URL slug（decode + Windows 非法字符消毒）。
+- **命名**：条目按文章顺序宽位编号（`01.jpg`…，总数 ≥100 时自动升为 3 位）；**ZIP 名取
+  页面文章标题**（og:title 优先——Telegraph 保留的是干净标题，其次 `<title>` 剥
+  " – Telegraph" 后缀；HTML 实体解码；Windows 非法字符消毒 + 200 字节截断），页面无
+  可用标题时回退 URL slug（decode + 消毒），两者皆空 → `telegraph.zip`。
 - **URL 门禁**：仅接受 `telegra.ph` 与短域 `te.legra.ph`（重定向跟随由 Worker 处理）。
 - 解析是纯字符串逻辑，node 可测（fixture 是合成 Telegraph 结构，不携带第三方文章内容）；
   ZIP 条目用 fflate `unzipSync` 解包验证。

@@ -90,8 +90,80 @@ export function parseTelegraphMedia(html: string, pageURL: string): TelegraphMed
   return media;
 }
 
-/** Archive filename for a telegra.ph URL: the decoded path slug, sanitized
- * for Windows-invalid characters. */
+/** Decode the handful of HTML entities that can appear in <title> or
+ * <meta> content, including numeric escapes. Unknown or invalid code
+ * points keep the original entity text. */
+function decodeEntities(raw: string): string {
+  const named: Record<string, string> = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&apos;": "'",
+    "&nbsp;": " ",
+  };
+  return raw.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/gi, (ent) => {
+    const lower = ent.toLowerCase();
+    if (lower in named) return named[lower]!;
+    const code = lower.startsWith("&#x")
+      ? parseInt(lower.slice(3, -1), 16)
+      : parseInt(lower.slice(2, -1), 10);
+    if (
+      !Number.isInteger(code) ||
+      code <= 0 ||
+      code > 0x10ffff ||
+      (code >= 0xd800 && code <= 0xdfff)
+    ) {
+      return ent;
+    }
+    return String.fromCodePoint(code);
+  });
+}
+
+/** The article title as shown on the page: og:title first (Telegraph
+ * keeps that one clean), then <title> minus the " – Telegraph" suffix.
+ * Returns null when neither carries a usable title. */
+export function pageTitle(html: string): string | null {
+  const metaContent = (prop: string): string => {
+    const tag = new RegExp(`<meta\\b[^>]*property=["']${prop}["'][^>]*>`, "i").exec(html)?.[0];
+    const m = tag ? /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag) : null;
+    return m ? (m[1] ?? m[2]!) : "";
+  };
+
+  const og = decodeEntities(metaContent("og:title")).trim();
+  if (og) return og;
+  const raw = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "";
+  const stripped = decodeEntities(raw)
+    .replace(/\s*[–—-]\s*Telegraph\s*$/i, "")
+    .trim();
+  return stripped || null;
+}
+
+function truncateByBytes(s: string, max: number): string {
+  const enc = new TextEncoder();
+  let out = s;
+  while (enc.encode(out).length > max) {
+    out = Array.from(out).slice(0, -1).join("");
+    if (!out) break;
+  }
+  return out;
+}
+
+/** Shared filename sanitation: Windows-invalid characters → "_", control
+ * characters dropped, trimmed, byte-truncated to stay under file-name
+ * component limits on every platform. */
+export function sanitizeFilename(name: string): string {
+  const safe = name
+    .replace(/[/\\:*?"<>|]/g, "_")
+    .replace(/\p{Cc}/gu, "")
+    .trim();
+  return truncateByBytes(safe, 200);
+}
+
+const zipName = (base: string): string => (base ? `${base}.zip` : "telegraph.zip");
+
+/** Archive filename for a telegra.ph URL: the decoded path slug,
+ * sanitized for Windows-invalid characters. */
 export function archiveName(rawURL: string): string {
   let slug = "";
   try {
@@ -99,9 +171,16 @@ export function archiveName(rawURL: string): string {
   } catch {
     slug = "";
   }
-  const safe = slug
-    .replace(/[/\\:*?"<>|]/g, "_")
-    .replace(/\p{Cc}/gu, "")
-    .trim();
-  return safe ? `${safe}.zip` : "telegraph.zip";
+  return zipName(sanitizeFilename(slug));
+}
+
+/** Archive filename from the page itself: the article title (og:title /
+ * <title>) when the page carries one, the URL slug otherwise. */
+export function archiveTitleName(html: string, rawURL: string): string {
+  const title = pageTitle(html);
+  if (title) {
+    const base = sanitizeFilename(title);
+    if (base) return zipName(base);
+  }
+  return archiveName(rawURL);
 }
