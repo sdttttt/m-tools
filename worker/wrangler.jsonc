@@ -3,13 +3,33 @@
   "name": "m-tools-subscription-proxy",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  // Dedicated subdomain route (the page calls it cross-origin; the
-  // worker answers with CORS headers). Everything else on the zone keeps
-  // flowing to GitHub Pages.
+  // Route same-zone subrequests through the public front door instead of
+  // letting them bypass Cloudflare's edge (and this worker's own gate).
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Only the route below may reach the worker: the workers.dev and
+  // version-preview URLs would be a second, unscanned public surface.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Narrow routing: scans for /.env, /wp-admin and friends never invoke
+  // the worker (they fall through to the zone's regular routing).
   "routes": [
     {
-      "pattern": "api-fetch.sdttttt.online/*",
+      "pattern": "api-fetch.sdttttt.online/api/fetch*",
       "zone_name": "sdttttt.online",
+    },
+  ],
+  // Per-IP token bucket enforced inside the worker (see worker.js).
+  // 600/min is sized for serial Telegraph archives (one article can pull
+  // hundreds of images); scanning bursts are capped here. namespace_id
+  // just has to be unique within the account.
+  "ratelimits": [
+    {
+      "name": "FETCH_RATE_LIMITER",
+      "namespace_id": "7311",
+      "simple": {
+        "limit": 600,
+        "period": 60,
+      },
     },
   ],
   "observability": {

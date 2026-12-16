@@ -150,6 +150,7 @@ async function proxyFetch(url: string, signal?: AbortSignal): Promise<Response> 
       if (res.status === 504) throw new Error("下载超时（15 秒），请稍后重试");
       if (res.status === 413) throw new Error("文件超过 16 MB，已中止");
       if (res.status === 403) throw new Error("代理拒绝了本次请求（仅允许从本站页面发起）");
+      if (res.status === 429) throw new Error("请求过于频繁，请稍后重试");
       throw new Error(`下载失败（代理）：${detail || `HTTP ${res.status}`}`);
     }
     throw new Error(`下载失败（HTTP ${res.status}）`);

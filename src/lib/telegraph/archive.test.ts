@@ -205,6 +205,17 @@ describe("downloadTelegraphArchive", () => {
     await expect(downloadTelegraphArchive(PAGE, () => {})).rejects.toThrow("代理拒绝了本次请求");
   });
 
+  it("translates the proxy's rate limit 429", async () => {
+    stubFetch(() =>
+      mockResponse({
+        status: 429,
+        contentType: "application/json",
+        body: '{"error":"rate limit exceeded, retry later"}',
+      }),
+    );
+    await expect(downloadTelegraphArchive(PAGE, () => {})).rejects.toThrow("请求过于频繁");
+  });
+
   it("surfaces cancellation while downloading", async () => {
     const controller = new AbortController();
     stubFetch((url) => {

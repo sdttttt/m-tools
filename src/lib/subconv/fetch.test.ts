@@ -159,6 +159,19 @@ describe("fetchSubscription", () => {
     );
   });
 
+  it("translates the proxy's rate limit 429", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockImplementationOnce(CORS_ERROR)
+        .mockImplementationOnce(async () =>
+          mockResponse({ status: 429, json: { error: "rate limit exceeded, retry later" } }),
+        ),
+    );
+    await expect(fetchSubscription("https://example.com/sub")).rejects.toThrow("请求过于频繁");
+  });
+
   it("translates the proxy's upstream-timeout 504", async () => {
     vi.stubGlobal(
       "fetch",

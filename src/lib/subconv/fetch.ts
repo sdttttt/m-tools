@@ -80,6 +80,7 @@ async function proxyError(res: Response): Promise<Error> {
   if (res.status === 413) return new Error(`订阅内容超过 ${FETCH_MAX_BYTES >> 20} MB，已中止`);
   if (res.status === 504) return new Error("代理无法连接订阅服务器，请确认订阅地址可公网访问");
   if (res.status === 403) return new Error("代理拒绝了本次请求（仅允许从本站页面发起）");
+  if (res.status === 429) return new Error("请求过于频繁，请稍后再试");
   const label = detail || `HTTP ${res.status}`;
   return new Error(`拉取订阅失败（代理）：${label}`);
 }

@@ -94,9 +94,9 @@ m-tools/
 │   │                     #   typecheck/test）→ build（darwin universal / windows amd64 安装包）
 │   │                     #   → release（tag 触发）
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
-├── worker/               # ⭐ 订阅拉取代理（Cloudflare Worker，自选部署）：worker.ts +
-│                         #   wrangler.jsonc（同域路由 sdttttt.online/api/fetch）+ README（部署步骤）；
-│                         #   部署在子域 api-fetch.sdttttt.online（wrangler 自选部署）；凭据只经用户自己的 Cloudflare 账号
+├── worker/               # ⭐ 订阅 / Telegraph 拉取代理（Cloudflare Worker，自选部署）：worker.js +
+│                         #   wrangler.jsonc（仅路由 api-fetch.sdttttt.online/api/fetch*）+ README（部署/防护）；
+│                         #   部署在子域 api-fetch.sdttttt.online；浏览器头 + Origin 白名单 + 每 IP 限流
 └── THIRD-PARTY-NOTICES.md
 ```
 
@@ -240,8 +240,10 @@ m-tools/
   http/https、非 200 抛中文状态错误。① 先直连（带 CORS 头的订阅站零依赖直用）；② CORS
   拦截（TypeError）→ 走**代理** `api-fetch.sdttttt.online/api/fetch`（Cloudflare Worker，
   `worker/`，自选部署；与站点同一可注册域，凭据只经用户自己的账号，绝不使用公共代理）；
-  ③ 两者皆失败 → 引导粘贴/上传。Worker 只接受 `Sec-Fetch-Site: same-origin/same-site`
-  （同一可注册域）的请求，防开放代理滥用。
+  ③ 两者皆失败 → 引导粘贴/上传。Worker 只接受浏览器请求头（`Sec-Fetch-Site` /
+  `Sec-Fetch-Mode` / `Sec-Fetch-Dest` + `Origin` 白名单）校验通过的 `GET /api/fetch`，
+  目标限公网域名 + 80/443，按 `CF-Connecting-IP` 每 60 秒 600 次限流；路由只挂
+  `/api/fetch*`，未知路径不进 Worker——防开放代理与扫描滥用。
 - 输出 nodeNames 供快速复制；结果卡统计（总数 = 节点 + 跳过）在页面本地推导。
 - YAML 用 js-yaml@5；base64 自写 TextEncoder 版（非 latin1 安全，标准 + URL-safe 字母表）；
   JSON 用原生（对象插入序保序）。
