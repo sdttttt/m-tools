@@ -1,6 +1,7 @@
-# 订阅 / Telegraph 拉取代理（Cloudflare Worker）
+# 订阅 / Telegraph / GitHub Raw 拉取代理（Cloudflare Worker）
 
-网页端「拉取订阅」与「Telegraph 存图」都经本代理绕开 CORS。代理部署在**独立子域**
+网页端「拉取订阅」「Telegraph 存图」「GitHub Raw 代理」三个功能都经本代理绕开 CORS。
+代理部署在**独立子域**
 `https://api-fetch.sdttttt.online/api/fetch`（与站点同一可注册域）：凭据只经过你自己的
 Cloudflare 账号，不经过任何第三方。
 

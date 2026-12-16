@@ -8,8 +8,16 @@ import ImageResizeTool from "~/tools/ImageResize";
 import ImageOptimizeTool from "~/tools/ImageOptimize";
 import SubConvTool from "~/tools/SubConv";
 import TelegraphTool from "~/tools/Telegraph";
+import GhRawTool from "~/tools/GhRaw";
 
-type ToolId = "mp4gif" | "imgconv" | "imgresize" | "imgoptimize" | "subconv" | "telegraph";
+type ToolId =
+  | "mp4gif"
+  | "imgconv"
+  | "imgresize"
+  | "imgoptimize"
+  | "subconv"
+  | "telegraph"
+  | "ghraw";
 
 const TOOLS: { id: ToolId; name: string; desc: string }[] = [
   { id: "mp4gif", name: "MP4 → GIF", desc: "视频转 GIF 动图，可裁剪、调帧率与画质" },
@@ -37,6 +45,11 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
     id: "telegraph",
     name: "Telegraph 存图",
     desc: "telegra.ph 文章图片批量下载，经本站代理打包为 ZIP",
+  },
+  {
+    id: "ghraw",
+    name: "GitHub Raw 代理",
+    desc: "raw / gist / release 直链文件拉取，直连失败自动走本站代理",
   },
 ];
 
@@ -90,6 +103,7 @@ export default function App() {
             {tool() === "imgoptimize" && <ImageOptimizeTool />}
             {tool() === "subconv" && <SubConvTool />}
             {tool() === "telegraph" && <TelegraphTool />}
+            {tool() === "ghraw" && <GhRawTool />}
           </FadeSwap>
         </Show>
       </main>
