@@ -83,8 +83,8 @@ m-tools/
 │   │   │                 #   外链图床任意 http(s) 源）+ archive（串行走代理下载 + fflate level-0 ZIP
 │   │   │                 #   + article.html 存档，宽位编号命名）
 │   │   ├── ghraw/        # ⭐ GitHub Raw 拉取：url（域名门禁：raw/gist 全路径 + github.com
-│   │   │                 #   仅 releases/download 路径）+ fetch（直连→代理两级降级，15s/16MB，
-│   │   │                 #   字节进度；直连超时也降级——黑洞连接靠代理救）
+│   │   │                 #   仅 releases/download 路径）+ fetch（直连→代理两级降级，15s 只管
+│   │   │                 #   建连/响应头、512MB 上限，字节进度；直连超时也降级——黑洞连接靠代理救）
 │   │   ├── img/          # ⭐ 图片管线：probe（魔数+头解析）/decode/pipeline（convert/resize）/
 │   │   │                 #   optimize（各格式无损策略）/resize（pica）/pixel/encoders/
 │   │   │                 #   （png-palette/bmp/tiff/gif/jpeg）+ jpegmeta（JPEG 剥段）
@@ -98,9 +98,10 @@ m-tools/
 │   │                     #   typecheck/test）→ build（darwin universal / windows amd64 安装包）
 │   │                     #   → release（tag 触发）
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
-├── worker/               # ⭐ 订阅 / Telegraph 拉取代理（Cloudflare Worker，自选部署）：worker.js +
-│                         #   wrangler.jsonc（仅路由 api-fetch.sdttttt.online/api/fetch*）+ README（部署/防护）；
-│                         #   部署在子域 api-fetch.sdttttt.online；浏览器头 + Origin 白名单 + 每 IP 限流
+├── worker/               # ⭐ 订阅 / Telegraph / GitHub Raw 拉取代理（Cloudflare Worker，自选部署）：
+│                         #   worker.js + wrangler.jsonc（仅路由 api-fetch.sdttttt.online/api/fetch*）+
+│                         #   README（部署/防护）；部署在子域 api-fetch.sdttttt.online；浏览器头 +
+│                         #   Origin 白名单 + 每 IP 限流 + 512MB 流式转发
 └── THIRD-PARTY-NOTICES.md
 ```
 
@@ -280,8 +281,8 @@ m-tools/
 - **URL 门禁**：仅接受 `telegra.ph` 与短域 `te.legra.ph`（重定向跟随由 Worker 处理）。
 - 解析是纯字符串逻辑，node 可测（fixture 是合成 Telegraph 结构，不携带第三方文章内容）；
   ZIP 条目用 fflate `unzipSync` 解包验证。
-- 已知边界：单文件 16MB / 15s 上限由 Worker 决定（Telegraph 图远低于此）；Telegraph 平台
-  已冻结但服务在线，工具定位是"趁服务还在把图搬回家"。
+- 已知边界：单文件 16MB / 15s 由页面执行（Worker 已放宽为 512MB 流式转发，Telegraph 图远
+  低于上限）；Telegraph 平台已冻结但服务在线，工具定位是"趁服务还在把图搬回家"。
 
 ## GitHub Raw 拉取要点（lib/ghraw + tools/GhRaw.tsx）
 
@@ -289,7 +290,7 @@ m-tools/
   githubusercontent.com 与 gist.githubusercontent.com 全路径放行；github.com **仅放行
   `releases/download` 直链路径**（其余都是网页，拒绝——防止把代理变成全 github.com 转发）；
   其余域名一律中文报错。filename 取路径末段 decode（解码失败保留原文）。
-- **两级降级**（`ghraw/index.ts`，复用 `/api/fetch` 端点，Worker 零改动零部署）：直连优先
+- **两级降级**（`ghraw/index.ts`，复用 `/api/fetch` 端点）：直连优先
   （raw/gist 响应带 `ACAO: *`，直连成功省代理配额）；`TypeError`（CORS/DNS 污染）**与直连
   超时**（黑洞连接只会挂到 15s 超时，不会立刻失败——代理正是这种场景的出路）都转代理；
   用户取消（AbortError）不重试；确定的非 200 状态码不重试（代理看到的也是同一个文件）。
@@ -300,8 +301,11 @@ m-tools/
   `showSaveFilePicker` 必然 NotAllowedError——同 Telegraph 决策）；结果卡行内保留
   「另存…」（`saveBlob`）与「复制内容」（文本类 ≤1MB：content-type 判定 + 扩展名兜底，
   `navigator.clipboard` 写入）。
-- 已知边界：单文件 16MB / 15s（Worker 缓冲式实现决定）；更大的 release 二进制不做——如
-  有需要再评估 Worker 加流式端点；GitHub 对代理出口 IP 限速时报错文案引导稍后再试。
+- **上限 512MB、Worker 流式转发**：Worker 由缓冲改为 `pipeThrough` 计数转发（缓冲会撞
+  Workers isolate 128MB 内存墙），流中超限截断；15s 只覆盖建连+响应头，下载体不设总时限
+  （进度 + 手动取消收尾）；页面流式读取时执行同样的 512MB 上限。workerd 会剥上游
+  `Content-Length`，代理路径进度只有字节数（与旧版一致）。整包进浏览器内存，更大文件受
+  设备内存约束。GitHub 对代理出口 IP 限速时报错文案引导稍后再试。
 
 ## 版本与构建
 

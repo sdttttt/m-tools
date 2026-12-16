@@ -29,8 +29,9 @@ export interface TelegraphArchiveResult {
 
 const PROXY_PATH = "https://api-fetch.sdttttt.online/api/fetch?url=";
 const FETCH_TIMEOUT_MS = 15_000;
-// Single-file cap aligned with the worker (16MB); a Telegraph post's
-// individual images stay far below it.
+// Single-file cap held at the page (16MB) even though the worker now
+// streams up to 512MB: a Telegraph post's individual images stay far
+// below this, and the whole ZIP is built in memory.
 const FILE_MAX_BYTES = 16 << 20;
 
 export async function downloadTelegraphArchive(

@@ -25,21 +25,25 @@
 // hop is re-validated against the same rules (a public redirector must
 // not widen the target surface).
 //
-// Passthrough semantics mirror the page: 15s timeout, 16MB body cap,
-// non-200 statuses passed through verbatim. The worker's own failures
-// are JSON (application/json with an "error" field).
+// Passthrough semantics: 15s covers connection + response headers only
+// (bodies stream without a deadline), bodies are streamed through under
+// a 512MB cap, non-200 statuses pass through verbatim. The worker's own
+// failures are JSON (application/json with an "error" field).
 
 const ENDPOINT = "/api/fetch";
 // The only page allowed to call this proxy. If the site moves, update
 // this list and redeploy.
 const PAGE_ORIGINS = new Set(["https://gh.sdttttt.online"]);
 const SELF_HOST = "api-fetch.sdttttt.online";
+// Only spans connection + response headers; bodies stream past it.
 const TIMEOUT_MS = 15_000;
 // Subscription links commonly use one or two redirects.
 const MAX_REDIRECTS = 5;
-// Must match the page side cap in src/lib/subconv/fetch.ts and
-// src/lib/telegraph/index.ts.
-const MAX_BYTES = 16 << 20;
+// Streaming backstop cap: the page caps itself at 512MB and reports it
+// in its own voice, so this sits 8MB above and only fires for callers
+// that do not cap themselves. Buffering was never viable past ~100MB —
+// the isolate's 128MB memory limit is why the endpoint streams.
+const MAX_BYTES = 520 << 20;
 // Subscription URLs are short; long URLs are scanner noise.
 const MAX_TARGET_LENGTH = 8_192;
 // Only web ports: anything else turns the proxy into a port scanner.
@@ -194,8 +198,16 @@ export default {
     }
 
     let upstream;
+    // Manual timer instead of AbortSignal.timeout: the deadline must
+    // disarm once headers arrive, or it would kill the body mid-stream
+    // at 15s and no large file could ever finish.
+    const ctrl = new AbortController();
+    const timer = setTimeout(
+      () => ctrl.abort(new DOMException("upstream timeout", "TimeoutError")),
+      TIMEOUT_MS,
+    );
     try {
-      const outcome = await fetchUpstream(target.url, AbortSignal.timeout(TIMEOUT_MS));
+      const outcome = await fetchUpstream(target.url, ctrl.signal);
       if (!outcome.response) {
         return json({ error: outcome.error }, 502, allowedOrigin);
       }
@@ -208,51 +220,35 @@ export default {
         504,
         allowedOrigin,
       );
+    } finally {
+      clearTimeout(timer);
     }
 
     const headers = baseHeaders(allowedOrigin);
     const contentType = upstream.headers.get("content-type");
     if (contentType) headers.set("content-type", contentType);
 
-    const reader = upstream.body?.getReader();
-    if (!reader) {
+    const upstreamBody = upstream.body;
+    if (!upstreamBody) {
       return new Response(null, { status: upstream.status, headers });
     }
 
-    // Buffer with the same 16MB cap as the page; the reader is cancelled
-    // so the upstream connection is torn down once the cap is exceeded.
-    const chunks = [];
-    let total = 0;
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-        total += value.byteLength;
-        if (total > MAX_BYTES) {
-          await reader.cancel().catch(() => {});
-          return json({ error: "response too large" }, 413, allowedOrigin);
-        }
-        chunks.push(value);
-      }
-    } catch (err) {
-      await reader.cancel().catch(() => {});
-      const timedOut =
-        err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
-      return json(
-        { error: timedOut ? "upstream timeout" : "upstream read failed" },
-        timedOut ? 504 : 502,
-        allowedOrigin,
-      );
-    }
+    // Stream through: the body is never held, so memory stays flat no
+    // matter the size. workerd strips the upstream content-length, so
+    // sizes only surface as the page's own byte count. Cancelling
+    // downstream (client disconnect) cancels the upstream fetch with it.
+    let streamed = 0;
+    const backstop = new TransformStream({
+      transform(chunk, controller) {
+        streamed += chunk.byteLength;
+        if (streamed > MAX_BYTES) throw new Error("response too large");
+        controller.enqueue(chunk);
+      },
+    });
 
-    const body = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      body.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-
-    return new Response(body, { status: upstream.status, headers });
+    return new Response(upstreamBody.pipeThrough(backstop), {
+      status: upstream.status,
+      headers,
+    });
   },
 };

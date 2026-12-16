@@ -25,14 +25,20 @@ Worker 不是公开代理，入口处有多层廉价拦截：
    防止 Worker 被当成端口扫描器。
 6. **关闭旁路入口**：`workers_dev: false` + `preview_urls: false`，只保留正式路由。
 
-行为约定（与页面 `src/lib/subconv/fetch.ts`、`src/lib/telegraph/index.ts` 对齐）：
+行为约定（与页面 `src/lib/ghraw/index.ts`、`src/lib/telegraph/index.ts`、
+`src/lib/subconv/fetch.ts` 对齐）：
 
 - 仅 `GET`；目标 URL 仅允许 http(s)，端口 80/443
-- 15 秒超时；响应体 16 MB 上限（超限 413）
+- 15 秒超时只覆盖建连与响应头（重定向各跳共享预算）；响应体**流式转发**、不设总时限
+- 响应体总量 512 MB 上限，由页面流式读取时执行；Worker 只做兜底（页面阈值 +8MB，流中
+  超限直接截断）。不做缓冲——大响应会撞 Workers isolate 的 128MB 内存墙，旧 16MB 上限
+  正是缓冲式实现的产物
+- `Content-Type` 透传给页面；workerd 会剥掉上游的 `Content-Length`（解压与流式化），
+  所以代理路径的进度只有字节数、无百分比（与旧版一致），直连 identity 响应才有百分比
 - 上游非 200 状态码**原样透传**（页面显示「订阅服务器返回 N」）
 - Worker 自身错误返回 JSON（`{"error": "..."}` + 对应状态码）：
   400 参数/目标不合法 / 403 非本站浏览器请求 / 404 路径不存在 / 405 非 GET /
-  413 超限 / 429 限流 / 502 重定向不合规或上游读取中断 / 504 上游超时或不可达
+  429 限流 / 502 重定向不合规 / 504 上游超时或不可达
 
 ## 部署
 

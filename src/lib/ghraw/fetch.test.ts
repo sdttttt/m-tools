@@ -1,7 +1,7 @@
 // Fetch orchestration tests with the network stubbed: direct success,
 // the direct → proxy degradation (TypeError and TimeoutError both fall
 // back), status translation on both paths, proxy JSON error mapping,
-// the 16MB cap, progress ticks and cancellation.
+// the size cap, progress ticks and cancellation.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchGitHubRaw, PROXY_PATH } from "./index";
@@ -141,13 +141,13 @@ describe("fetchGitHubRaw", () => {
       CORS_ERROR,
       () => mockResponse({ status: 504, json: { error: "upstream timeout" } }),
     ]);
-    await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("下载超时（15 秒）");
+    await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("连接超时（15 秒）");
 
     stubFetch([
       CORS_ERROR,
       () => mockResponse({ status: 413, json: { error: "response too large" } }),
     ]);
-    await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("文件超过 16 MB，已中止");
+    await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("文件超过 512 MB，已中止");
 
     stubFetch([CORS_ERROR, () => mockResponse({ status: 403, json: { error: "forbidden" } })]);
     await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("代理拒绝了本次请求");
@@ -180,10 +180,12 @@ describe("fetchGitHubRaw", () => {
     await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("代理服务不可用");
   });
 
-  it("aborts past the 16MB cap", async () => {
-    const chunk = new Uint8Array(1 << 20); // 1MB; 17 of them cross the cap
-    stubFetch([() => mockResponse({ chunks: Array.from({ length: 17 }, () => chunk) })]);
-    await expect(fetchGitHubRaw(RAW_URL)).rejects.toThrow("文件超过 16 MB，已中止");
+  it("aborts past the size cap", async () => {
+    const chunk = new Uint8Array(1 << 20); // 1MB; 5 of them cross the 4MB test cap
+    stubFetch([() => mockResponse({ chunks: Array.from({ length: 5 }, () => chunk) })]);
+    await expect(fetchGitHubRaw(RAW_URL, undefined, undefined, 4 << 20)).rejects.toThrow(
+      "文件超过 4 MB，已中止",
+    );
   });
 
   it("reports progress across multiple chunks with the declared total", async () => {
