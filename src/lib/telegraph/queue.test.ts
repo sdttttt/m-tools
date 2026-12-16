@@ -50,9 +50,20 @@ function makeRecorder(opts: {
   return { events, overlapped: () => overlapped, download };
 }
 
-const settle = async () => {
-  // let the pump and its microtasks drain
-  await new Promise((r) => setTimeout(r, 5));
+/** Wait for the pump to actually go idle: no current download and no
+ * queued entry left. A fixed sleep raced under load (vitest spawns one
+ * worker per file), so poll the onChange snapshots instead; the trailing
+ * macrotask lets the final notification land before assertions run. */
+const settle = async (snapshot: () => QueueSnapshot) => {
+  const deadline = Date.now() + 2000;
+  while (Date.now() < deadline) {
+    const s = snapshot();
+    if (s.current === null && !s.entries.some((e) => e.status === "queued")) {
+      await new Promise((r) => setTimeout(r, 0));
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 1));
+  }
 };
 
 describe("createTelegraphQueue", () => {
@@ -66,7 +77,7 @@ describe("createTelegraphQueue", () => {
     });
     queue.enqueue("https://telegra.ph/a-01-01");
     queue.enqueue("https://telegra.ph/b-01-02");
-    await settle();
+    await settle(() => last);
     expect(h.overlapped()).toBe(false);
     expect(h.events).toEqual([
       "start https://telegra.ph/a-01-01",
@@ -92,7 +103,7 @@ describe("createTelegraphQueue", () => {
     });
     queue.enqueue("https://telegra.ph/bad-01-01");
     queue.enqueue("https://telegra.ph/next-01-02");
-    await settle();
+    await settle(() => last);
     expect(last.entries.map((e) => [e.slug, e.status])).toEqual([
       ["bad-01-01", "failed"],
       ["next-01-02", "done"],
@@ -115,7 +126,7 @@ describe("createTelegraphQueue", () => {
     });
     queue.enqueue("https://telegra.ph/slow-01-01");
     queue.enqueue("https://telegra.ph/after-01-02");
-    await settle();
+    await settle(() => last);
     expect(last.entries.map((e) => [e.slug, e.status])).toEqual([
       ["slow-01-01", "skipped"],
       ["after-01-02", "done"],
@@ -137,7 +148,7 @@ describe("createTelegraphQueue", () => {
     });
     queue.enqueue("https://telegra.ph/run-01-01");
     queue.enqueue("https://telegra.ph/queued-01-02");
-    await settle();
+    await settle(() => last);
     expect(last.entries.map((e) => [e.slug, e.status])).toEqual([["run-01-01", "skipped"]]);
     expect(last.current).toBeNull();
   });
@@ -156,7 +167,7 @@ describe("createTelegraphQueue", () => {
     queue.enqueue("https://telegra.ph/dup-01-01");
     expect(() => queue.enqueue("https://telegra.ph/dup-01-01")).toThrow("已在队列中");
     expect(() => queue.enqueue("https://example.com/x")).toThrow("仅支持 telegra.ph");
-    await settle();
+    await settle(() => last);
     expect(last.entries).toHaveLength(1);
   });
 
@@ -169,7 +180,7 @@ describe("createTelegraphQueue", () => {
       onChange: (s) => (last = s),
     });
     queue.enqueue("https://telegra.ph/saved-01-01");
-    await settle();
+    await settle(() => last);
     queue.markSaved("https://telegra.ph/saved-01-01");
     expect(last.entries[0]?.status).toBe("saved");
     expect(last.entries[0]?.result).toBeUndefined();
