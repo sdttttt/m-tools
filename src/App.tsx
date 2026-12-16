@@ -1,5 +1,4 @@
-import { createMemo, For, Show, type Component } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { createMemo, For, lazy, Loading, Show, type Component } from "solid-js";
 import {
   createRouter,
   hashHistory,
@@ -10,13 +9,16 @@ import {
 import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/card";
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
-import Mp4GifTool from "~/tools/Mp4Gif";
-import ImageConvTool from "~/tools/ImageConv";
-import ImageResizeTool from "~/tools/ImageResize";
-import ImageOptimizeTool from "~/tools/ImageOptimize";
-import SubConvTool from "~/tools/SubConv";
-import TelegraphTool from "~/tools/Telegraph";
-import GhRawTool from "~/tools/GhRaw";
+
+// Tool pages are code-split: each lazy() call becomes its own chunk that
+// loads on first visit, keeping the entry bundle to the grid + shell.
+const Mp4GifTool = lazy(() => import("~/tools/Mp4Gif"));
+const ImageConvTool = lazy(() => import("~/tools/ImageConv"));
+const ImageResizeTool = lazy(() => import("~/tools/ImageResize"));
+const ImageOptimizeTool = lazy(() => import("~/tools/ImageOptimize"));
+const SubConvTool = lazy(() => import("~/tools/SubConv"));
+const TelegraphTool = lazy(() => import("~/tools/Telegraph"));
+const GhRawTool = lazy(() => import("~/tools/GhRaw"));
 
 type ToolId =
   | "mp4gif"
@@ -63,7 +65,7 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
 
 /** Tool id → page component. Registering a tool touches exactly three
  * places: the ToolId union, the TOOLS card list and this view map. */
-const TOOL_VIEWS: Record<ToolId, () => JSX.Element> = {
+const TOOL_VIEWS: Record<ToolId, Component> = {
   mp4gif: Mp4GifTool,
   imgconv: ImageConvTool,
   imgresize: ImageResizeTool,
@@ -96,10 +98,23 @@ function HomeGrid() {
 }
 
 function ToolPage(props: { id: ToolId }) {
-  // Route components remount on navigation, and the keyed <Show> inside
-  // FadeSwap replays the enter animation on insertion — same visual as
-  // the pre-router view swaps.
-  return <FadeSwap when={props.id}>{TOOL_VIEWS[props.id]()}</FadeSwap>;
+  const Comp = TOOL_VIEWS[props.id];
+  // Route components remount on navigation; the keyed <Show> inside
+  // FadeSwap replays the enter animation on insertion, and <Loading>
+  // covers the lazy chunk fetch on first visit.
+  return (
+    <FadeSwap when={props.id}>
+      <Loading
+        fallback={
+          <div class="flex justify-center p-10">
+            <span class="text-sm text-muted-foreground">加载中…</span>
+          </div>
+        }
+      >
+        <Comp />
+      </Loading>
+    </FadeSwap>
+  );
 }
 
 /** Unknown hash path: fall back to the grid without polluting history. */
