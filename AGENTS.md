@@ -12,10 +12,11 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 层            | 选型                                                                                    | 说明                                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | 桌面壳        | [MyGO](https://github.com/egoist/mygo)（`github.com/egoist/mygo`）**只用 webview 模式** | 仅窗口装配（`desktop/main.go`），无 `BindAs`、无 IPC                                                         |
-| 前端框架      | SolidJS + TypeScript                                                                    | 网页与桌面 webview 共用同一份 `dist`                                                                         |
+| 前端框架      | SolidJS 2 + TypeScript（`@solidjs/web` 2 承载 DOM JSX/渲染）                            | 网页与桌面 webview 共用同一份 `dist`                                                                         |
 | 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
-| 构建器        | vite（+ vite-plugin-solid）                                                             | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
-| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte + Tailwind v3）                           | shadcn 风格，组件复制进 `src/components/ui`                                                                  |
+| 构建器        | vite（+ `@solidjs/vite-plugin`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
+| 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                   | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
+| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 + Tailwind v3）                         | shadcn 风格，组件复制进 `src/components/ui`                                                                  |
 | Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
 | 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
 | 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
@@ -66,7 +67,7 @@ m-tools/
 ├── resources/icon.png    # 桌面 app bundle 图标（mygo build 约定路径）
 ├── src/                  # ⭐ 前端源码
 │   ├── index.tsx         # render(App)；import index.css
-│   ├── App.tsx           # 首页工具网格 + 视图切换 + 页脚（sysInfo 浏览器信息行）
+│   ├── App.tsx           # 路由外壳：TOOL_VIEWS 注册表 + hash 路由（#/ 网格、#/<id> 工具页）+ 页头页脚
 │   ├── env.d.ts          # __BUILD_DATE__ 声明
 │   ├── tools/            # 各工具页面（Mp4Gif.tsx / ImageConv.tsx / ImageResize.tsx /
 │   │                     #   ImageOptimize.tsx / SubConv.tsx / Telegraph.tsx / GhRaw.tsx）
@@ -125,7 +126,13 @@ m-tools/
 ### 前端（src/）
 
 - 组件文件 PascalCase（`Foo.tsx`），入口/工具文件小写；纯逻辑模块按域目录拆文件。
+- **路由**（`App.tsx`，hash 路由）：`#/` 工具网格、`#/<toolId>` 工具页，未知路径重定向回
+  网格。新工具注册改四处：`ToolId` 联合类型、`TOOLS` 卡片列表、`TOOL_VIEWS` 视图映射、
+  组件 import——路由表由 `TOOLS.map` 程序化生成，不需要单独写。导航一律 `useNavigate`；
+  router 2 是 data-router 风格，没有 `<A>`/`<Navigate>` 组件。
 - SolidJS 响应式红线：不要解构 props、不要用对象展开丢失响应性、粒度用 signal/memo。
+  **Solid 2 staged writes**：信号写入在下一个微任务才提交，写后立刻读同一信号拿到旧值——
+  需要立即观察新值的地方（如 `theme.ts` 的 applyTheme）把值作参数显式传递，或用 `flush()`。
 - 样式一律 Tailwind 工具类；语义色是 HSL token（`index.css` 的 `:root`/`.dark` 两套变量 +
   `tailwind.config.ts` 映射）。新增语义色：index.css 加变量（浅/深两套）→ 组件直接用类名。
 - Kobalte 表单注意：`TextField` 的 `value`/`onChange` 挂在 **Root** 上（onChange 收字符串）；

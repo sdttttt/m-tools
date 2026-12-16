@@ -1,4 +1,12 @@
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, For, Show, type Component } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import {
+  createRouter,
+  hashHistory,
+  useLocation,
+  useNavigate,
+  type RouteSectionProps,
+} from "@solidjs/router";
 import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/card";
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
@@ -53,8 +61,58 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
   },
 ];
 
-export default function App() {
-  const [tool, setTool] = createSignal<ToolId | null>(null);
+/** Tool id → page component. Registering a tool touches exactly three
+ * places: the ToolId union, the TOOLS card list and this view map. */
+const TOOL_VIEWS: Record<ToolId, () => JSX.Element> = {
+  mp4gif: Mp4GifTool,
+  imgconv: ImageConvTool,
+  imgresize: ImageResizeTool,
+  imgoptimize: ImageOptimizeTool,
+  subconv: SubConvTool,
+  telegraph: TelegraphTool,
+  ghraw: GhRawTool,
+};
+
+function HomeGrid() {
+  const navigate = useNavigate();
+  return (
+    <div class={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4 ${ENTER_VIEW}`}>
+      <For each={TOOLS}>
+        {(t, i) => (
+          <Card
+            class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary ${ENTER}`}
+            style={{ "animation-delay": `${i() * 40}ms` }}
+            onClick={() => navigate(`/${t.id}`)}
+          >
+            <CardContent class="p-4">
+              <CardTitle class="text-base font-medium">{t.name}</CardTitle>
+              <CardDescription class="mt-1 text-xs">{t.desc}</CardDescription>
+            </CardContent>
+          </Card>
+        )}
+      </For>
+    </div>
+  );
+}
+
+function ToolPage(props: { id: ToolId }) {
+  // Route components remount on navigation, and the keyed <Show> inside
+  // FadeSwap replays the enter animation on insertion — same visual as
+  // the pre-router view swaps.
+  return <FadeSwap when={props.id}>{TOOL_VIEWS[props.id]()}</FadeSwap>;
+}
+
+/** Unknown hash path: fall back to the grid without polluting history. */
+function RedirectToHome() {
+  const navigate = useNavigate();
+  navigate("/", { replace: true });
+  return null;
+}
+
+const AppShell: Component<RouteSectionProps> = (props) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tool = createMemo(() => TOOLS.find((t) => `/${t.id}` === location.pathname) ?? null);
 
   return (
     <div class="flex min-h-screen flex-col">
@@ -63,10 +121,10 @@ export default function App() {
           <Show when={tool()} fallback={<h1 class="m-0 text-xl font-semibold">M-Tools</h1>}>
             {(t) => (
               <>
-                <MotionButton variant="outline" size="sm" onClick={() => setTool(null)}>
+                <MotionButton variant="outline" size="sm" onClick={() => navigate("/")}>
                   ← 返回
                 </MotionButton>
-                <h1 class="m-0 text-xl font-semibold">{TOOLS.find((x) => x.id === t())?.name}</h1>
+                <h1 class="m-0 text-xl font-semibold">{t().name}</h1>
               </>
             )}
           </Show>
@@ -74,42 +132,28 @@ export default function App() {
         </div>
         <ThemeToggle />
       </header>
-      <main class="flex-1 px-8 py-4">
-        <Show
-          when={tool()}
-          fallback={
-            <div class={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4 ${ENTER_VIEW}`}>
-              <For each={TOOLS}>
-                {(t, i) => (
-                  <Card
-                    class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary ${ENTER}`}
-                    style={{ "animation-delay": `${i() * 40}ms` }}
-                    onClick={() => setTool(t.id)}
-                  >
-                    <CardContent class="p-4">
-                      <CardTitle class="text-base font-medium">{t.name}</CardTitle>
-                      <CardDescription class="mt-1 text-xs">{t.desc}</CardDescription>
-                    </CardContent>
-                  </Card>
-                )}
-              </For>
-            </div>
-          }
-        >
-          <FadeSwap when={tool()}>
-            {tool() === "mp4gif" && <Mp4GifTool />}
-            {tool() === "imgconv" && <ImageConvTool />}
-            {tool() === "imgresize" && <ImageResizeTool />}
-            {tool() === "imgoptimize" && <ImageOptimizeTool />}
-            {tool() === "subconv" && <SubConvTool />}
-            {tool() === "telegraph" && <TelegraphTool />}
-            {tool() === "ghraw" && <GhRawTool />}
-          </FadeSwap>
-        </Show>
-      </main>
+      <main class="flex-1 px-8 py-4">{props.children}</main>
       <footer class="px-8 py-3 text-xs">
         <span class="text-muted-foreground">构建于 {__BUILD_DATE__}</span>
       </footer>
     </div>
   );
+};
+
+const routes = [
+  {
+    path: "/",
+    component: AppShell,
+    children: [
+      { path: "/", component: HomeGrid },
+      ...TOOLS.map((t) => ({ path: t.id, component: () => <ToolPage id={t.id} /> })),
+      { path: "*rest", component: RedirectToHome },
+    ],
+  },
+];
+
+const Router = createRouter({ routes, history: hashHistory() });
+
+export default function App() {
+  return <Router />;
 }
