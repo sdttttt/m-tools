@@ -6,9 +6,13 @@ import { Button, type ButtonProps } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
 /** Shared enter-animation utilities, gated on motion safety so users with
- * "reduce motion" set at the OS level get instant swaps. tailwindcss-animate
- * supplies animate-in / fade-in / zoom-in / slide-in-from-*. */
-export const ENTER = "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200";
+ * "reduce motion" set at the OS level get instant swaps. tw-animate-css
+ * supplies animate-in / fade-in / zoom-in / slide-in-from-*.
+ * fill-mode-backwards keeps an element at the keyframe's from-state during
+ * its animation-delay — without it a staggered card sits fully visible,
+ * snaps to opacity 0 when the animation starts, then fades in (a flash). */
+export const ENTER =
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 motion-safe:fill-mode-backwards";
 
 /** Enter animation for full view swaps: fade plus a slight upward slide. */
 export const ENTER_VIEW = `${ENTER} motion-safe:zoom-in-95 motion-safe:slide-in-from-bottom-2`;
