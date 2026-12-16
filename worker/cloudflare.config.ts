@@ -1,8 +1,8 @@
 import { bindings, defineConfig, triggers } from "cf/config";
 
 // Generated from wrangler.jsonc by `cf migrate` (2026-12); wrangler no
-// longer reads this project once this file exists. wrangler.jsonc stays
-// only until the first successful `cf deploy`, then it can be deleted.
+// longer reads this project once this file exists. wrangler.jsonc was
+// deleted after the first successful `cf deploy`.
 
 export default defineConfig({
   worker: {

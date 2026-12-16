@@ -9,7 +9,7 @@ Cloudflare 账号，不经过任何第三方。
 
 Worker 不是公开代理，入口处有多层廉价拦截：
 
-1. **路由收窄**：`wrangler.jsonc` 只把 `/api/fetch*` 路由到 Worker。`/.env`、`/wp-admin`
+1. **路由收窄**：`cloudflare.config.ts` 只把 `/api/fetch*` 路由到 Worker。`/.env`、`/wp-admin`
    这类路径扫描根本不会唤起 Worker（不消耗 Worker 调用）。
 2. **路径白名单**：Worker 内仍只认 `GET /api/fetch`，其余路径返回空的 404。
 3. **浏览器请求校验**：页面从 `https://gh.sdttttt.online` 发起跨源 CORS 请求，因此要求
@@ -51,8 +51,8 @@ bunx cf auth login      # 首次：浏览器授权 Cloudflare 账号（与旧 wr
 bunx cf deploy          # 按 cloudflare.config.ts 绑定 api-fetch.sdttttt.online/api/fetch*
 ```
 
-配置在 `cloudflare.config.ts`——2026-12 由 `cf migrate` 从 `wrangler.jsonc` 迁出
-（cf 不读 wrangler.jsonc；后者留到首次 `cf deploy` 成功后即可删除）。本地调试用
+配置在 `cloudflare.config.ts`——2026-12 由 `cf migrate` 从 `wrangler.jsonc` 迁出，首次
+`cf deploy` 成功后旧配置已删除。本地调试用
 `bunx cf dev`（等价旧 `wrangler dev`，冒烟 curl 见下）。
 
 若 deploy 提示 route 需要橙云：到 Cloudflare Dashboard → DNS，把
