@@ -2,8 +2,13 @@
   "name": "m-tools-worker-deploy",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
     "cf": "^1.1.0",
+    "typescript": "^7.0.2",
     "wrangler": "^4.173.1"
   }
 }

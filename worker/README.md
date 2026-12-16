@@ -77,7 +77,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 若扫描量仍然很大，可在 Cloudflare Dashboard 给 `api-fetch.sdttttt.online` 再加一条
 WAF Rate Limiting 规则（比 Worker 内限流更早拦截，连 Worker 调用都不产生）。
 
-站点换域名时需要同步修改 `worker.js` 里的 `PAGE_ORIGINS` 并重新部署。
+站点换域名时需要同步修改 `worker.ts` 里的 `PAGE_ORIGINS` 并重新部署。
 
 ## 下线 / 停用
 

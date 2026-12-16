@@ -1,4 +1,6 @@
-// m-tools fetch proxy (Cloudflare Worker).
+// m-tools fetch proxy (Cloudflare Worker, TypeScript — the wrangler
+// bundler compiles this entry; types come from @cloudflare/workers-types
+// via worker/tsconfig.json).
 //
 // One endpoint, GET /api/fetch?url=..., serves both the subscription
 // fetch and the Telegraph archive (article page + each media file). It
@@ -30,6 +32,11 @@
 // a 512MB cap, non-200 statuses pass through verbatim. The worker's own
 // failures are JSON (application/json with an "error" field).
 
+interface Env {
+  /** Per-IP token bucket, wired in cloudflare.config.ts. */
+  readonly FETCH_RATE_LIMITER: RateLimit;
+}
+
 const ENDPOINT = "/api/fetch";
 // The only page allowed to call this proxy. If the site moves, update
 // this list and redeploy.
@@ -52,7 +59,7 @@ const ALLOWED_PORTS = new Set(["", "80", "443"]);
 const BLOCKED_HOST_SUFFIXES = [".localhost", ".local", ".internal", ".home.arpa", ".lan"];
 const USER_AGENT = "m-tools/1.0";
 
-function baseHeaders(origin) {
+function baseHeaders(origin?: string | null): Headers {
   const headers = new Headers({
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
@@ -65,23 +72,23 @@ function baseHeaders(origin) {
   return headers;
 }
 
-function json(body, status, origin) {
+function json(body: { error: string }, status: number, origin?: string | null): Response {
   const headers = baseHeaders(origin);
   headers.set("content-type", "application/json; charset=utf-8");
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-function notFound() {
+function notFound(): Response {
   return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
 }
 
-function normalizeHost(hostname) {
+function normalizeHost(hostname: string): string {
   const lower = hostname.toLowerCase();
   return lower.endsWith(".") ? lower.slice(0, -1) : lower;
 }
 
 /** True only for public-looking DNS names; literals and internal names are rejected. */
-function isPublicHost(host) {
+function isPublicHost(host: string): boolean {
   if (host === "" || host === SELF_HOST) return false;
   // WHATWG URL keeps IPv6 literals bracketed and normalizes every IPv4
   // spelling (dotted, hex, decimal) to dotted quad, so both checks are
@@ -93,11 +100,13 @@ function isPublicHost(host) {
   return !BLOCKED_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
 }
 
+type Target = { url: string } | { error: string };
+
 /** Validates the target URL; returns a URL string or a JSON-able error reason. */
-function parseTarget(raw) {
+function parseTarget(raw: string | null): Target {
   if (!raw) return { error: "missing url" };
   if (raw.length > MAX_TARGET_LENGTH) return { error: "url too long" };
-  let target;
+  let target: URL;
   try {
     target = new URL(raw);
   } catch {
@@ -119,7 +128,7 @@ function parseTarget(raw) {
 }
 
 /** The page's cross-origin CORS fetch; anything else is a scanner. */
-function isBrowserFetch(request) {
+function isBrowserFetch(request: Request): boolean {
   const site = request.headers.get("sec-fetch-site");
   return (
     (site === "same-origin" || site === "same-site") &&
@@ -128,12 +137,14 @@ function isBrowserFetch(request) {
   );
 }
 
+type UpstreamOutcome = { response: Response } | { error: string };
+
 /**
  * Fetches the target, following redirects by hand so each Location is
- * re-validated. Returns { response } on success or { error } when a hop
- * violates the target policy.
+ * re-validated. Returns the final response on success or an error when
+ * a hop violates the target policy.
  */
-async function fetchUpstream(startURL, signal) {
+async function fetchUpstream(startURL: string, signal: AbortSignal): Promise<UpstreamOutcome> {
   let current = startURL;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const response = await fetch(current, {
@@ -146,21 +157,21 @@ async function fetchUpstream(startURL, signal) {
     if (!location) return { response };
     if (response.body) await response.body.cancel().catch(() => {});
     if (hop === MAX_REDIRECTS) return { error: "too many redirects" };
-    let next;
+    let next: URL;
     try {
       next = new URL(location, current);
     } catch {
       return { error: "invalid redirect" };
     }
     const checked = parseTarget(next.toString());
-    if (!checked.url) return { error: "redirect target is not allowed" };
+    if ("error" in checked) return { error: "redirect target is not allowed" };
     current = checked.url;
   }
   return { error: "too many redirects" };
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname !== ENDPOINT) return notFound();
 
@@ -175,7 +186,7 @@ export default {
     }
 
     const target = parseTarget(url.searchParams.get("url"));
-    if (!target.url) {
+    if ("error" in target) {
       return json({ error: target.error }, 400, allowedOrigin);
     }
 
@@ -197,7 +208,7 @@ export default {
       return res;
     }
 
-    let upstream;
+    let upstream: Response;
     // Manual timer instead of AbortSignal.timeout: the deadline must
     // disarm once headers arrive, or it would kill the body mid-stream
     // at 15s and no large file could ever finish.
@@ -208,7 +219,7 @@ export default {
     );
     try {
       const outcome = await fetchUpstream(target.url, ctrl.signal);
-      if (!outcome.response) {
+      if ("error" in outcome) {
         return json({ error: outcome.error }, 502, allowedOrigin);
       }
       upstream = outcome.response;
@@ -238,7 +249,7 @@ export default {
     // sizes only surface as the page's own byte count. Cancelling
     // downstream (client disconnect) cancels the upstream fetch with it.
     let streamed = 0;
-    const backstop = new TransformStream({
+    const backstop = new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         streamed += chunk.byteLength;
         if (streamed > MAX_BYTES) throw new Error("response too large");

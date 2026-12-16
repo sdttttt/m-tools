@@ -54,7 +54,7 @@ m-tools/
 ├── app.go                # 根包 mtools：AppName/Version 元数据（版本与 mygo.config.ts 同步）
 ├── go.mod                # 仅 mygo + 间接依赖；业务 Go 模块已全部移除
 ├── mygo.config.ts        # MyGo 唯一配置（main=desktop/devUrl/devCommand/buildCommand/frontendDist=dist）
-├── package.json          # 单一 manifest：mygo 编排脚本 + 全部前端依赖与脚本
+├── package.json          # 前端 manifest：mygo 编排脚本 + 前端依赖（worker/ 部署工具链单独一份）
 ├── bun.lock              # 前端单一 lock（worker/ 部署工具链有自己的 package.json + lock）
 ├── index.html            # 前端入口 HTML
 ├── vite.config.ts        # base "./" + __BUILD_DATE__ define + solid 插件 + ~ 别名
@@ -94,16 +94,16 @@ m-tools/
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
 │   └── index.css         # 唯一 CSS：@tailwind 指令 + HSL token + body 基础
 ├── .github/workflows/
-│   ├── ci.yml            # test（版本一致性/gofmt/go vet+build+test/mygo vet/前端 format/lint/
-│   │                     #   typecheck/test）→ build（darwin universal / windows amd64 安装包）
-│   │                     #   → release（tag 触发）
+│   ├── ci.yml            # test（版本一致性/gofmt/go vet+build+test/mygo vet/worker tsc/前端
+│   │                     #   format/lint/typecheck/test）→ build（darwin universal / windows amd64
+│   │                     #   安装包）→ release（tag 触发）
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
 ├── worker/               # ⭐ 订阅 / Telegraph / GitHub Raw 拉取代理（Cloudflare Worker，自选部署）：
-│                         #   worker.js + cloudflare.config.ts（仅路由 api-fetch.sdttttt.online/api/fetch*；
-│                         #   2026-12 自 wrangler 迁移，`cf deploy` 部署）+ package.json（cf/wrangler
-│                         #   部署工具链，自带 lock）+ README（部署/防护）；部署在子域
-│                         #   api-fetch.sdttttt.online；浏览器头 + Origin 白名单 + 每 IP 限流 +
-│                         #   512MB 流式转发
+│                         #   worker.ts（TS 入口，workers-types 类型）+ cloudflare.config.ts（仅路由
+│                         #   api-fetch.sdttttt.online/api/fetch*；2026-12 自 wrangler 迁移，
+│                         #   `cf deploy` 部署）+ package.json（cf/wrangler/typescript 部署工具链，
+│                         #   自带 lock）+ README（部署/防护）；部署在子域 api-fetch.sdttttt.online；
+│                         #   浏览器头 + Origin 白名单 + 每 IP 限流 + 512MB 流式转发
 └── THIRD-PARTY-NOTICES.md
 ```
 
@@ -122,6 +122,8 @@ m-tools/
 | `bun run typecheck` / `lint` / `format`             | 前端检查（tsc / oxlint / oxfmt，作用于 src/ 与配置）     |
 | `go vet ./...` / `go build ./...` / `go test ./...` | Go 壳检查（只剩 desktop/ 与根包）                        |
 | `bunx mygo vet .`                                   | MyGo 静态检查（窗口 goroutine 捕获等）                   |
+| `cd worker && bun run typecheck`                    | Worker TS 类型检查（tsc + workers-types）                |
+| `cd worker && bunx cf deploy`                       | 部署拉取代理 Worker（首次先 `bunx cf auth login`）       |
 | `bun run build`                                     | `mygo build` 打包桌面应用到 `build/`                     |
 
 ## 开发约定
@@ -343,6 +345,7 @@ m-tools/
    文件选择/保存正常
 5. MyGo 壳改动：`bunx mygo vet .`
 6. 改过 subconv/img/media 的移植逻辑：对应 vitest 必须全绿；动过编码器要补/改字节级用例
+7. Worker 改动：`cd worker && bun run typecheck`；本地冒烟 `bunx cf dev`；部署 `bunx cf deploy`
 
 ## 许可
 

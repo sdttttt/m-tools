@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "m-tools-subscription-proxy",
-  "main": "worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   // Route same-zone subrequests through the public front door instead of
   // letting them bypass Cloudflare's edge (and this worker's own gate).

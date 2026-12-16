@@ -9,7 +9,7 @@ export default defineConfig({
     name: "m-tools-subscription-proxy",
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["global_fetch_strictly_public"],
-    entrypoint: "worker.js",
+    entrypoint: "worker.ts",
     workersDev: false,
     previewUrls: false,
     observability: {
