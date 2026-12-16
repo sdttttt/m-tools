@@ -42,17 +42,22 @@ Worker 不是公开代理，入口处有多层廉价拦截：
 
 ## 部署
 
-需要 Wrangler 4.36+（`bunx wrangler` 默认取最新版即可）：
+需要 cf CLI（`worker/package.json` 固定了 `cf` + `wrangler` 版本，`bunx cf` 会优先用
+本地副本；换机器先在 `worker/` 跑一次 `bun install`）：
 
 ```bash
 cd worker
-bunx wrangler login     # 首次：浏览器授权 Cloudflare 账号
-bunx wrangler deploy    # 按 wrangler.jsonc 绑定 api-fetch.sdttttt.online/api/fetch*
+bunx cf auth login      # 首次：浏览器授权 Cloudflare 账号（与旧 wrangler 登录不互通）
+bunx cf deploy          # 按 cloudflare.config.ts 绑定 api-fetch.sdttttt.online/api/fetch*
 ```
+
+配置在 `cloudflare.config.ts`——2026-12 由 `cf migrate` 从 `wrangler.jsonc` 迁出
+（cf 不读 wrangler.jsonc；后者留到首次 `cf deploy` 成功后即可删除）。本地调试用
+`bunx cf dev`（等价旧 `wrangler dev`，冒烟 curl 见下）。
 
 若 deploy 提示 route 需要橙云：到 Cloudflare Dashboard → DNS，把
 `sdttttt.online` 指向 GitHub Pages 的 CNAME 记录切成 **Proxied（橙云）**，
-再重跑 `bunx wrangler deploy`。
+再重跑 `bunx cf deploy`。
 
 验证（第一条应返回上游内容；第二条缺浏览器头应 403；第三条缺 `Origin` 应 403）：
 
@@ -77,7 +82,7 @@ WAF Rate Limiting 规则（比 Worker 内限流更早拦截，连 Worker 调用�
 ## 下线 / 停用
 
 ```bash
-cd worker && bunx wrangler delete
+cd worker && bunx cf workers delete
 ```
 
 页面无需任何改动：代理不可达时自动落回「粘贴 / 上传订阅文件」的引导文案。

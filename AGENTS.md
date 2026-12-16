@@ -55,7 +55,7 @@ m-tools/
 ├── go.mod                # 仅 mygo + 间接依赖；业务 Go 模块已全部移除
 ├── mygo.config.ts        # MyGo 唯一配置（main=desktop/devUrl/devCommand/buildCommand/frontendDist=dist）
 ├── package.json          # 单一 manifest：mygo 编排脚本 + 全部前端依赖与脚本
-├── bun.lock              # 单一 lock
+├── bun.lock              # 前端单一 lock（worker/ 部署工具链有自己的 package.json + lock）
 ├── index.html            # 前端入口 HTML
 ├── vite.config.ts        # base "./" + __BUILD_DATE__ define + solid 插件 + ~ 别名
 ├── vitest.config.ts      # node 环境、~ 别名；只收 src/**/*.test.ts
@@ -99,9 +99,11 @@ m-tools/
 │   │                     #   → release（tag 触发）
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
 ├── worker/               # ⭐ 订阅 / Telegraph / GitHub Raw 拉取代理（Cloudflare Worker，自选部署）：
-│                         #   worker.js + wrangler.jsonc（仅路由 api-fetch.sdttttt.online/api/fetch*）+
-│                         #   README（部署/防护）；部署在子域 api-fetch.sdttttt.online；浏览器头 +
-│                         #   Origin 白名单 + 每 IP 限流 + 512MB 流式转发
+│                         #   worker.js + cloudflare.config.ts（仅路由 api-fetch.sdttttt.online/api/fetch*；
+│                         #   2026-12 自 wrangler 迁移，`cf deploy` 部署）+ package.json（cf/wrangler
+│                         #   部署工具链，自带 lock）+ README（部署/防护）；部署在子域
+│                         #   api-fetch.sdttttt.online；浏览器头 + Origin 白名单 + 每 IP 限流 +
+│                         #   512MB 流式转发
 └── THIRD-PARTY-NOTICES.md
 ```
 

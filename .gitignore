@@ -4,6 +4,8 @@ node_modules/
 /.mygo/
 /.agents/
 /.wrangler/
+worker/.wrangler/
+worker/.cloudflare/
 mygo_windows_*.syso
 /m-tools
 /m-tools.exe

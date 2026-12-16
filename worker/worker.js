@@ -5,7 +5,7 @@
 // is deliberately hostile to everything else: this is not a public
 // proxy. Cheap gates run before any upstream work:
 //
-//   1. route + path: wrangler.jsonc only routes /api/fetch* here, and
+//   1. route + path: cloudflare.config.ts only routes /api/fetch* here, and
 //      the worker itself 404s any other path (backstop against route
 //      drift). Random-path scans never reach the worker at all.
 //   2. browser signature: the page calls this cross-origin from
