@@ -100,7 +100,7 @@ export default function TelegraphTool() {
                 id="tg-url"
                 type="text"
                 placeholder="https://telegra.ph/…"
-                onKeyDown={(e) => e.key === "Enter" && submit()}
+                onKeyDown={(e: KeyboardEvent) => e.key === "Enter" && submit()}
               />
             </TextField>
             <MotionButton onClick={submit}>加入队列</MotionButton>

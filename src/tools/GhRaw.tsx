@@ -174,7 +174,7 @@ export default function GhRawTool() {
                 id="gh-url"
                 type="text"
                 placeholder="https://raw.githubusercontent.com/…"
-                onKeyDown={(e) => e.key === "Enter" && !fetching() && submit()}
+                onKeyDown={(e: KeyboardEvent) => e.key === "Enter" && !fetching() && submit()}
               />
             </TextField>
             <Show when={fetching()} fallback={<MotionButton onClick={submit}>拉取</MotionButton>}>

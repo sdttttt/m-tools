@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import {
   cancelMediaTask,
   convertToGif,
@@ -146,15 +146,20 @@ export default function Mp4GifTool() {
   }
 
   // A preview only describes the range and settings it was rendered with.
+  // Solid 2's two-phase effect: the compute function tracks, the effect
+  // function does the work. The armed flag restores the old
+  // `on(..., { defer: true })` skip-the-initial-run behavior.
+  let previewGuardArmed = false;
   createEffect(
-    on(
-      [trimStart, trimEnd, fps, maxWidth, quality],
-      () => {
-        previewSeq++;
-        setPreviewClip(null);
-      },
-      { defer: true },
-    ),
+    () => [trimStart(), trimEnd(), fps(), maxWidth(), quality()],
+    () => {
+      if (!previewGuardArmed) {
+        previewGuardArmed = true;
+        return;
+      }
+      previewSeq++;
+      setPreviewClip(null);
+    },
   );
 
   async function pick() {

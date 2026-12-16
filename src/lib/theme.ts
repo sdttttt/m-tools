@@ -15,8 +15,11 @@ function resolveDark(m: ThemeMode): boolean {
   return m === "system" ? systemDark.matches : m === "dark";
 }
 
-function applyTheme() {
-  const dark = resolveDark(mode());
+function applyTheme(m: ThemeMode) {
+  // Take the mode as a parameter, not from the signal: Solid 2 stages
+  // writes and commits on the next microtask, so reading mode() right
+  // after setMode() would still return the previous value.
+  const dark = resolveDark(m);
   setIsDark(dark);
   document.documentElement.classList.toggle("dark", dark);
 }
@@ -24,8 +27,8 @@ function applyTheme() {
 const [mode, setMode] = createSignal<ThemeMode>(loadMode());
 const [isDark, setIsDark] = createSignal(resolveDark(mode()));
 
-systemDark.addEventListener("change", applyTheme);
-applyTheme();
+systemDark.addEventListener("change", () => applyTheme(mode()));
+applyTheme(loadMode());
 
 /** Current theme mode as stored ("system" follows the OS scheme). */
 export const themeMode = mode;
@@ -37,5 +40,5 @@ export const themeIsDark = isDark;
 export function setThemeMode(m: ThemeMode) {
   setMode(m);
   localStorage.setItem(STORAGE_KEY, m);
-  applyTheme();
+  applyTheme(m);
 }

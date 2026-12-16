@@ -1,5 +1,5 @@
-import type { JSX, ValidComponent } from "solid-js";
-import { Show, splitProps } from "solid-js";
+import type { JSX, ValidComponent } from "@solidjs/web";
+import { Show, omit } from "solid-js";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 
 import { Button, type ButtonProps } from "~/components/ui/button";
@@ -20,12 +20,12 @@ export const ENTER_VIEW = `${ENTER} motion-safe:zoom-in-95 motion-safe:slide-in-
 export function MotionButton<T extends ValidComponent = "button">(
   props: PolymorphicProps<T, ButtonProps<T>>,
 ) {
-  const [local, others] = splitProps(props as ButtonProps, ["class"]);
+  const others = omit(props as ButtonProps, "class");
   return (
     <Button
       class={cn(
         "motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.97]",
-        local.class,
+        (props as ButtonProps).class,
       )}
       {...others}
     />

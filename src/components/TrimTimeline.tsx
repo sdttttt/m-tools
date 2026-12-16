@@ -118,8 +118,10 @@ export function TrimTimeline(props: TrimTimelineProps) {
       </div>
       <div
         ref={setTrack}
-        class="relative h-14 touch-none select-none overflow-hidden rounded-md border bg-muted"
-        classList={{ "opacity-60": !!props.disabled }}
+        class={{
+          "relative h-14 touch-none select-none overflow-hidden rounded-md border bg-muted": true,
+          "opacity-60": !!props.disabled,
+        }}
       >
         <div class="pointer-events-none absolute inset-0 flex">
           <Show when={props.frames.length > 0} fallback={<div class="flex-1" />}>

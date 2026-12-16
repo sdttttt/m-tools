@@ -227,13 +227,13 @@ export default function SubConvTool() {
       <Card>
         <CardContent class="flex flex-col gap-4 px-5 py-4">
           <div class="flex items-end gap-3">
-            <TextField class="flex-1" value={url()} onChange={(v) => setUrl(v)}>
+            <TextField class="flex-1" value={url()} onChange={(v: string) => setUrl(v)}>
               <Label class="text-xs text-muted-foreground">订阅地址</Label>
               <TextFieldInput
                 type="text"
                 placeholder="https://example.com/subscribe?token=…"
                 autocomplete="off"
-                spellcheck={false}
+                spellcheck="false"
               />
             </TextField>
             <MotionButton variant="outline" onClick={fetchSub} disabled={busy() || !url().trim()}>
@@ -258,7 +258,7 @@ export default function SubConvTool() {
             class="min-h-36 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
             value={input()}
             onInput={(e) => setInput(e.currentTarget.value)}
-            spellcheck={false}
+            spellcheck="false"
           />
           <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
             <div class="flex flex-col gap-1">
@@ -326,18 +326,18 @@ export default function SubConvTool() {
               </div>
               <textarea
                 class="min-h-52 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-                readOnly
+                readonly
                 value={r().output}
-                spellcheck={false}
+                spellcheck="false"
               />
               <div class="flex flex-col gap-1">
                 <Label class="text-xs text-muted-foreground">节点名称（{namesLabel(r())}）</Label>
                 <div class="flex items-start gap-2">
                   <textarea
                     class="h-16 min-h-16 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-                    readOnly
+                    readonly
                     value={namesText(r())}
-                    spellcheck={false}
+                    spellcheck="false"
                   />
                   <MotionButton variant="outline" size="sm" class="shrink-0" onClick={copyNames}>
                     复制

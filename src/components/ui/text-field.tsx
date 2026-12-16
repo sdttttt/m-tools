@@ -1,7 +1,7 @@
-import type { ValidComponent } from "solid-js";
-import { mergeProps, splitProps } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
+import { merge, omit } from "solid-js";
 
-import type { PolymorphicProps } from "@kobalte/core";
+import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as TextFieldPrimitive from "@kobalte/core/text-field";
 import { cva } from "class-variance-authority";
 
@@ -15,8 +15,13 @@ type TextFieldRootProps<T extends ValidComponent = "div"> =
 const TextField = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, TextFieldRootProps<T>>,
 ) => {
-  const [local, others] = splitProps(props as TextFieldRootProps, ["class"]);
-  return <TextFieldPrimitive.Root class={cn("flex flex-col gap-1", local.class)} {...others} />;
+  const others = omit(props as TextFieldRootProps, "class");
+  return (
+    <TextFieldPrimitive.Root
+      class={cn("flex flex-col gap-1", (props as TextFieldRootProps).class)}
+      {...others}
+    />
+  );
 };
 
 type TextFieldInputProps<T extends ValidComponent = "input"> =
@@ -50,14 +55,14 @@ type TextFieldInputProps<T extends ValidComponent = "input"> =
 const TextFieldInput = <T extends ValidComponent = "input">(
   rawProps: PolymorphicProps<T, TextFieldInputProps<T>>,
 ) => {
-  const props = mergeProps<TextFieldInputProps<T>[]>({ type: "text" }, rawProps);
-  const [local, others] = splitProps(props as TextFieldInputProps, ["type", "class"]);
+  const props = merge<TextFieldInputProps<T>[]>({ type: "text" }, rawProps);
+  const others = omit(props as TextFieldInputProps, "type", "class");
   return (
     <TextFieldPrimitive.Input
-      type={local.type}
+      type={(props as TextFieldInputProps).type}
       class={cn(
         "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible: disabled:cursor-not-allowed disabled:opacity-50 data-[invalid]:border-error-foreground data-[invalid]:text-error-foreground",
-        local.class,
+        (props as TextFieldInputProps).class,
       )}
       {...others}
     />
@@ -70,12 +75,12 @@ type TextFieldTextAreaProps<T extends ValidComponent = "textarea"> =
 const TextFieldTextArea = <T extends ValidComponent = "textarea">(
   props: PolymorphicProps<T, TextFieldTextAreaProps<T>>,
 ) => {
-  const [local, others] = splitProps(props as TextFieldTextAreaProps, ["class"]);
+  const others = omit(props as TextFieldTextAreaProps, "class");
   return (
     <TextFieldPrimitive.TextArea
       class={cn(
         "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible: disabled:cursor-not-allowed disabled:opacity-50",
-        local.class,
+        (props as TextFieldTextAreaProps).class,
       )}
       {...others}
     />
@@ -104,22 +109,27 @@ type TextFieldLabelProps<T extends ValidComponent = "label"> =
 const TextFieldLabel = <T extends ValidComponent = "label">(
   props: PolymorphicProps<T, TextFieldLabelProps<T>>,
 ) => {
-  const [local, others] = splitProps(props as TextFieldLabelProps, ["class"]);
-  return <TextFieldPrimitive.Label class={cn(labelVariants(), local.class)} {...others} />;
+  const others = omit(props as TextFieldLabelProps, "class");
+  return (
+    <TextFieldPrimitive.Label
+      class={cn(labelVariants(), (props as TextFieldLabelProps).class)}
+      {...others}
+    />
+  );
 };
 
-type TextFieldDescriptionProps<T extends ValidComponent = "div"> =
-  TextFieldPrimitive.TextFieldDescriptionProps<T> & {
-    class?: string | undefined;
-  };
+type TextFieldDescriptionProps = TextFieldPrimitive.TextFieldDescriptionProps & {
+  class?: string | undefined;
+};
 
-const TextFieldDescription = <T extends ValidComponent = "div">(
-  props: PolymorphicProps<T, TextFieldDescriptionProps<T>>,
-) => {
-  const [local, others] = splitProps(props as TextFieldDescriptionProps, ["class"]);
+const TextFieldDescription = (props: PolymorphicProps<"div", TextFieldDescriptionProps>) => {
+  const others = omit(props as TextFieldDescriptionProps, "class");
   return (
     <TextFieldPrimitive.Description
-      class={cn(labelVariants({ variant: "description" }), local.class)}
+      class={cn(
+        labelVariants({ variant: "description" }),
+        (props as TextFieldDescriptionProps).class,
+      )}
       {...others}
     />
   );
@@ -133,10 +143,10 @@ type TextFieldErrorMessageProps<T extends ValidComponent = "div"> =
 const TextFieldErrorMessage = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, TextFieldErrorMessageProps<T>>,
 ) => {
-  const [local, others] = splitProps(props as TextFieldErrorMessageProps, ["class"]);
+  const others = omit(props as TextFieldErrorMessageProps, "class");
   return (
     <TextFieldPrimitive.ErrorMessage
-      class={cn(labelVariants({ variant: "error" }), local.class)}
+      class={cn(labelVariants({ variant: "error" }), (props as TextFieldErrorMessageProps).class)}
       {...others}
     />
   );
