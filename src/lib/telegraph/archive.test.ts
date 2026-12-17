@@ -8,6 +8,7 @@ import { downloadTelegraphArchive, validateTelegraphURL } from "./index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 const PAGE = "https://telegra.ph/test-post-12-13";
@@ -227,5 +228,49 @@ describe("downloadTelegraphArchive", () => {
     await expect(downloadTelegraphArchive(PAGE, () => {}, controller.signal)).rejects.toMatchObject(
       { name: "AbortError" },
     );
+  });
+
+  it("keeps streaming a slow body past the 15s deadline", async () => {
+    // The 15s deadline must span connection + response headers only. Under
+    // fake timers the header timer is mocked, so if the deadline still ran
+    // during the body read (the old AbortSignal.timeout behavior) the
+    // abort would fire once 15s of fake time passed and kill the stream.
+    vi.useFakeTimers();
+    const payload = new Uint8Array([1, 2, 3, 4, 5, 6]);
+    const slowStream = (): ReadableStream<Uint8Array> => {
+      let i = 0;
+      return new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+          if (i < payload.length) controller.enqueue(payload.slice(i, ++i));
+          else controller.close();
+        },
+      });
+    };
+    stubFetch((url) => {
+      if (url.includes(encodeURIComponent(PAGE)))
+        return mockResponse({ contentType: "text/html", body: PAGE_HTML });
+      const headers = new Headers();
+      headers.set("content-type", "image/jpeg");
+      return { status: 200, headers, body: slowStream() };
+    });
+
+    const pending = downloadTelegraphArchive(PAGE, () => {});
+    let settled = false;
+    pending.then(
+      () => (settled = true),
+      () => (settled = true),
+    );
+    // pump fake time: ~1s per byte, two files plus the page fetch
+    for (let i = 0; i < 60 && !settled; i++) await vi.advanceTimersByTimeAsync(1_000);
+
+    const result = await pending; // rejects if the deadline fired mid-body
+    expect(result.mediaCount).toBe(2);
+    expect(result.totalBytes).toBe(12);
+  });
+
+  it("translates the connection deadline timeout", async () => {
+    stubFetch(() => Promise.reject(new DOMException("connection timed out", "TimeoutError")));
+    await expect(downloadTelegraphArchive(PAGE, () => {})).rejects.toThrow("下载超时（15 秒）");
   });
 });

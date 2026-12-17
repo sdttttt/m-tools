@@ -127,13 +127,18 @@ export function validateTelegraphURL(rawURL: string): string {
 }
 
 /** GET a URL through the worker proxy; non-200 with a non-JSON body means
- * the upstream failed and the status is passed through verbatim. */
-async function proxyFetch(url: string, signal?: AbortSignal): Promise<Response> {
+ * the upstream failed and the status is passed through verbatim. The 15s
+ * deadline only spans connection + response headers (matching ghraw): once
+ * headers arrive the timer disarms, so a slow body can stream past it.
+ * Callers must detach() once the body is consumed or given up. */
+async function proxyFetch(
+  url: string,
+  signal?: AbortSignal,
+): Promise<{ res: Response; detach: () => void }> {
   let res: Response;
+  let detach: () => void;
   try {
-    res = await fetch(PROXY_PATH + encodeURIComponent(url), {
-      signal: chainTimeout(signal),
-    });
+    ({ res, detach } = await fetchHeadersTimeout(PROXY_PATH + encodeURIComponent(url), signal));
   } catch (e) {
     if (e instanceof DOMException && e.name === "TimeoutError") {
       throw new Error("下载超时（15 秒），请稍后重试");
@@ -141,6 +146,7 @@ async function proxyFetch(url: string, signal?: AbortSignal): Promise<Response> 
     throw new Error("代理服务不可用（未部署或路由未配置），无法下载");
   }
   if (res.status !== 200) {
+    detach();
     if ((res.headers.get("content-type") ?? "").includes("application/json")) {
       let detail = "";
       try {
@@ -156,52 +162,90 @@ async function proxyFetch(url: string, signal?: AbortSignal): Promise<Response> 
     }
     throw new Error(`下载失败（HTTP ${res.status}）`);
   }
-  return res;
+  return { res, detach };
 }
 
 async function proxyText(url: string, signal?: AbortSignal): Promise<string> {
-  const res = await proxyFetch(url, signal);
-  return await res.text();
+  const { res, detach } = await proxyFetch(url, signal);
+  try {
+    return await res.text();
+  } finally {
+    detach();
+  }
 }
 
-/** Stream a media file with byte-level progress and the 16MB cap. */
+/** Stream a media file with byte-level progress and the 16MB cap. The
+ * header deadline is already disarmed here, so a slow body just keeps
+ * streaming — cancellation is the page's signal (AbortError). */
 async function proxyBytes(
   media: TelegraphMedia,
   onFileProgress: (currentBytes: number, currentTotal: number) => void,
   signal?: AbortSignal,
 ): Promise<Uint8Array> {
-  const res = await proxyFetch(media.url, signal);
-  const reader = res.body?.getReader();
-  if (!reader) return new Uint8Array(await res.arrayBuffer());
+  const { res, detach } = await proxyFetch(media.url, signal);
+  try {
+    const reader = res.body?.getReader();
+    if (!reader) return new Uint8Array(await res.arrayBuffer());
 
-  const total = Number(res.headers.get("content-length") ?? 0);
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    signal?.throwIfAborted();
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (!value) continue;
-    received += value.byteLength;
-    if (received > FILE_MAX_BYTES) {
-      await reader.cancel().catch(() => {});
-      throw new Error(`文件超过 16 MB，已中止`);
+    const total = Number(res.headers.get("content-length") ?? 0);
+    const chunks: Uint8Array[] = [];
+    let received = 0;
+    for (;;) {
+      signal?.throwIfAborted();
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      received += value.byteLength;
+      if (received > FILE_MAX_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw new Error(`文件超过 16 MB，已中止`);
+      }
+      chunks.push(value);
+      onFileProgress(received, total);
     }
-    chunks.push(value);
-    onFileProgress(received, total);
+    const all = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      all.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return all;
+  } finally {
+    detach();
   }
-  const all = new Uint8Array(received);
-  let offset = 0;
-  for (const chunk of chunks) {
-    all.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return all;
 }
 
-/** Combine the page's cancel signal with the fixed 15s fetch timeout. */
-function chainTimeout(signal?: AbortSignal): AbortSignal {
-  const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
-  if (!signal) return timeout;
-  return AbortSignal.any([signal, timeout]);
+/** fetch whose 15s deadline spans connection + response headers only;
+ * once headers arrive the timer is disarmed so a slow body can stream
+ * past it, while the page's cancel signal keeps aborting the stream.
+ * detach() unwires the cancel signal once the body is fully consumed
+ * (or given up). */
+async function fetchHeadersTimeout(
+  url: string,
+  signal?: AbortSignal,
+): Promise<{ res: Response; detach: () => void }> {
+  const ctrl = new AbortController();
+  let detach = () => {};
+  if (signal) {
+    if (signal.aborted) {
+      ctrl.abort(signal.reason);
+    } else {
+      const onAbort = () => ctrl.abort(signal.reason);
+      signal.addEventListener("abort", onAbort, { once: true });
+      detach = () => signal.removeEventListener("abort", onAbort);
+    }
+  }
+  const timer = setTimeout(
+    () => ctrl.abort(new DOMException("connection timed out", "TimeoutError")),
+    FETCH_TIMEOUT_MS,
+  );
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    return { res, detach };
+  } catch (e) {
+    clearTimeout(timer);
+    detach();
+    throw e;
+  }
 }
