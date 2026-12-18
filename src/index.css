@@ -294,14 +294,20 @@
   cursor: help;
 }
 
-/* Header GitHub link: muted octicon that lights up on hover. */
-.github-link {
+/* Text links (header GitHub mark, footer 第三方依赖, npm links on the
+   deps page): muted by default, accent on hover. */
+.text-link {
   display: inline-flex;
   color: var(--fgColor-muted);
 }
 
-.github-link:hover {
+.text-link:hover {
   color: var(--fgColor-accent);
+}
+
+/* Deps page rows: hairline separators between dependency entries. */
+.dep-list > * + * {
+  border-top: 1px solid var(--borderColor-muted, var(--color-border-muted));
 }
 
 .cursor-pointer {

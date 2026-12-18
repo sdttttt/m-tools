@@ -70,7 +70,7 @@ m-tools/
 │   ├── env.d.ts          # __BUILD_DATE__ 声明
 │   ├── tools/            # 各工具页面（Mp4Gif.tsx / ImageConv.tsx / ImageResize.tsx /
 │   │                     #   ImageOptimize.tsx / SubConv.tsx / Telegraph.tsx / GhRaw.tsx /
-│   │                     #   TextDiff.tsx）
+│   │                     #   TextDiff.tsx / Dependencies.tsx 元页面）
 │   ├── components/       # ThemeToggle / TrimTimeline / InfoTip / motion；ui/ 是 registry 复制件
 │   ├── lib/
 │   │   ├── files.ts      # 共享：pickFiles（选文件）/ saveBlob（保存；返回实际文件名，取消返回 null）

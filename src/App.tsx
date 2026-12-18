@@ -21,6 +21,7 @@ const SubConvTool = lazy(() => import("~/tools/SubConv"));
 const TelegraphTool = lazy(() => import("~/tools/Telegraph"));
 const GhRawTool = lazy(() => import("~/tools/GhRaw"));
 const TextDiffTool = lazy(() => import("~/tools/TextDiff"));
+const DependenciesPage = lazy(() => import("~/tools/Dependencies"));
 
 type ToolId =
   | "mp4gif"
@@ -146,7 +147,7 @@ const AppShell: Component<RouteSectionProps> = (props) => {
       <header class="d-flex flex-items-center flex-justify-between gap-3 px-4 pb-2 pt-3">
         <div class="d-flex flex-items-center gap-3">
           <a
-            class="github-link"
+            class="text-link"
             href="https://github.com/sdttttt/m-tools"
             target="_blank"
             rel="noopener noreferrer"
@@ -168,8 +169,11 @@ const AppShell: Component<RouteSectionProps> = (props) => {
         <ThemeToggle />
       </header>
       <main class="flex-1 px-4 py-3">{props.children}</main>
-      <footer class="px-4 py-2 text-small">
+      <footer class="d-flex flex-items-center flex-justify-between px-4 py-2 text-small">
         <span class="color-fg-muted">构建于 {__BUILD_DATE__}</span>
+        <button type="button" class="text-link" onClick={() => navigate("/deps")}>
+          第三方依赖
+        </button>
       </footer>
     </div>
   );
@@ -182,6 +186,8 @@ const routes = [
     children: [
       { path: "/", component: HomeGrid },
       ...TOOLS.map((t) => ({ path: t.id, component: () => <ToolPage id={t.id} /> })),
+      // Meta page (not a tool card): the 第三方依赖 list behind the footer.
+      { path: "deps", component: () => <DependenciesPage /> },
       { path: "*rest", component: RedirectToHome },
     ],
   },

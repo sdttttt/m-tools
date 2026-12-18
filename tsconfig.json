@@ -11,6 +11,7 @@
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
