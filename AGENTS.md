@@ -16,7 +16,7 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
 | 构建器        | vite（+ `@solidjs/vite-plugin`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
 | 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                   | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
-| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 + Tailwind v3）                         | shadcn 风格，组件复制进 `src/components/ui`                                                                  |
+| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Bootstrap 6 样式层** | Kobalte 只管行为/a11y，视觉全部走 BS6 类（`bootstrap@6.0.0-alpha.2`，锁精确版本）                            |
 | Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
 | 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
 | 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
@@ -60,7 +60,6 @@ m-tools/
 ├── vite.config.ts        # base "./" + __BUILD_DATE__ define + solid 插件 + ~ 别名
 ├── vitest.config.ts      # node 环境、~ 别名；只收 src/**/*.test.ts
 ├── tsconfig.json         # strict；jsx preserve；paths ~/* → src
-├── tailwind.config.ts    # darkMode 走 .dark 类；颜色映射 hsl(var(--x)) token
 ├── ui.config.json        # solidui-cli 配置（别名 ~/components/ui、~/lib/utils）
 ├── .oxfmtrc.json         # oxfmt 配置（忽略 dist/build）
 ├── public/icon.png       # 网页 favicon；resources/icon.png 是桌面包图标的 mygo 约定
@@ -92,7 +91,7 @@ m-tools/
 │   │                     #   thumbnails（胶片帧）/gif（convert/preview 主管线）/palette（全局调色板
 │   │                     #   + image-q sierra2_4a 抖动）/task（单任务互斥 + AbortController）/types
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
-│   └── index.css         # 唯一 CSS：@tailwind 指令 + HSL token + body 基础
+│   └── index.css         # 唯一 CSS：bootstrap 引入 + 字体/selection/动效 + Kobalte 桥接 + trim 时间轴
 ├── .github/workflows/
 │   ├── ci.yml            # test（版本一致性/gofmt/go vet+build+test/mygo vet/worker tsc/前端
 │   │                     #   format/lint/typecheck/test）→ build（darwin universal / windows amd64
@@ -138,8 +137,14 @@ m-tools/
 - SolidJS 响应式红线：不要解构 props、不要用对象展开丢失响应性、粒度用 signal/memo。
   **Solid 2 staged writes**：信号写入在下一个微任务才提交，写后立刻读同一信号拿到旧值——
   需要立即观察新值的地方（如 `theme.ts` 的 applyTheme）把值作参数显式传递，或用 `flush()`。
-- 样式一律 Tailwind 工具类；语义色是 HSL token（`index.css` 的 `:root`/`.dark` 两套变量 +
-  `tailwind.config.ts` 映射）。新增语义色：index.css 加变量（浅/深两套）→ 组件直接用类名。
+- **样式一律 Bootstrap 6 类**（`bootstrap@6.0.0-alpha.2`，只取 CSS，不引 bootstrap.js）。语义
+  色用 v6 token 类：正文弱化 `fg-2`、主色/危险 `fg-primary`/`fg-danger`、弱表面 `bg-1`；按钮
+  是变体+主题组合（`btn-solid theme-primary`、`btn-outline theme-secondary`、`btn-icon`）。
+  布局用 d-flex/align-items-_/justify-content-_/gap-*，v6 响应式前缀是 `md:` 风格（如
+  `md:col-6`）。间距刻度与旧 Tailwind 不同（p-4=0.75rem），按 v6 节奏走，不要按旧数值对表。
+  Tailwind 没有对应物的少数场景落在 `index.css` 小清单里：`.tool-grid`（auto-fill 网格）、
+  `.dropzone`（虚线选文件卡）、`.cursor-help/.cursor-pointer`、`.minw-0`/`.tnum`、入场动画
+  `enter-card/enter-view`、`.btn-press`、Kobalte 桥接规则、`.trim-*` 裁剪时间轴。
 - Kobalte 表单注意：`TextField` 的 `value`/`onChange` 挂在 **Root** 上（onChange 收字符串）；
   `Select` 要传 `itemComponent` 且 `<SelectContent />` 必须渲染；`ToggleGroup` 单选 value 是
   字符串；`Select` 的 options/value/onChange 必须同域且选项字符串与 value **逐字相等**（任何
@@ -148,8 +153,9 @@ m-tools/
   方式：抓 `https://www.solid-ui.com/registry/ui/<name>.json`，把 `files[].content` 落盘到
   `src/components/ui/` 并把 `~/registry/ui` 改写为 `~/components/ui`）。
 - **主题机制**：`lib/theme.ts` 唯一来源，`light|dark|system` 持久化 localStorage(`mtools-theme`)，
-  默认跟随系统，`.dark` 类挂 `<html>`。桌面窗口背景色是 `desktop/main.go` 里的 CSS
-  `light-dark()` 常量（自动跟系统），不再有 IPC 同步。
+  默认跟随系统，解析结果写成 `<html data-bs-theme>`（Bootstrap 的暗色调色板挂这个属性）。
+  桌面窗口背景色是 `desktop/main.go` 里的 CSS `light-dark()` 常量（自动跟系统），不再有 IPC
+  同步。
 - **文件交互统一走 `lib/files.ts`**：选文件 `pickFiles({ mimeTypes, extensions, multiple })`
   （取消抛 AbortError，页面静默）；保存 `saveBlob(blob, defaultName)`（Chromium 真对话框返回
   用户实际输入的文件名，其他浏览器落下载目录；取消返回 null——页面不要把 null 当失败）。

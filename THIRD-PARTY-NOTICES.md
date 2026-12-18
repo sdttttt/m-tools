@@ -33,8 +33,7 @@ BSD-3-Clause 要求的声明保留。
 | `@kobalte/core`、`@kobalte/utils`                                                                                                                                                                                                       | 2.1.1 / 2.0.0                                                                                                                                                                 | Copyright (c) 2024 jer3m01 / Copyright (c) 2022 Fabien Marie-Louise |
 | `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                                                                                                                                                                           | 1.8.0 / 1.8.0 / 0.2.12                                                                                                                                                        | Copyright (c) 2021-present Floating UI contributors                 |
 | `@solid-primitives/*`（a11y、controlled-signal、event-listener、focus、form、i18n、interaction、keyboard、keyed、map、media、platform、presence、props、refs、resize-observer、rootless、scroll、static-store、trigger、upload、utils） | 1.0.1 / 1.0.0 / 3.0.0 / 1.1.1 / 1.0.2 / 3.0.1 / 1.2.2 / 2.1.0 / 3.0.0 / 1.0.0 / 4.0.0 / 1.0.0 / 1.1.1 / 4.0.0 / 3.0.0 / 4.1.2 / 2.0.0 / 3.1.1 / 1.0.1 / 3.0.0 / 1.0.0 / 7.1.0 | Copyright (c) 2021 Solid Primitives Working Group                   |
-| `clsx`                                                                                                                                                                                                                                  | 2.1.1                                                                                                                                                                         | Copyright (c) Luke Edwards                                          |
-| `tailwind-merge`                                                                                                                                                                                                                        | 3.7.0                                                                                                                                                                         | Copyright (c) 2021 Dany Castillo                                    |
+| `bootstrap`（CSS 框架，仅样式表进产物）                                                                                                                                                                                                 | 6.0.0-alpha.2                                                                                                                                                                 | Copyright 2011-2026 The Bootstrap Authors                           |
 | `mygo-runtime`                                                                                                                                                                                                                          | 0.10.0                                                                                                                                                                        | Copyright (c) 2026 MyGo contributors                                |
 | `gifenc`（GIF 编码）                                                                                                                                                                                                                    | 1.0.3                                                                                                                                                                         | Copyright (c) 2021 Matt DesLauriers                                 |
 | `image-q`（调色板量化与抖动）                                                                                                                                                                                                           | 4.0.0                                                                                                                                                                         | Copyright (c) 2015 Igor Bezkrovny                                   |
@@ -49,7 +48,6 @@ BSD-3-Clause 要求的声明保留。
 
 | 包                                                            | 版本   | 上游                                                                          |
 | ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
-| `class-variance-authority`                                    | 0.7.1  | https://cva.style （作者 Joe Bell）                                           |
 | `@internationalized/number`                                   | 3.6.9  | Adobe react-spectrum（https://github.com/adobe/react-spectrum）               |
 | `browser-fs-access`（文件选择/保存统一封装）                  | 0.39.0 | https://github.com/GoogleChromeLabs/browser-fs-access （作者 Thomas Steiner） |
 | `@jsquash/webp`（libwebp 的 WASM 封装，WebP 无损编码）        | 1.5.0  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
@@ -74,22 +72,21 @@ libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..."
 
 - `src/components/ui/*.tsx` —— 从 [solid-ui](https://www.solid-ui.com) registry 复制的组件，
   MIT License，版权归 solid-ui / shadcn 各自作者。
-- `src/lib/utils.ts` —— `cn()` 组合工具，源自 shadcn/solid-ui 的同类实现，MIT License。
 
 这些文件的版权与许可归原作者，不因本仓库采用 0BSD 而变更。
 
 ## 4. 仅构建期使用（不随产物分发）
 
-| 包                                                                                                                                                                                                   | 许可       |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `typescript`                                                                                                                                                                                         | Apache-2.0 |
-| `mygo-cli`（含各平台二进制）                                                                                                                                                                         | MIT        |
-| `vite`、`rolldown`、`@solidjs/vite-plugin`、`oxlint`、`oxfmt`、`postcss`、`autoprefixer`、`tailwindcss`、`tailwindcss-animate`、`@babel/*`、`babel-preset-solid`、`babel-plugin-jsx-dom-expressions` | MIT        |
-| `vitest`                                                                                                                                                                                             | MIT        |
-| `lightningcss`                                                                                                                                                                                       | MPL-2.0    |
-| `caniuse-lite`                                                                                                                                                                                       | CC-BY-4.0  |
-| `baseline-browser-mapping`                                                                                                                                                                           | Apache-2.0 |
-| `@types/node`、`@types/js-yaml`、`@types/pica`                                                                                                                                                       | MIT        |
+| 包                                                                                                                                             | 许可       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `typescript`                                                                                                                                   | Apache-2.0 |
+| `mygo-cli`（含各平台二进制）                                                                                                                   | MIT        |
+| `vite`、`rolldown`、`@solidjs/vite-plugin`、`oxlint`、`oxfmt`、`postcss`、`@babel/*`、`babel-preset-solid`、`babel-plugin-jsx-dom-expressions` | MIT        |
+| `vitest`                                                                                                                                       | MIT        |
+| `lightningcss`                                                                                                                                 | MPL-2.0    |
+| `caniuse-lite`                                                                                                                                 | CC-BY-4.0  |
+| `baseline-browser-mapping`                                                                                                                     | Apache-2.0 |
+| `@types/node`、`@types/js-yaml`、`@types/pica`                                                                                                 | MIT        |
 
 `lightningcss`（MPL-2.0）仅作为 vite 的构建期 CSS 工具使用，未修改其源码；MPL 的文件级
 互惠义务不及于本项目自身代码与其构建产出（`dist`）。`caniuse-lite`（CC-BY-4.0）
