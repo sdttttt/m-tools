@@ -308,6 +308,96 @@
   cursor: pointer;
 }
 
+/* Diff view (tools/TextDiff.tsx): GitHub's own diffBlob token group
+   paints everything — line, word and number tints, hunk headers, and
+   the split-view filler cells for the side without a row. Rows are CSS
+   grids; long lines wrap inside one scroll box. */
+.diff-table {
+  overflow-y: auto;
+  max-height: min(600px, 65vh);
+  border: 1px solid var(--borderColor-default, var(--color-border-default));
+  border-radius: var(--borderRadius-medium, 6px);
+  font-family: var(--fontStack-monospace, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.diff-row-split {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr);
+}
+
+.diff-row-unified {
+  display: grid;
+  grid-template-columns: 44px 44px minmax(0, 1fr);
+}
+
+.diff-num {
+  padding: 0 8px;
+  text-align: right;
+  color: var(--fgColor-muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.diff-num-add {
+  color: var(--diffBlob-additionNum-fgColor);
+  background-color: var(--diffBlob-additionNum-bgColor);
+}
+
+.diff-num-del {
+  color: var(--diffBlob-deletionNum-fgColor);
+  background-color: var(--diffBlob-deletionNum-bgColor);
+}
+
+.diff-code {
+  min-width: 0;
+  padding: 0 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diff-line-add {
+  background-color: var(--diffBlob-additionLine-bgColor);
+}
+
+.diff-line-del {
+  background-color: var(--diffBlob-deletionLine-bgColor);
+}
+
+.diff-empty {
+  background-color: var(--diffBlob-emptyLine-bgColor);
+}
+
+.diff-word-add {
+  background-color: var(--diffBlob-additionWord-bgColor);
+}
+
+.diff-word-del {
+  background-color: var(--diffBlob-deletionWord-bgColor);
+}
+
+.diff-sign {
+  display: inline-block;
+  width: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.diff-hunk {
+  grid-column: 1 / -1;
+  padding: 0 8px;
+  color: var(--diffBlob-hunkLine-fgColor);
+  background-color: var(--diffBlob-hunkLine-bgColor);
+}
+
+.diff-fold {
+  grid-column: 1 / -1;
+  padding: 0 8px;
+  text-align: center;
+  color: var(--fgColor-muted);
+}
+
 /* Tool grid: auto-fill columns so the layout adapts to window width (no
    Primer utility expresses minmax auto-fill). */
 .tool-grid {

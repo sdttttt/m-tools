@@ -20,6 +20,7 @@ const ImageOptimizeTool = lazy(() => import("~/tools/ImageOptimize"));
 const SubConvTool = lazy(() => import("~/tools/SubConv"));
 const TelegraphTool = lazy(() => import("~/tools/Telegraph"));
 const GhRawTool = lazy(() => import("~/tools/GhRaw"));
+const TextDiffTool = lazy(() => import("~/tools/TextDiff"));
 
 type ToolId =
   | "mp4gif"
@@ -28,7 +29,8 @@ type ToolId =
   | "imgoptimize"
   | "subconv"
   | "telegraph"
-  | "ghraw";
+  | "ghraw"
+  | "textdiff";
 
 const TOOLS: { id: ToolId; name: string; desc: string }[] = [
   { id: "mp4gif", name: "MP4 → GIF", desc: "视频转 GIF 动图，可裁剪、调帧率与画质" },
@@ -62,6 +64,11 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
     name: "GitHub Raw 代理",
     desc: "raw / gist / release 直链文件拉取，直连失败自动走本站代理",
   },
+  {
+    id: "textdiff",
+    name: "文本对比",
+    desc: "对比两份文本，GitHub 风格 diff，分屏/统一视图与中文按字高亮",
+  },
 ];
 
 /** Tool id → page component. Registering a tool touches exactly three
@@ -74,6 +81,7 @@ const TOOL_VIEWS: Record<ToolId, Component> = {
   subconv: SubConvTool,
   telegraph: TelegraphTool,
   ghraw: GhRawTool,
+  textdiff: TextDiffTool,
 };
 
 function HomeGrid() {
