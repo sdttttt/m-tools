@@ -1,4 +1,13 @@
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { EditorState } from "@codemirror/state";
+import {
+  drawSelection,
+  EditorView,
+  highlightSpecialChars,
+  keymap,
+  placeholder,
+} from "@codemirror/view";
 import { diffText, toPatchText, type TextDiffResult } from "~/lib/textdiff";
 import { MotionButton } from "~/components/motion";
 import { Card, CardContent } from "~/components/ui/card";
@@ -77,30 +86,20 @@ export default function TextDiffTool() {
             </MotionButton>
           </div>
           <div class="d-flex flex-wrap gap-3">
-            <div class="d-flex flex-1 minw-0 flex-column gap-1" style={{ "min-width": "16rem" }}>
-              <Label for="diff-left">原文本</Label>
-              <textarea
-                id="diff-left"
-                class="form-control width-full text-mono text-small"
-                style={{ "min-height": "12rem" }}
-                placeholder="粘贴原文本…"
-                value={left()}
-                onInput={(e) => setLeft(e.currentTarget.value)}
-                spellcheck="false"
-              />
-            </div>
-            <div class="d-flex flex-1 minw-0 flex-column gap-1" style={{ "min-width": "16rem" }}>
-              <Label for="diff-right">新文本</Label>
-              <textarea
-                id="diff-right"
-                class="form-control width-full text-mono text-small"
-                style={{ "min-height": "12rem" }}
-                placeholder="粘贴新文本…"
-                value={right()}
-                onInput={(e) => setRight(e.currentTarget.value)}
-                spellcheck="false"
-              />
-            </div>
+            <DiffInput
+              id="diff-left"
+              label="原文本"
+              placeholder="粘贴原文本…"
+              value={left()}
+              onChange={setLeft}
+            />
+            <DiffInput
+              id="diff-right"
+              label="新文本"
+              placeholder="粘贴新文本…"
+              value={right()}
+              onChange={setRight}
+            />
           </div>
         </CardContent>
       </Card>
@@ -140,6 +139,81 @@ export default function TextDiffTool() {
           </Card>
         )}
       </Show>
+    </div>
+  );
+}
+
+// Minimal CodeMirror 6 editor styled as a form-control. Plain text
+// only — no language package, no highlighting: just editing with
+// history, wrapped lines and a theme wired to the Primer tokens so it
+// tracks light/dark for free.
+const cmTheme = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "12px",
+    color: "var(--fgColor-default)",
+    backgroundColor: "transparent",
+  },
+  ".cm-scroller": {
+    fontFamily: "var(--fontStack-monospace, ui-monospace, monospace)",
+    lineHeight: "20px",
+    overflow: "auto",
+  },
+  ".cm-content": { caretColor: "var(--fgColor-accent)" },
+  "&.cm-focused": { outline: "none" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
+    backgroundColor: "var(--bgColor-neutral-muted)",
+  },
+  ".cm-placeholder": { color: "var(--fgColor-subtle)" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--fgColor-accent)" },
+});
+
+function DiffInput(props: {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  let host!: HTMLDivElement;
+  let view: EditorView | undefined;
+  onCleanup(() => view?.destroy());
+  // Solid 2 has no onMount; use the two-phase effect with an empty
+  // dependency list so this mounts exactly once, after the render tree
+  // commits (the host node is wired by then).
+  createEffect(
+    () => [],
+    () => {
+      view = new EditorView({
+        parent: host,
+        state: EditorState.create({
+          doc: props.value,
+          extensions: [
+            highlightSpecialChars(),
+            history(),
+            drawSelection(),
+            EditorView.lineWrapping,
+            placeholder(props.placeholder),
+            keymap.of([...defaultKeymap, ...historyKeymap]),
+            EditorView.contentAttributes.of({ "aria-label": props.label }),
+            EditorView.updateListener.of((update) => {
+              if (update.docChanged) props.onChange(update.state.doc.toString());
+            }),
+            cmTheme,
+          ],
+        }),
+      });
+    },
+  );
+  return (
+    <div class="d-flex flex-1 minw-0 flex-column gap-1" style={{ "min-width": "16rem" }}>
+      <Label for={props.id}>{props.label}</Label>
+      <div
+        ref={host}
+        id={props.id}
+        class="cm-host form-control width-full"
+        style={{ height: "12rem" }}
+      ></div>
     </div>
   );
 }
