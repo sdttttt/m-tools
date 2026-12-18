@@ -71,14 +71,15 @@ const LABELS: Record<ThemeMode, string> = {
 
 /** One button that cycles light -> dark -> system, showing the current mode.
  * The tooltip is Primer's CSS-only .tooltipped bubble (aria-label driven);
- * align-right keeps it from clipping at the header's right edge. */
+ * the south-west direction keeps it inside the viewport at the header's
+ * right edge (the align-* helpers leave the centering transform active). */
 export function ThemeToggle() {
   const next = () => setThemeMode(NEXT[themeMode()]);
   return (
     <Button
       variant="outline"
       size="icon"
-      class="tooltipped tooltipped-s tooltipped-align-right-1"
+      class="tooltipped tooltipped-sw"
       onClick={next}
       aria-label={`${LABELS[themeMode()]}（点击切换到${LABELS[NEXT[themeMode()]]}）`}
     >

@@ -6,15 +6,16 @@ interface InfoTipProps {
 
 /** Circle-help icon that reveals `text` in a Primer tooltip on hover and
  * focus. CSS-only (.tooltipped): the bubble is the trigger's ::after, so
- * there is no floating element to position — it cannot drift. Multiline
- * lets longer explanations wrap instead of running off-screen. */
+ * there is no floating element to position — it cannot drift. Opens south
+ * (help icons sit near card tops; a multiline north bubble would clip
+ * above the viewport) and multiline lets long explanations wrap. */
 export function InfoTip(props: InfoTipProps) {
   return (
     <span
       class={
         props.class
-          ? `tooltipped tooltipped-n tooltipped-multiline cursor-help color-fg-muted ${props.class}`
-          : "tooltipped tooltipped-n tooltipped-multiline cursor-help color-fg-muted"
+          ? `tooltipped tooltipped-s tooltipped-multiline cursor-help color-fg-muted ${props.class}`
+          : "tooltipped tooltipped-s tooltipped-multiline cursor-help color-fg-muted"
       }
       aria-label={props.text}
       tabindex="0"
