@@ -1,31 +1,36 @@
-/* M-Tools' only CSS file. Bootstrap 6 (imported in index.tsx) carries
-   the design system — components and utilities are its classes; color
-   modes flip via data-bs-theme on <html> (lib/theme.ts). What remains
-   here is only what Bootstrap cannot express:
+/* M-Tools' only CSS file. Primer CSS (imported in index.tsx) carries the
+   design system — components and utilities are its classes; color modes
+   flip via data-color-mode on <html> (lib/theme.ts). What remains here is
+   only what Primer cannot express:
 
    1. a CJK-friendly font stack override (one CSS variable),
    2. the WKWebView ::selection quirk fix,
-   3. entrance/press animations (tw-animate-css is gone; two keyframes
-      replace it, neutralized globally under prefers-reduced-motion),
-   4. bridges between Kobalte's data-attribute state and Bootstrap's
-      class-driven states (pressed toggles, focused select options,
+   3. entrance/press animations (two keyframes, neutralized globally under
+      prefers-reduced-motion),
+   4. bridges between Kobalte's data-attribute state and Primer's
+      class-driven states (pressed toggles, highlighted select options,
       invalid form fields),
-   5. the few one-off helpers no BS6 utility covers (dashed picker
-      cards, cursor-help, truncation inside flex, tabular timecodes),
-   6. the trim timeline (components/TrimTimeline.tsx) — a dual-handle
-      clip slider has no Bootstrap equivalent; it is styled from the
-      same --bs-* theme tokens so it tracks light/dark. */
+   5. utilities Primer doesn't ship (flex gap, opacity, truncation,
+      user-select, hover lift, icon-only button),
+   6. the few one-off helpers no Primer utility covers (dashed picker
+      cards, tool grid, floating select surface, truncation inside flex),
+   7. the trim timeline (components/TrimTimeline.tsx) — a dual-handle clip
+      slider has no Primer equivalent; it is styled from the same theme
+      tokens so it tracks light/dark. */
 
-:root {
-  --bs-body-font-family:
+/* Bare :root loses the cascade to Primer's
+   [data-color-mode][data-light-theme] token blocks; tying the attribute
+   into the selector restores the file-order win. */
+:root[data-color-mode] {
+  --fontStack-sansSerif:
     system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 /* WKWebView can skip painting the native selection highlight entirely;
    an explicit ::selection forces its custom-draw path and keeps the
-   color theme-aware (primary at low alpha reads on both modes). */
+   color theme-aware (accent at low alpha reads on both modes). */
 ::selection {
-  background-color: color-mix(in srgb, var(--bs-primary-base) 32%, transparent);
+  background-color: color-mix(in srgb, var(--fgColor-accent) 32%, transparent);
 }
 
 /* Belt-and-suspenders for reduced motion: the keyframes below and any
@@ -42,8 +47,8 @@
   }
 }
 
-/* Entrance animations (replaces tw-animate-css): fade + rise, reused by
-   the grid cards (stagger via --stagger-index) and view swaps. */
+/* Entrance animations: fade + rise, reused by the grid cards (stagger via
+   --stagger-index) and view swaps. */
 @keyframes enter-in {
   from {
     opacity: 0;
@@ -69,48 +74,196 @@
   transform: scale(0.97);
 }
 
-/* Kobalte ToggleButton marks its pressed state with data-pressed on the
-   button; Bootstrap's active look is a class. Apply the active vars. */
+/* Kobalte ToggleButton marks its pressed state with data-pressed; Primer
+   buttons key their selected look off .selected / [aria-selected]. Give
+   pressed toggles the same depressed surface. */
 .btn[data-pressed="true"] {
-  color: var(--bs-btn-active-color);
-  background-color: var(--bs-btn-active-bg);
-  border-color: var(--bs-btn-active-border-color);
+  background-color: var(--button-default-bgColor-selected, var(--color-btn-selected-bg));
+  box-shadow: var(--shadow-inset, var(--color-primer-shadow-inset));
 }
 
-/* Bootstrap's own overlays share the page surface (menu/popover/dialog
-   all sit on --bs-bg-body); in dark mode the border+shadow alone don't
-   separate the box, so the menu reads as floating text with its edges
-   invisible. Lift menus onto Bootstrap's elevation ladder and keep the
-   item highlight one step above the surface. */
+/* Kobalte select options carry their state in data attributes; Primer
+   SelectMenu styles key off aria-checked. The chosen option gets the
+   medium-weight selected look (the mounted check indicator marks it
+   too); the highlighted option (keyboard or mouse) maps to the hover
+   surface. These must out-cascade Primer — same specificity, so file
+   order settles it. */
+.menu .SelectMenu-item[data-selected] {
+  font-weight: var(--base-text-weight-medium, 500);
+}
+
+/* Kobalte mounts the check indicator only on the selected item, so
+   Primer's aria-checked reveal never fires; force the icon visible. */
+.menu .SelectMenu-icon--check {
+  visibility: visible;
+  transform: none;
+  transition: none;
+}
+
+.menu .SelectMenu-item[data-highlighted],
+.menu .SelectMenu-item[data-hovered] {
+  background-color: var(--bgColor-neutral-muted, var(--color-neutral-subtle));
+}
+
+/* Floating select surface: Primer v22 ships SelectMenu as a fixed
+   full-viewport panel; Kobalte positions the content itself, so only the
+   elevated surface (overlay tokens survive the dark-mode canvas) is
+   borrowed here. */
 .menu {
-  --bs-menu-bg: var(--bs-bg-1);
-  --bs-menu-item-hover-bg: var(--bs-bg-2);
+  max-height: min(480px, 60vh);
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--overlay-bgColor, var(--color-canvas-overlay));
+  border: 1px solid var(--borderColor-default, var(--color-border-default));
+  border-radius: var(--borderRadius-medium, 6px);
+  box-shadow: var(--shadow-floating-legacy, var(--color-overlay-shadow));
 }
 
-/* Kobalte select options carry their state in data attributes; Bootstrap
-   menu styles key off classes. The chosen option gets Bootstrap's own
-   "selected" look (semibold — the check indicator marks it too); the
-   highlighted option (keyboard or mouse) maps to the menu hover look.
-   Kobalte also gives the highlighted option real DOM focus, so this must
-   out-cascade Bootstrap's :focus-visible pill (unlayered wins here). */
-.menu-item[data-selected] {
-  font-weight: var(--bs-font-weight-semibold);
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.menu-item[data-highlighted],
-.menu-item[data-hovered] {
-  color: var(--bs-menu-item-hover-color);
-  background-color: var(--bs-menu-item-hover-bg);
-}
-
-/* Kobalte TextField propagates validation with data-invalid; Bootstrap
-   keys the red ring off .is-invalid. Bridge the border. */
+/* Kobalte TextField propagates validation with data-invalid; Primer v22
+   has no invalid styling — bridge the border and focus ring to the
+   danger tokens. */
 .form-control[data-invalid] {
-  border-color: var(--bs-danger-border);
+  border-color: var(--borderColor-danger-emphasis, var(--color-danger-emphasis));
 }
 
-/* File-picker cards: dashed border that lights up on hover (Bootstrap
-   has no border-style utility). */
+.form-control[data-invalid]:focus,
+.form-control[data-invalid]:focus-visible {
+  border-color: var(--borderColor-danger-emphasis, var(--color-danger-emphasis));
+  box-shadow: inset 0 0 0 1px var(--borderColor-danger-emphasis, var(--color-danger-emphasis));
+}
+
+/* Utilities Primer doesn't ship: flex gaps on the spacing rhythm the
+   pages were built on (4/6/8/12/16/20px), opacity, truncation,
+   user-select. */
+.gap-0 {
+  gap: 0;
+}
+
+.gap-1 {
+  gap: 4px;
+}
+
+.gap-2 {
+  gap: 6px;
+}
+
+.gap-3 {
+  gap: 8px;
+}
+
+.gap-4 {
+  gap: 12px;
+}
+
+.gap-5 {
+  gap: 16px;
+}
+
+.gap-6 {
+  gap: 20px;
+}
+
+.gap-x-0 {
+  column-gap: 0;
+}
+
+.gap-x-1 {
+  column-gap: 4px;
+}
+
+.gap-x-2 {
+  column-gap: 6px;
+}
+
+.gap-x-3 {
+  column-gap: 8px;
+}
+
+.gap-x-4 {
+  column-gap: 12px;
+}
+
+.gap-x-5 {
+  column-gap: 16px;
+}
+
+.gap-x-6 {
+  column-gap: 20px;
+}
+
+.gap-y-0 {
+  row-gap: 0;
+}
+
+.gap-y-1 {
+  row-gap: 4px;
+}
+
+.gap-y-2 {
+  row-gap: 6px;
+}
+
+.gap-y-3 {
+  row-gap: 8px;
+}
+
+.gap-y-4 {
+  row-gap: 12px;
+}
+
+.gap-y-5 {
+  row-gap: 16px;
+}
+
+.gap-y-6 {
+  row-gap: 20px;
+}
+
+.opacity-50 {
+  opacity: 0.5;
+}
+
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-none {
+  user-select: none;
+}
+
+/* Hover lift for the grid cards (Primer has no such helper). */
+.hover-lift {
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-resting-medium, var(--color-shadow-medium));
+}
+
+/* Icon-only button: Primer's .btn has no square icon-only modifier. */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+/* File-picker cards: dashed border that lights up on hover (Primer has
+   no border-style utility). */
 .dropzone {
   cursor: pointer;
   border-style: dashed;
@@ -118,7 +271,7 @@
 }
 
 .dropzone:hover {
-  border-color: var(--bs-primary-base);
+  border-color: var(--fgColor-accent);
 }
 
 .cursor-help {
@@ -129,8 +282,8 @@
   cursor: pointer;
 }
 
-/* Tool grid: auto-fill columns so the layout adapts to window width
-   (no BS6 utility expresses minmax auto-fill). */
+/* Tool grid: auto-fill columns so the layout adapts to window width (no
+   Primer utility expresses minmax auto-fill). */
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -146,7 +299,7 @@
 }
 
 /* Trim timeline (components/TrimTimeline.tsx): filmstrip strip with
-   draggable start/end handles, themed through the --bs-* tokens. */
+   draggable start/end handles, themed through the Primer tokens. */
 .trim-track {
   position: relative;
   height: 3.5rem;
@@ -154,8 +307,8 @@
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
-  border-radius: var(--bs-radius-2);
-  background: var(--bs-bg-1);
+  border-radius: var(--borderRadius-medium, 6px);
+  background: var(--bgColor-muted, var(--color-canvas-subtle));
 }
 
 .trim-dim {
@@ -166,7 +319,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  background: color-mix(in srgb, var(--bs-bg-body) 70%, transparent);
+  background: color-mix(in srgb, var(--bgColor-default) 70%, transparent);
   pointer-events: none;
 }
 
@@ -184,8 +337,8 @@
 .trim-sel-border {
   position: absolute;
   inset: 0;
-  border-top: 2px solid var(--bs-primary-base);
-  border-bottom: 2px solid var(--bs-primary-base);
+  border-top: 2px solid var(--borderColor-accent-emphasis, var(--color-accent-fg));
+  border-bottom: 2px solid var(--borderColor-accent-emphasis, var(--color-accent-fg));
   pointer-events: none;
 }
 
@@ -194,7 +347,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--bs-primary-base);
+  background: var(--borderColor-accent-emphasis, var(--color-accent-fg));
   pointer-events: none;
 }
 
@@ -206,12 +359,12 @@
   width: 0.375rem;
   padding: 0;
   border: 0;
-  background: var(--bs-primary-base);
+  background: var(--borderColor-accent-emphasis, var(--color-accent-fg));
   cursor: ew-resize;
 }
 
 .trim-handle:focus-visible {
-  outline: 2px solid var(--bs-primary-base);
+  outline: 2px solid var(--borderColor-accent-emphasis, var(--color-accent-fg));
   outline-offset: 1px;
 }
 

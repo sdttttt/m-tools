@@ -8,9 +8,9 @@
         "@jsquash/png": "^3.1.1",
         "@jsquash/webp": "^1.5.0",
         "@kobalte/core": "^2.1.1",
+        "@primer/css": "22.3.4",
         "@solidjs/router": "^2.0.1",
         "@solidjs/web": "^2.0.5",
-        "bootstrap": "6.0.0-alpha.2",
         "browser-fs-access": "^0.39.0",
         "fast-png": "^8.0.0",
         "fflate": "^0.8.4",
@@ -161,6 +161,10 @@
     "@oxlint/binding-win32-ia32-msvc": ["@oxlint/binding-win32-ia32-msvc@1.97.0", "https://registry.npmmirror.com/@oxlint/binding-win32-ia32-msvc/-/binding-win32-ia32-msvc-1.97.0.tgz", { "os": "win32", "cpu": "ia32" }, "sha512-uSAHZTXDi9/PWAdXmzcChAb+3LzJmj3PVAH5BS5atfAbPl5aElUHPoSUVppNi43uhDZnfDuM4klF0aZ2RBX65A=="],
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.97.0", "https://registry.npmmirror.com/@oxlint/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.97.0.tgz", { "os": "win32", "cpu": "x64" }, "sha512-zLJxu29XS+qosbfcKiwCap8tuHmSpGAWY3HYKSg60rd4xaEOucVqqlJaU6Ee60zPivahQGOHrfKxro5n5p59ww=="],
+
+    "@primer/css": ["@primer/css@22.3.4", "https://registry.npmmirror.com/@primer/css/-/css-22.3.4.tgz", { "peerDependencies": { "@primer/primitives": "10.x || 11.x" } }, "sha512-W8fxxaPNprM2vfbiQCRRVmtX8COwFxYAOZXItn+Ju/PP1S4ZoZ1TLWyB4xtJyjQxNRai/YPLnIlpEH57bYuevA=="],
+
+    "@primer/primitives": ["@primer/primitives@11.10.1", "https://registry.npmmirror.com/@primer/primitives/-/primitives-11.10.1.tgz", {}, "sha512-JY18zbxWucJx0xbUlVjYl1fER2jRadMhZPkbHada2fbNicnjdkEWtuoilIPbEYE7qFc+kqWpO8mGoYPyexVbvw=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.4.0", "https://registry.npmmirror.com/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.4.0.tgz", { "os": "android", "cpu": "arm" }, "sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q=="],
 
@@ -326,8 +330,6 @@
 
     "assertion-error": ["assertion-error@2.0.1", "https://registry.npmmirror.com/assertion-error/-/assertion-error-2.0.1.tgz", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 
-    "bootstrap": ["bootstrap@6.0.0-alpha.2", "https://registry.npmmirror.com/bootstrap/-/bootstrap-6.0.0-alpha.2.tgz", { "peerDependencies": { "@floating-ui/dom": "^1.8.0", "vanilla-calendar-pro": "^3.4.0" } }, "sha512-AX+LxV8OVqkCOyXGnShIUYLupJ7TSjXwzPUM//xt3YaR01xQoQWXfFNfWFo3rjIuDdTqeZC3k0dXKkf/i6X03A=="],
-
     "browser-fs-access": ["browser-fs-access@0.39.0", "https://registry.npmmirror.com/browser-fs-access/-/browser-fs-access-0.39.0.tgz", {}, "sha512-YAU4731mBk3CyUP7pXOFRKr2PyxBQN5cIdg2QHKX1v0573O5HpIUTFobOYCthzTGS5aRXeMVad7pNGSIASjuQQ=="],
 
     "chai": ["chai@6.3.0", "https://registry.npmmirror.com/chai/-/chai-6.3.0.tgz", {}, "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="],
@@ -447,8 +449,6 @@
     "undici-types": ["undici-types@8.9.0", "https://registry.npmmirror.com/undici-types/-/undici-types-8.9.0.tgz", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
     "utif": ["utif@3.1.0", "https://registry.npmmirror.com/utif/-/utif-3.1.0.tgz", { "dependencies": { "pako": "^1.0.5" } }, "sha512-WEo4D/xOvFW53K5f5QTaTbbiORcm2/pCL9P6qmJnup+17eYfKaEhDeX9PeQkuyEoIxlbGklDuGl8xwuXYMrrXQ=="],
-
-    "vanilla-calendar-pro": ["vanilla-calendar-pro@3.4.3", "https://registry.npmmirror.com/vanilla-calendar-pro/-/vanilla-calendar-pro-3.4.3.tgz", {}, "sha512-OoaZ/gsNlX7Ldv8kDrHRgiMvepPlaC10O5IZys5UWjxYJSJ0l7ouHlxkCKwSvQFZa7iNtcWlMGRVb4hL6jveew=="],
 
     "vite": ["vite@8.4.2", "https://registry.npmmirror.com/vite/-/vite-8.4.2.tgz", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.34", "rolldown": "~1.4.0", "tinyglobby": "^0.2.17" }, "optionalDependencies": { "fsevents": "~2.3.3", "napi-windows-process-start-time": "^0.1.0" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0 || ^0.9.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "@vitejs/devtools", "esbuild", "jiti", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-d4dCHvfwICKgIMhjM/z7jeDck0b8i/Wx+gXXKNPeJ/kWiwssd8b0euHVSV1AXPJfnT/WcTIaxsueWBemexUpzw=="],
 

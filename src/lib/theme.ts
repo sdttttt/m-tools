@@ -21,9 +21,13 @@ function applyTheme(m: ThemeMode) {
   // after setMode() would still return the previous value.
   const dark = resolveDark(m);
   setIsDark(dark);
-  // Bootstrap 6 drives its dark palette off this attribute on <html>
-  // (replaces the old .dark class toggle).
-  document.documentElement.dataset.bsTheme = dark ? "dark" : "light";
+  // Primer CSS keys its palettes off these attributes on <html>
+  // ([data-color-mode=dark][data-dark-theme=dark] and the light pair).
+  // "system" resolves to an explicit mode here, so the CSS "auto"
+  // fallback path is never used.
+  document.documentElement.dataset.colorMode = dark ? "dark" : "light";
+  document.documentElement.dataset.lightTheme = "light";
+  document.documentElement.dataset.darkTheme = "dark";
 }
 
 const [mode, setMode] = createSignal<ThemeMode>(loadMode());
