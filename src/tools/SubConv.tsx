@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { useState } from "react";
 import {
   convertSubscription,
   fetchSubscription,
@@ -12,14 +12,8 @@ import { pickFiles, saveBlob } from "~/lib/files";
 import { MotionButton } from "~/components/motion";
 import { Card, CardContent } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
-import { TextField, TextFieldInput } from "~/components/ui/text-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
+import { TextFieldInput } from "~/components/ui/text-field";
+import { Select } from "~/components/ui/select";
 
 const FROM_LABELS: Record<string, string> = {
   auto: "自动识别",
@@ -70,14 +64,14 @@ const isSubFormat = (s: string): s is SubFormat =>
   s === "v2ray" || s === "clash" || s === "singbox";
 
 export default function SubConvTool() {
-  const [url, setUrl] = createSignal("");
-  const [input, setInput] = createSignal("");
-  const [from, setFrom] = createSignal("auto");
-  const [to, setTo] = createSignal("clash");
-  const [busy, setBusy] = createSignal(false);
-  const [result, setResult] = createSignal<ConvertView | null>(null);
-  const [error, setError] = createSignal("");
-  const [notice, setNotice] = createSignal("");
+  const [url, setUrl] = useState("");
+  const [input, setInput] = useState("");
+  const [from, setFrom] = useState("auto");
+  const [to, setTo] = useState("clash");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ConvertView | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const labelOf = (labels: Record<string, string>, id: string) => labels[id] ?? id;
   const idOf = (labels: Record<string, string>, label: string) =>
@@ -121,8 +115,8 @@ export default function SubConvTool() {
   }
 
   async function fetchSub() {
-    const u = url().trim();
-    if (!u || busy()) return;
+    const u = url.trim();
+    if (!u || busy) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -142,7 +136,7 @@ export default function SubConvTool() {
   /** Upload entry: one subscription file, its text lands in the input box
    * exactly like a successful pull. Cancelling the picker is silent. */
   async function uploadSub() {
-    if (busy()) return;
+    if (busy) return;
     setError("");
     setNotice("");
     try {
@@ -162,8 +156,8 @@ export default function SubConvTool() {
 
   /** The web convert runs synchronously on this tick — no await needed. */
   function convert() {
-    if (busy()) return;
-    if (!input().trim()) {
+    if (busy) return;
+    if (!input.trim()) {
       setError("请先粘贴订阅内容、上传订阅文件或拉取订阅");
       return;
     }
@@ -171,14 +165,14 @@ export default function SubConvTool() {
     setNotice("");
     setResult(null);
     try {
-      setResult(buildView(convertSubscription(input(), from(), to()), input(), from(), to()));
+      setResult(buildView(convertSubscription(input, from, to), input, from, to));
     } catch (e) {
       setError(errMsg(e));
     }
   }
 
   async function copyOutput() {
-    const r = result();
+    const r = result;
     if (!r) return;
     try {
       await navigator.clipboard.writeText(r.output);
@@ -189,7 +183,7 @@ export default function SubConvTool() {
   }
 
   async function save() {
-    const r = result();
+    const r = result;
     if (!r) return;
     try {
       const blob = new Blob([r.output], { type: "text/plain;charset=utf-8" });
@@ -202,7 +196,7 @@ export default function SubConvTool() {
   }
 
   async function copyNames() {
-    const r = result();
+    const r = result;
     if (!r) return;
     try {
       await navigator.clipboard.writeText(namesText(r));
@@ -222,155 +216,138 @@ export default function SubConvTool() {
   const namesLabel = (r: ConvertView) => (r.toId === "clash" ? "YAML 数组" : "JSON 数组");
 
   return (
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-5">
+    <div className="mx-auto d-flex w-100 flex-column gap-4" style={{ maxWidth: "48rem" }}>
       {/* 输入 */}
       <Card>
-        <CardContent class="flex flex-col gap-4 px-5 py-4">
-          <div class="flex items-end gap-3">
-            <TextField class="flex-1" value={url()} onChange={(v: string) => setUrl(v)}>
-              <Label class="text-xs text-muted-foreground">订阅地址</Label>
+        <CardContent className="d-flex flex-column gap-4 px-4 py-4">
+          <div className="d-flex align-items-end gap-3">
+            <div className="d-flex flex-column gap-1 flex-grow-1">
+              <Label className="small text-body-secondary">订阅地址</Label>
               <TextFieldInput
                 type="text"
                 placeholder="https://example.com/subscribe?token=…"
-                autocomplete="off"
-                spellcheck="false"
+                autoComplete="off"
+                spellCheck={false}
+                value={url}
+                onChange={(e) => setUrl(e.currentTarget.value)}
               />
-            </TextField>
-            <MotionButton variant="outline" onClick={fetchSub} disabled={busy() || !url().trim()}>
+            </div>
+            <MotionButton variant="outline-secondary" onClick={fetchSub} disabled={busy || !url.trim()}>
               拉取
             </MotionButton>
           </div>
-          <div class="flex items-center justify-between gap-3">
-            <Label class="text-xs text-muted-foreground">
+          <div className="d-flex align-items-center justify-content-between gap-3">
+            <Label className="small text-body-secondary">
               订阅内容（粘贴分享链接、base64 订阅包、Clash YAML 或 sing-box JSON）
             </Label>
             <MotionButton
-              variant="outline"
+              variant="outline-secondary"
               size="sm"
-              class="shrink-0"
+              className="flex-shrink-0"
               onClick={uploadSub}
-              disabled={busy()}
+              disabled={busy}
             >
               上传订阅文件
             </MotionButton>
           </div>
           <textarea
-            class="min-h-36 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-            value={input()}
-            onInput={(e) => setInput(e.currentTarget.value)}
-            spellcheck="false"
+            className="form-control font-monospace"
+            style={{ minHeight: "9rem", fontSize: "0.8rem" }}
+            value={input}
+            onChange={(e) => setInput(e.currentTarget.value)}
+            spellCheck={false}
           />
-          <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
-            <div class="flex flex-col gap-1">
-              <Label class="text-xs text-muted-foreground">源格式</Label>
+          <div className="d-flex flex-wrap align-items-end column-gap-5 row-gap-3">
+            <div className="d-flex flex-column gap-1">
+              <Label className="small text-body-secondary">源格式</Label>
               <Select
                 options={Object.values(FROM_LABELS)}
-                value={labelOf(FROM_LABELS, from())}
-                onChange={(label) => {
-                  if (label) setFrom(idOf(FROM_LABELS, label));
+                value={labelOf(FROM_LABELS, from)}
+                ariaLabel="源格式"
+                onValueChange={(label) => {
+                  setFrom(idOf(FROM_LABELS, label));
                 }}
-                itemComponent={(props) => (
-                  <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
-                )}
-              >
-                <SelectTrigger class="w-40" aria-label="源格式">
-                  <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-                </SelectTrigger>
-                <SelectContent />
-              </Select>
+              />
             </div>
-            <div class="flex flex-col gap-1">
-              <Label class="text-xs text-muted-foreground">目标格式</Label>
+            <div className="d-flex flex-column gap-1">
+              <Label className="small text-body-secondary">目标格式</Label>
               <Select
                 options={Object.values(TO_LABELS)}
-                value={labelOf(TO_LABELS, to())}
-                onChange={(label) => {
-                  if (label) setTo(idOf(TO_LABELS, label));
+                value={labelOf(TO_LABELS, to)}
+                ariaLabel="目标格式"
+                onValueChange={(label) => {
+                  setTo(idOf(TO_LABELS, label));
                 }}
-                itemComponent={(props) => (
-                  <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
-                )}
-              >
-                <SelectTrigger class="w-48" aria-label="目标格式">
-                  <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-                </SelectTrigger>
-                <SelectContent />
-              </Select>
+              />
             </div>
-            <MotionButton onClick={convert} disabled={busy()}>
+            <MotionButton onClick={convert} disabled={busy}>
               转换
             </MotionButton>
           </div>
-          <Show when={error()}>
-            <p class="m-0 text-xs text-destructive">{error()}</p>
-          </Show>
+          {error && <p className="m-0 small text-danger">{error}</p>}
         </CardContent>
       </Card>
 
       {/* 输出 */}
-      <Show when={result()}>
-        {(r) => (
-          <Card>
-            <CardContent class="flex flex-col gap-3 px-5 py-4">
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                <span>
-                  识别为 {labelOf(FROM_LABELS, r().fromId)} · 共 {r().total} 个节点，转出{" "}
-                  {r().converted} 个
-                </span>
-                <Show when={r().skipped.length > 0}>
-                  <span class="text-destructive">跳过 {r().skipped.length} 个</span>
-                </Show>
-                <Show when={r().stats}>
-                  <span>{r().stats}</span>
-                </Show>
-              </div>
-              <textarea
-                class="min-h-52 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-                readonly
-                value={r().output}
-                spellcheck="false"
-              />
-              <div class="flex flex-col gap-1">
-                <Label class="text-xs text-muted-foreground">节点名称（{namesLabel(r())}）</Label>
-                <div class="flex items-start gap-2">
-                  <textarea
-                    class="h-16 min-h-16 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-                    readonly
-                    value={namesText(r())}
-                    spellcheck="false"
-                  />
-                  <MotionButton variant="outline" size="sm" class="shrink-0" onClick={copyNames}>
-                    复制
-                  </MotionButton>
-                </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <MotionButton variant="outline" size="sm" onClick={copyOutput}>
+      {result && (
+        <Card>
+          <CardContent className="d-flex flex-column gap-3 px-4 py-4">
+            <div className="d-flex flex-wrap align-items-center column-gap-4 row-gap-1 small text-body-secondary">
+              <span>
+                识别为 {labelOf(FROM_LABELS, result.fromId)} · 共 {result.total} 个节点，转出{" "}
+                {result.converted} 个
+              </span>
+              {result.skipped.length > 0 && (
+                <span className="text-danger">跳过 {result.skipped.length} 个</span>
+              )}
+              {result.stats && <span>{result.stats}</span>}
+            </div>
+            <textarea
+              className="form-control font-monospace"
+              style={{ minHeight: "13rem", fontSize: "0.8rem" }}
+              readOnly
+              value={result.output}
+              spellCheck={false}
+            />
+            <div className="d-flex flex-column gap-1">
+              <Label className="small text-body-secondary">
+                节点名称（{namesLabel(result)}）
+              </Label>
+              <div className="d-flex align-items-start gap-2">
+                <textarea
+                  className="form-control font-monospace"
+                  style={{ height: "4rem", minHeight: "4rem", fontSize: "0.8rem" }}
+                  readOnly
+                  value={namesText(result)}
+                  spellCheck={false}
+                />
+                <MotionButton variant="outline-secondary" size="sm" className="flex-shrink-0" onClick={copyNames}>
                   复制
                 </MotionButton>
-                <MotionButton variant="outline" size="sm" onClick={save}>
-                  保存到…
-                </MotionButton>
-                <Show when={notice()}>
-                  <span class="truncate text-xs text-muted-foreground">{notice()}</span>
-                </Show>
               </div>
-              <Show when={r().skipped.length > 0}>
-                <div class="flex flex-col gap-1 border-t pt-3">
-                  <For each={r().skipped}>
-                    {(s) => (
-                      <p class="m-0 text-xs">
-                        <span class="text-destructive">{s.name}</span>
-                        <span class="text-muted-foreground"> — {s.reason}</span>
-                      </p>
-                    )}
-                  </For>
-                </div>
-              </Show>
-            </CardContent>
-          </Card>
-        )}
-      </Show>
+            </div>
+            <div className="d-flex align-items-center gap-3">
+              <MotionButton variant="outline-secondary" size="sm" onClick={copyOutput}>
+                复制
+              </MotionButton>
+              <MotionButton variant="outline-secondary" size="sm" onClick={save}>
+                保存到…
+              </MotionButton>
+              {notice && <span className="text-truncate small text-body-secondary">{notice}</span>}
+            </div>
+            {result.skipped.length > 0 && (
+              <div className="d-flex flex-column gap-1 border-top pt-3">
+                {result.skipped.map((s, i) => (
+                  <p key={i} className="m-0 small">
+                    <span className="text-danger">{s.name}</span>
+                    <span className="text-body-secondary"> — {s.reason}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
