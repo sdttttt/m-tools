@@ -62,9 +62,9 @@ BSD-3-Clause 要求的声明保留。
 
 ### BSD 3-Clause
 
-| 包                              | 版本  | 版权声明                                                                                   |
-| ------------------------------- | ----- | ------------------------------------------------------------------------------------------ |
-| `mp4box`（MP4/MOV/M4V demuxer） | 2.6.0 | Copyright (c) GPAC contributors（Cyril Concolato 等），<https://gpac.github.io/mp4box.js/> |
+| 包                               | 版本  | 版权声明                                                                                   |
+| -------------------------------- | ----- | ------------------------------------------------------------------------------------------ |
+| `mp4box`（MP4/MOV/M4V demuxer）  | 2.6.0 | Copyright (c) GPAC contributors（Cyril Concolato 等），<https://gpac.github.io/mp4box.js/> |
 | `diff`（文本 diff 引擎，jsdiff） | 9.0.0 | Copyright (c) 2009-2015, Kevin Decker <kpdecker@gmail.com>                                 |
 
 libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..." 条款指 Google）。

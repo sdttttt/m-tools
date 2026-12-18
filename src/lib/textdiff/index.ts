@@ -57,25 +57,28 @@ export interface TextDiffResult {
 // CJK ideographs (and fullwidth punctuation) tokenize per character so
 // unspace-separated Chinese still gets meaningful word highlights;
 // latin runs stay whole; punctuation runs group; whitespace groups.
-const TOKEN_RE = /\s+|\w+|[\u3000-\u9fff\u{20000}-\u{2ffff}]|[^\s\w\u3000-\u9fff\u{20000}-\u{2ffff}]+/gu;
+const TOKEN_RE =
+  /\s+|\w+|[\u3000-\u9fff\u{20000}-\u{2ffff}]|[^\s\w\u3000-\u9fff\u{20000}-\u{2ffff}]+/gu;
 
 // Unified view keeps this many context lines on each side of a change;
 // longer equal stretches collapse into a fold row.
 const CONTEXT_LINES = 3;
+
+/** One materialized line shared by the split pairing and the unified
+ * flat stream (a modified pair contributes a del row and an add row). */
+interface FlatRow {
+  type: "equal" | "del" | "add";
+  oldNum?: number;
+  newNum?: number;
+  text: string;
+  tokens?: DiffToken[];
+}
 
 export function diffText(a: string, b: string, options: TextDiffOptions = {}): TextDiffResult {
   const leftLines = splitLines(a);
   const rightLines = splitLines(b);
   const leftKeys = leftLines.map((line) => lineKey(line, options));
   const rightKeys = rightLines.map((line) => lineKey(line, options));
-
-  interface FlatRow {
-    type: "equal" | "del" | "add";
-    oldNum?: number;
-    newNum?: number;
-    text: string;
-    tokens?: DiffToken[];
-  }
 
   let oldNo = 0;
   let newNo = 0;
@@ -221,7 +224,11 @@ function buildUnified(flat: FlatRow[]): UnifiedRow[] {
   const kept = flat.map(() => false);
   flat.forEach((row, i) => {
     if (row.type !== "equal") {
-      for (let j = Math.max(0, i - CONTEXT_LINES); j <= Math.min(flat.length - 1, i + CONTEXT_LINES); j++) {
+      for (
+        let j = Math.max(0, i - CONTEXT_LINES);
+        j <= Math.min(flat.length - 1, i + CONTEXT_LINES);
+        j++
+      ) {
         kept[j] = true;
       }
     }
