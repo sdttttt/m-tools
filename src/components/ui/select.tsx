@@ -4,8 +4,6 @@ import { omit } from "solid-js";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as SelectPrimitive from "@kobalte/core/select";
 
-import { Label } from "~/components/ui/label";
-
 const Select = SelectPrimitive.Root;
 const SelectValue = SelectPrimitive.Value;
 const SelectHiddenSelect = SelectPrimitive.HiddenSelect;
@@ -16,8 +14,8 @@ type SelectTriggerProps<T extends ValidComponent = "button"> =
     children?: JSX.Element;
   };
 
-// The trigger is a Kobalte button dressed as a Bootstrap form control
-// (text-start: buttons center their label, inputs don't).
+// The trigger is a Kobalte button dressed as a Primer form control
+// (text-left: buttons center their label, inputs don't).
 const SelectTrigger = <T extends ValidComponent = "button">(
   props: PolymorphicProps<T, SelectTriggerProps<T>>,
 ) => {
@@ -26,8 +24,8 @@ const SelectTrigger = <T extends ValidComponent = "button">(
     <SelectPrimitive.Trigger
       class={
         props.class
-          ? `form-control text-start d-flex align-items-center justify-content-between ${props.class}`
-          : "form-control text-start d-flex align-items-center justify-content-between"
+          ? `form-control text-left d-flex flex-items-center flex-justify-between ${props.class}`
+          : "form-control text-left d-flex flex-items-center flex-justify-between"
       }
       {...others}
     >
@@ -55,9 +53,10 @@ const SelectTrigger = <T extends ValidComponent = "button">(
 type SelectContentProps<T extends ValidComponent = "div"> =
   SelectPrimitive.SelectContentProps<T> & { class?: string | undefined };
 
-// The portal content reuses Bootstrap's menu styles; .show flips it on
-// (the menu mounts only while open). Item focus/hover comes from Kobalte
-// data attributes, bridged in index.css.
+// The portal content floats via Kobalte and carries the .menu surface
+// from index.css (overlay tokens — visible edges in dark mode too).
+// Items are Primer SelectMenu rows; selected/highlighted states come
+// from Kobalte data attributes, bridged in index.css.
 const SelectContent = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, SelectContentProps<T>>,
 ) => {
@@ -65,7 +64,7 @@ const SelectContent = <T extends ValidComponent = "div">(
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
-        class={props.class ? `menu show ${props.class}` : "menu show"}
+        class={props.class ? `menu ${props.class}` : "menu"}
         {...others}
       >
         <SelectPrimitive.Listbox />
@@ -85,10 +84,10 @@ const SelectItem = <T extends ValidComponent = "li">(
   const others = omit(props as SelectItemProps, "class", "children");
   return (
     <SelectPrimitive.Item
-      class={props.class ? `menu-item ${props.class}` : "menu-item"}
+      class={props.class ? `SelectMenu-item ${props.class}` : "SelectMenu-item"}
       {...others}
     >
-      <SelectPrimitive.ItemIndicator class="d-inline-flex">
+      <SelectPrimitive.ItemIndicator>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
@@ -99,6 +98,7 @@ const SelectItem = <T extends ValidComponent = "li">(
           stroke-linejoin="round"
           width="14"
           height="14"
+          class="SelectMenu-icon SelectMenu-icon--check"
         >
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M5 12l5 5l10 -10" />
@@ -119,7 +119,7 @@ const SelectLabel = <T extends ValidComponent = "label">(
   const others = omit(props as SelectLabelProps, "class");
   return (
     <SelectPrimitive.Label
-      class={props.class ? `form-label ${props.class}` : "form-label"}
+      class={props.class ? `text-semibold ${props.class}` : "text-semibold"}
       {...others}
     />
   );
@@ -133,7 +133,7 @@ const SelectDescription = (props: PolymorphicProps<"div", SelectDescriptionProps
   const others = omit(props as SelectDescriptionProps, "class");
   return (
     <SelectPrimitive.Description
-      class={props.class ? `form-text ${props.class}` : "form-text"}
+      class={props.class ? `text-small color-fg-muted ${props.class}` : "text-small color-fg-muted"}
       {...others}
     />
   );
@@ -150,7 +150,9 @@ const SelectErrorMessage = <T extends ValidComponent = "div">(
   const others = omit(props as SelectErrorMessageProps, "class");
   return (
     <SelectPrimitive.ErrorMessage
-      class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"}
+      class={
+        props.class ? `text-small color-fg-danger ${props.class}` : "text-small color-fg-danger"
+      }
       {...others}
     />
   );

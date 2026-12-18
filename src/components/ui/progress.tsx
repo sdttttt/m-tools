@@ -17,11 +17,15 @@ const Progress = <T extends ValidComponent = "div">(
   return (
     <ProgressPrimitive.Root {...others}>
       {(props as ProgressRootProps).children}
-      <ProgressPrimitive.Track class="progress">
+      <ProgressPrimitive.Track
+        class="color-bg-subtle rounded-2 overflow-hidden"
+        style={{ height: "8px" }}
+      >
         {/* Kobalte tracks the fill through --kb-progress-fill-width; the
-            bootstrap bar just consumes it (width transition built in). */}
+            bar just consumes it. Primer v22 dropped its .Progress
+            component, so this is composed from color utilities. */}
         <ProgressPrimitive.Fill
-          class="progress-bar"
+          class="color-bg-accent-emphasis height-full"
           style={{ width: "var(--kb-progress-fill-width)" }}
         />
       </ProgressPrimitive.Track>

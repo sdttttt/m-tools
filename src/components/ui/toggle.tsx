@@ -4,17 +4,18 @@ import { omit } from "solid-js";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as ToggleButtonPrimitive from "@kobalte/core/toggle-button";
 
-// Bootstrap variant + theme composition for toggle buttons; the pressed
-// look is bridged from Kobalte's data-pressed attribute in index.css.
+// Primer variants for toggle buttons; the pressed look is bridged from
+// Kobalte's data-pressed attribute in index.css (Primer's selected
+// surface).
 const VARIANT_CLASSES: Record<string, string> = {
-  default: "btn-text theme-secondary",
-  outline: "btn-outline theme-secondary",
+  default: "btn-invisible",
+  outline: "",
 };
 
 const SIZE_CLASSES: Record<string, string> = {
   default: "",
   sm: "btn-sm",
-  lg: "btn-lg",
+  lg: "btn-large",
 };
 
 function toggleVariants(options?: {

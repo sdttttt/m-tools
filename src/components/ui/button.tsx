@@ -5,22 +5,23 @@ import { omit } from "solid-js";
 import * as ButtonPrimitive from "@kobalte/core/button";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 
-// Bootstrap 6 buttons are variant + theme compositions (btn-solid
-// theme-primary); sizes map onto btn-sm/btn-lg/btn-icon. The old
-// semantic variant names map onto that scheme — no CSS of our own.
+// Primer buttons are one base class plus a variant (the bare .btn is
+// Primer's neutral bordered button); sizes map onto btn-sm/btn-large and
+// a small custom .btn-icon (index.css). The old semantic variant names
+// map onto that scheme — outline/secondary collapse into the default.
 const VARIANT_CLASSES: Record<string, string> = {
-  default: "btn-solid theme-primary",
-  destructive: "btn-solid theme-danger",
-  outline: "btn-outline theme-secondary",
-  secondary: "btn-subtle theme-secondary",
-  ghost: "btn-text theme-secondary",
-  link: "btn-link theme-primary",
+  default: "btn-primary",
+  destructive: "btn-danger",
+  outline: "",
+  secondary: "",
+  ghost: "btn-invisible",
+  link: "btn-link",
 };
 
 const SIZE_CLASSES: Record<string, string> = {
   default: "",
   sm: "btn-sm",
-  lg: "btn-lg",
+  lg: "btn-large",
   icon: "btn-icon",
 };
 

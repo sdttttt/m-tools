@@ -55,11 +55,11 @@ const TextFieldInput = <T extends ValidComponent = "input">(
   const props = merge<TextFieldInputProps<T>[]>({ type: "text" }, rawProps);
   const others = omit(props as TextFieldInputProps, "type", "class");
   // data-invalid comes from Kobalte's validationState; the red border is
-  // bridged to Bootstrap tokens in index.css.
+  // bridged to Primer danger tokens in index.css.
   return (
     <TextFieldPrimitive.Input
       type={(props as TextFieldInputProps).type}
-      class={props.class ? `form-control ${props.class}` : "form-control"}
+      class={props.class ? `form-control width-full ${props.class}` : "form-control width-full"}
       {...others}
     />
   );
@@ -74,7 +74,7 @@ const TextFieldTextArea = <T extends ValidComponent = "textarea">(
   const others = omit(props as TextFieldTextAreaProps, "class");
   return (
     <TextFieldPrimitive.TextArea
-      class={props.class ? `form-control ${props.class}` : "form-control"}
+      class={props.class ? `form-control width-full ${props.class}` : "form-control width-full"}
       {...others}
     />
   );
@@ -89,7 +89,7 @@ const TextFieldLabel = <T extends ValidComponent = "label">(
   const others = omit(props as TextFieldLabelProps, "class");
   return (
     <TextFieldPrimitive.Label
-      class={props.class ? `form-label ${props.class}` : "form-label"}
+      class={props.class ? `text-semibold ${props.class}` : "text-semibold"}
       {...others}
     />
   );
@@ -103,7 +103,7 @@ const TextFieldDescription = (props: PolymorphicProps<"div", TextFieldDescriptio
   const others = omit(props as TextFieldDescriptionProps, "class");
   return (
     <TextFieldPrimitive.Description
-      class={props.class ? `form-text ${props.class}` : "form-text"}
+      class={props.class ? `text-small color-fg-muted ${props.class}` : "text-small color-fg-muted"}
       {...others}
     />
   );
@@ -120,7 +120,9 @@ const TextFieldErrorMessage = <T extends ValidComponent = "div">(
   const others = omit(props as TextFieldErrorMessageProps, "class");
   return (
     <TextFieldPrimitive.ErrorMessage
-      class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"}
+      class={
+        props.class ? `text-small color-fg-danger ${props.class}` : "text-small color-fg-danger"
+      }
       {...others}
     />
   );

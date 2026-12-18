@@ -1,5 +1,4 @@
 import type { JSX } from "@solidjs/web";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { Button } from "~/components/ui/button";
 import { setThemeMode, themeMode, type ThemeMode } from "~/lib/theme";
 
@@ -70,23 +69,20 @@ const LABELS: Record<ThemeMode, string> = {
   system: "跟随系统",
 };
 
-/** One button that cycles light -> dark -> system, showing the current mode. */
+/** One button that cycles light -> dark -> system, showing the current mode.
+ * The tooltip is Primer's CSS-only .tooltipped bubble (aria-label driven);
+ * align-right keeps it from clipping at the header's right edge. */
 export function ThemeToggle() {
   const next = () => setThemeMode(NEXT[themeMode()]);
   return (
-    <Tooltip placement="bottom">
-      <TooltipTrigger
-        as={Button}
-        variant="outline"
-        size="icon"
-        onClick={next}
-        aria-label="切换主题"
-      >
-        {ICONS[themeMode()]()}
-      </TooltipTrigger>
-      <TooltipContent placement="bottom">
-        {LABELS[themeMode()]}（点击切换到{LABELS[NEXT[themeMode()]]}）
-      </TooltipContent>
-    </Tooltip>
+    <Button
+      variant="outline"
+      size="icon"
+      class="tooltipped tooltipped-s tooltipped-align-right-1"
+      onClick={next}
+      aria-label={`${LABELS[themeMode()]}（点击切换到${LABELS[NEXT[themeMode()]]}）`}
+    >
+      {ICONS[themeMode()]()}
+    </Button>
   );
 }

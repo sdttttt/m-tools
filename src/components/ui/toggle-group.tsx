@@ -20,8 +20,8 @@ type ToggleGroupRootProps<T extends ValidComponent = "div"> =
   ToggleGroupPrimitive.ToggleGroupRootProps<T> &
     ToggleVariantState & { class?: string | undefined; children?: JSX.Element };
 
-// Bootstrap btn-group joins the items into a segmented control (the
-// pressed look per item is the data-pressed bridge in index.css).
+// Primer BtnGroup joins the items into a segmented control (the pressed
+// look per item is the data-pressed bridge in index.css).
 const ToggleGroup = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, ToggleGroupRootProps<T>>,
 ) => {
@@ -29,7 +29,7 @@ const ToggleGroup = <T extends ValidComponent = "div">(
 
   return (
     <ToggleGroupPrimitive.Root
-      class={props.class ? `btn-group ${props.class}` : "btn-group"}
+      class={props.class ? `BtnGroup ${props.class}` : "BtnGroup"}
       {...others}
     >
       <ToggleGroupContext
@@ -65,6 +65,7 @@ const ToggleGroupItem = <T extends ValidComponent = "button">(
           size: context.size || p.size,
           variant: context.variant || p.variant,
         }),
+        "BtnGroup-item",
         p.class,
       ]
         .filter(Boolean)
