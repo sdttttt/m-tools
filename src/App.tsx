@@ -137,7 +137,16 @@ const AppShell: Component<RouteSectionProps> = (props) => {
     <div class="d-flex flex-column" style={{ "min-height": "100vh" }}>
       <header class="d-flex flex-items-center flex-justify-between gap-3 px-4 pb-2 pt-3">
         <div class="d-flex flex-items-center gap-3">
-          <Show when={tool()} fallback={<h1 class="m-0 f3 text-semibold">M-Tools</h1>}>
+          <a
+            class="github-link"
+            href="https://github.com/sdttttt/m-tools"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub 仓库"
+          >
+            <GitHubIcon size={20} />
+          </a>
+          <Show when={tool()}>
             {(t) => (
               <>
                 <MotionButton variant="outline" size="sm" onClick={() => navigate("/")}>
@@ -147,16 +156,6 @@ const AppShell: Component<RouteSectionProps> = (props) => {
               </>
             )}
           </Show>
-          <a
-            class="github-link"
-            href="https://github.com/sdttttt/m-tools"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub 仓库"
-          >
-            <GitHubIcon size={16} />
-          </a>
-          <p class="m-0 mt-1 f5 color-fg-muted">个人工具箱</p>
         </div>
         <ThemeToggle />
       </header>
