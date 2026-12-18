@@ -71,6 +71,89 @@
   min-width: 0;
 }
 
+/* Trim timeline (components/TrimTimeline.tsx): filmstrip strip with
+   draggable start/end handles. Bootstrap has no drag-slider pieces, so
+   these are bespoke but theme-aware via the --bs-* variables. */
+.trim-track {
+  position: relative;
+  height: 3.5rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--bs-tertiary-bg);
+}
+
+.trim-dim {
+  opacity: 0.6;
+}
+
+.trim-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(var(--bs-body-bg-rgb), 0.7);
+  pointer-events: none;
+}
+
+.trim-sel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  cursor: grab;
+}
+
+.trim-sel:active {
+  cursor: grabbing;
+}
+
+.trim-sel-border {
+  position: absolute;
+  inset: 0;
+  border-top: 2px solid var(--bs-primary);
+  border-bottom: 2px solid var(--bs-primary);
+  pointer-events: none;
+}
+
+.trim-sel-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--bs-primary);
+  pointer-events: none;
+}
+
+.trim-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: var(--bs-primary);
+  cursor: ew-resize;
+}
+
+.trim-handle:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 1px;
+}
+
+.trim-frame {
+  height: 100%;
+  min-width: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Button press feedback (MotionButton): shrink while held. */
 .btn-press:active {
   transform: scale(0.97);
