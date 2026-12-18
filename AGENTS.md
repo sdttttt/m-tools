@@ -16,7 +16,7 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
 | 构建器        | vite（+ `@vitejs/plugin-react`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
 | 路由          | `react-router` 8（`createHashRouter` + `RouterProvider`）                               | hash 路由：`#/`=网格、`#/<toolId>`=工具页；导航走 `useNavigate`，重定向用 `<Navigate replace>`               |
-| 样式/组件     | Bootstrap 6（`bootstrap@6.0.0-alpha.2`，**锁精确版本**）                                | 只用其 CSS（不引 bootstrap.js——命令式 DOM 与 React 冲突）；交互组件在 `src/components/ui` 用 React 受控重写 |
+| 样式/组件     | Bootstrap 6（`bootstrap@6.0.0-alpha.2`，**锁精确版本**）                                | 只用其 CSS（不引 bootstrap.js——命令式 DOM 与 React 冲突）；交互组件在 `src/components/ui` 用 React 受控重写  |
 | Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
 | 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
 | 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
