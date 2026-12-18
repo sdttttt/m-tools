@@ -17,6 +17,18 @@ interface Anchor {
   edgeY: number;
 }
 
+// The tip is centered on the trigger; corner-anchored controls (the theme
+// toggle) would push half of it past the viewport edge, so clamp the
+// center to keep the whole box (max-width 14rem) visible.
+const TIP_HALF_WIDTH = 112;
+const VIEWPORT_MARGIN = 8;
+
+function clampCenterX(x: number): number {
+  const lo = VIEWPORT_MARGIN + TIP_HALF_WIDTH;
+  const hi = window.innerWidth - VIEWPORT_MARGIN - TIP_HALF_WIDTH;
+  return Math.min(Math.max(x, lo), Math.max(lo, hi));
+}
+
 /** Minimal hover/focus tooltip. Bootstrap's tooltip styling hooks are CSS-
  * only (its JS is imperative and conflicts with React), so this renders a
  * fixed-position `.tip` box through a portal and closes on scroll/resize/
@@ -31,7 +43,7 @@ export function Tooltip({ content, placement = "top", className, children }: Too
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     setAnchor({
-      centerX: rect.left + rect.width / 2,
+      centerX: clampCenterX(rect.left + rect.width / 2),
       edgeY: placement === "top" ? rect.top : rect.bottom,
     });
     setOpen(true);
