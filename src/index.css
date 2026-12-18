@@ -37,6 +37,23 @@
   animation: card-in 0.25s ease-out both;
 }
 
+/* Tool grid: auto-fill columns so the layout adapts to window width. */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+/* Grid cards act as navigation targets. */
+.tool-card {
+  cursor: pointer;
+  transition: border-color 0.2s ease-out;
+}
+
+.tool-card:hover {
+  border-color: var(--bs-primary);
+}
+
 /* Button press feedback (MotionButton): shrink while held. */
 .btn-press:active {
   transform: scale(0.97);

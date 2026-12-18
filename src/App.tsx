@@ -1,11 +1,12 @@
-import { createMemo, For, lazy, Loading, Show, type Component } from "solid-js";
+import { lazy, Suspense, type ComponentType } from "react";
 import {
-  createRouter,
-  hashHistory,
+  createHashRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
   useLocation,
   useNavigate,
-  type RouteSectionProps,
-} from "@solidjs/router";
+} from "react-router";
 import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/card";
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
@@ -65,7 +66,7 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
 
 /** Tool id → page component. Registering a tool touches exactly three
  * places: the ToolId union, the TOOLS card list and this view map. */
-const TOOL_VIEWS: Record<ToolId, Component> = {
+const TOOL_VIEWS: Record<ToolId, ComponentType> = {
   mp4gif: Mp4GifTool,
   imgconv: ImageConvTool,
   imgresize: ImageResizeTool,
@@ -78,78 +79,74 @@ const TOOL_VIEWS: Record<ToolId, Component> = {
 function HomeGrid() {
   const navigate = useNavigate();
   return (
-    <div class={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4 ${ENTER_VIEW}`}>
-      <For each={TOOLS}>
-        {(t, i) => (
-          <Card
-            class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary ${ENTER}`}
-            style={{ "animation-delay": `${i() * 40}ms` }}
-            onClick={() => navigate(`/${t.id}`)}
-          >
-            <CardContent class="p-4">
-              <CardTitle class="text-base font-medium">{t.name}</CardTitle>
-              <CardDescription class="mt-1 text-xs">{t.desc}</CardDescription>
-            </CardContent>
-          </Card>
-        )}
-      </For>
+    <div className={`tool-grid ${ENTER_VIEW}`}>
+      {TOOLS.map((t, i) => (
+        <Card
+          key={t.id}
+          className={`tool-card ${ENTER}`}
+          // Stagger the entrance per card (reduced-motion kills the delay).
+          style={{ animationDelay: `${i * 40}ms` }}
+          onClick={() => navigate(`/${t.id}`)}
+          role="button"
+        >
+          <CardContent className="p-4">
+            <CardTitle className="fw-medium">{t.name}</CardTitle>
+            <CardDescription className="mt-1">{t.desc}</CardDescription>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }
 
 function ToolPage(props: { id: ToolId }) {
   const Comp = TOOL_VIEWS[props.id];
-  // Route components remount on navigation; the keyed <Show> inside
-  // FadeSwap replays the enter animation on insertion, and <Loading>
-  // covers the lazy chunk fetch on first visit.
+  // Route components remount on navigation; the keyed div inside FadeSwap
+  // replays the enter animation on insertion, and Suspense covers the lazy
+  // chunk fetch on first visit.
   return (
     <FadeSwap when={props.id}>
-      <Loading
+      <Suspense
         fallback={
-          <div class="flex justify-center p-10">
-            <span class="text-sm text-muted-foreground">加载中…</span>
+          <div className="d-flex justify-content-center p-5">
+            <span className="text-body-secondary small">加载中…</span>
           </div>
         }
       >
         <Comp />
-      </Loading>
+      </Suspense>
     </FadeSwap>
   );
 }
 
-/** Unknown hash path: fall back to the grid without polluting history. */
-function RedirectToHome() {
-  const navigate = useNavigate();
-  navigate("/", { replace: true });
-  return null;
-}
-
-const AppShell: Component<RouteSectionProps> = (props) => {
+const AppShell = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const tool = createMemo(() => TOOLS.find((t) => `/${t.id}` === location.pathname) ?? null);
+  const tool = TOOLS.find((t) => `/${t.id}` === location.pathname) ?? null;
 
   return (
-    <div class="flex min-h-screen flex-col">
-      <header class="flex items-center justify-between gap-3 px-8 pb-2 pt-6">
-        <div class="flex items-center gap-3">
-          <Show when={tool()} fallback={<h1 class="m-0 text-xl font-semibold">M-Tools</h1>}>
-            {(t) => (
-              <>
-                <MotionButton variant="outline" size="sm" onClick={() => navigate("/")}>
-                  ← 返回
-                </MotionButton>
-                <h1 class="m-0 text-xl font-semibold">{t().name}</h1>
-              </>
-            )}
-          </Show>
-          <p class="m-0 mt-1 text-sm text-muted-foreground">个人工具箱</p>
+    <div className="d-flex flex-column min-vh-100">
+      <header className="d-flex align-items-center justify-content-between gap-3 px-4 pb-2 pt-4">
+        <div className="d-flex align-items-center gap-3">
+          {tool ? (
+            <>
+              <MotionButton variant="outline-secondary" size="sm" onClick={() => navigate("/")}>
+                ← 返回
+              </MotionButton>
+              <h1 className="m-0 fs-4 fw-semibold">{tool.name}</h1>
+            </>
+          ) : (
+            <h1 className="m-0 fs-4 fw-semibold">M-Tools</h1>
+          )}
+          <p className="m-0 mt-1 text-body-secondary small">个人工具箱</p>
         </div>
         <ThemeToggle />
       </header>
-      <main class="flex-1 px-8 py-4">{props.children}</main>
-      <footer class="px-8 py-3 text-xs">
-        <span class="text-muted-foreground">构建于 {__BUILD_DATE__}</span>
+      <main className="flex-grow-1 px-4 py-4">
+        <Outlet />
+      </main>
+      <footer className="px-4 py-3 small">
+        <span className="text-body-secondary">构建于 {__BUILD_DATE__}</span>
       </footer>
     </div>
   );
@@ -158,17 +155,17 @@ const AppShell: Component<RouteSectionProps> = (props) => {
 const routes = [
   {
     path: "/",
-    component: AppShell,
+    element: <AppShell />,
     children: [
-      { path: "/", component: HomeGrid },
-      ...TOOLS.map((t) => ({ path: t.id, component: () => <ToolPage id={t.id} /> })),
-      { path: "*rest", component: RedirectToHome },
+      { index: true, element: <HomeGrid /> },
+      ...TOOLS.map((t) => ({ path: t.id, element: <ToolPage id={t.id} /> })),
+      { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
 ];
 
-const Router = createRouter({ routes, history: hashHistory() });
+const router = createHashRouter(routes);
 
 export default function App() {
-  return <Router />;
+  return <RouterProvider router={router} />;
 }
