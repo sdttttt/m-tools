@@ -408,7 +408,7 @@ export default function Mp4GifTool() {
 
       {/* 进度条 */}
       <Show when={converting()}>
-        <Progress value={percent()} class="width-full" />
+        <Progress value={percent()} class="width-full" aria-label="转换进度" />
       </Show>
 
       {/* 结果 */}

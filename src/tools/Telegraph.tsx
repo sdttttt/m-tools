@@ -145,7 +145,7 @@ export default function TelegraphTool() {
                     </Show>
                   </div>
                   <Show when={entry.status === "downloading"}>
-                    <Progress value={pct()} />
+                    <Progress value={pct()} aria-label="打包进度" />
                     <p class="m-0 text-small color-fg-muted">
                       <Show
                         when={progress() && progress()!.total > 0}

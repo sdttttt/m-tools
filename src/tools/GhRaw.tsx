@@ -99,6 +99,16 @@ export default function GhRawTool() {
 
   let controller: AbortController | null = null;
   let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+  // Chunk ticks arrive per ~64KB read; the bar and byte text don't need
+  // 60Hz repaints, so gate them to ~10/s. The progress row unmounts when
+  // the fetch settles, so a swallowed final tick doesn't matter.
+  let lastProgressAt = 0;
+  const reportProgress = (currentBytes: number, currentTotal: number) => {
+    const now = Date.now();
+    if (now - lastProgressAt < 100) return;
+    lastProgressAt = now;
+    setProgress({ currentBytes, currentTotal });
+  };
   onCleanup(() => {
     controller?.abort();
     clearTimeout(copiedTimer);
@@ -113,11 +123,7 @@ export default function GhRawTool() {
     setProgress({ currentBytes: 0, currentTotal: 0 });
     controller = new AbortController();
     try {
-      const r = await fetchGitHubRaw(
-        target,
-        (currentBytes, currentTotal) => setProgress({ currentBytes, currentTotal }),
-        controller.signal,
-      );
+      const r = await fetchGitHubRaw(target, reportProgress, controller.signal);
       setResult(r);
       setUrl("");
       // The fetch long outlived the click's user activation, so the save
@@ -159,8 +165,10 @@ export default function GhRawTool() {
 
   const pct = () => {
     const p = progress();
-    // Unknown size: sit at half so the bar still shows motion.
-    return p.currentTotal > 0 ? Math.min(100, (p.currentBytes / p.currentTotal) * 100) : 50;
+    // The proxy strips content-length: with no total there is no honest
+    // percentage — hand the bar an indeterminate null instead of the old
+    // frozen 50%.
+    return p.currentTotal > 0 ? Math.min(100, (p.currentBytes / p.currentTotal) * 100) : null;
   };
 
   return (
@@ -184,7 +192,7 @@ export default function GhRawTool() {
             </Show>
           </div>
           <Show when={fetching()}>
-            <Progress value={pct()} />
+            <Progress value={pct()} aria-label="下载进度" />
             <p class="m-0 text-small color-fg-muted">
               <Show
                 when={progress().currentTotal > 0}

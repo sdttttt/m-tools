@@ -48,12 +48,20 @@ export interface TelegraphQueueOptions {
   onChange: (snapshot: QueueSnapshot) => void;
 }
 
+// Progress ticks arrive per ~64KB chunk, and each notify() shallow-copies
+// every entry for the page — gate progress repaints to ~10/s. Status
+// transitions keep notifying immediately (they carry the settled state),
+// and snapshot() reads the latest progress, so a gated tick is never
+// lost: the next notify carries it.
+const PROGRESS_NOTIFY_INTERVAL_MS = 100;
+
 export function createTelegraphQueue(options: TelegraphQueueOptions) {
   let entries: QueueEntry[] = [];
   let nextId = 0;
   let running = false;
   let abort: AbortController | null = null;
   let progress: TelegraphProgress | null = null;
+  let lastProgressNotifyAt = 0;
 
   const snapshot = (): QueueSnapshot => ({
     entries: entries.map((e) => ({ ...e })),
@@ -79,7 +87,11 @@ export function createTelegraphQueue(options: TelegraphQueueOptions) {
             next.url,
             (p) => {
               progress = p;
-              notify();
+              const now = Date.now();
+              if (now - lastProgressNotifyAt >= PROGRESS_NOTIFY_INTERVAL_MS) {
+                lastProgressNotifyAt = now;
+                notify();
+              }
             },
             abort.signal,
           );

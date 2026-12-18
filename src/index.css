@@ -310,6 +310,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Progress bar (components/ui/progress.tsx): the determinate fill eases
+   between ticks; an unknown total (proxy responses strip
+   content-length) sweeps instead — a frozen bar reads as stuck. The
+   reduced-motion kill below parks the strip at its resting spot (no
+   fill-mode, one 0.01ms iteration), which is a readable static bar. */
+.progress-fill {
+  transition: width 0.4s ease-out;
+}
+
+.progress-indeterminate {
+  width: 30%;
+  animation: progress-sweep 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(333%);
+  }
+}
+
 /* Trim timeline (components/TrimTimeline.tsx): filmstrip strip with
    draggable start/end handles, themed through the Primer tokens. */
 .trim-track {
