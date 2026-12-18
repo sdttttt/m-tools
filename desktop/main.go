@@ -1,6 +1,6 @@
 // m-tools: a personal toolbox, deployed as a static web app (GitHub Pages)
 // and packaged as a desktop shell with MyGo (webview). All tool logic lives
-// in the frontend (webview/src); the Go side is only the desktop window.
+// in the frontend (src/); the Go side is only the desktop window.
 package main
 
 import (
@@ -10,10 +10,10 @@ import (
 	mtools "github.com/sdttttt/m-tools"
 )
 
-// windowBackground mirrors the page's --background token pair
-// (webview/src/index.css). CSS light-dark() picks the fill from the OS
-// scheme until the page repaints over it.
-const windowBackground = "light-dark(#ffffff, #09090b)"
+// windowBackground mirrors the page's canvas pair (Primer bgColor-default:
+// white in light, #0d1117 in dark). CSS light-dark() picks the fill from
+// the OS scheme until the page repaints over it.
+const windowBackground = "light-dark(#ffffff, #0d1117)"
 
 func main() {
 	mygo.App.WhenReady(func() {
