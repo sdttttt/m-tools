@@ -130,6 +130,10 @@
   border: 1px solid var(--borderColor-default, var(--color-border-default));
   border-radius: var(--borderRadius-medium, 6px);
   box-shadow: var(--shadow-floating-legacy, var(--color-overlay-shadow));
+  /* The content carries Primer's .anim-scale-in; the positioning
+     transform lives on Kobalte's positioner wrapper, so the animation
+     is free to transform here. Origin follows the placement. */
+  transform-origin: var(--kb-select-content-transform-origin, center);
 }
 
 .menu ul {

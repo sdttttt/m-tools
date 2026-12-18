@@ -63,7 +63,10 @@ const SelectContent = <T extends ValidComponent = "div">(
   const others = omit(props as SelectContentProps, "class");
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Content class={props.class ? `menu ${props.class}` : "menu"} {...others}>
+      <SelectPrimitive.Content
+        class={props.class ? `menu anim-scale-in ${props.class}` : "menu anim-scale-in"}
+        {...others}
+      >
         <SelectPrimitive.Listbox />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>

@@ -149,7 +149,11 @@ export default function TelegraphTool() {
                     <p class="m-0 text-small color-fg-muted">
                       <Show
                         when={progress() && progress()!.total > 0}
-                        fallback={<span>正在获取文章页面…</span>}
+                        fallback={
+                          <span>
+                            正在获取文章页面<span class="AnimatedEllipsis"></span>
+                          </span>
+                        }
                       >
                         正在下载 {progress()!.done + 1}/{progress()!.total}
                         {progress()!.currentTotal > 0

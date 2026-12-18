@@ -107,7 +107,9 @@ function ToolPage(props: { id: ToolId }) {
       <Loading
         fallback={
           <div class="d-flex flex-justify-center p-6">
-            <span class="f5 color-fg-muted">加载中…</span>
+            <span class="f5 color-fg-muted">
+              加载中<span class="AnimatedEllipsis"></span>
+            </span>
           </div>
         }
       >
