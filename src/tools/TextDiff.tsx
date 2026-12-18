@@ -6,6 +6,7 @@ import {
   EditorView,
   highlightSpecialChars,
   keymap,
+  lineNumbers,
   placeholder,
 } from "@codemirror/view";
 import { diffText, toPatchText, type TextDiffResult } from "~/lib/textdiff";
@@ -160,6 +161,11 @@ const cmTheme = EditorView.theme({
     overflow: "auto",
   },
   ".cm-content": { caretColor: "var(--fgColor-accent)" },
+  ".cm-gutters": {
+    color: "var(--fgColor-muted)",
+    backgroundColor: "var(--bgColor-muted)",
+    border: "none",
+  },
   "&.cm-focused": { outline: "none" },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
     backgroundColor: "var(--bgColor-neutral-muted)",
@@ -192,6 +198,7 @@ function DiffInput(props: {
             highlightSpecialChars(),
             history(),
             drawSelection(),
+            lineNumbers(),
             EditorView.lineWrapping,
             placeholder(props.placeholder),
             keymap.of([...defaultKeymap, ...historyKeymap]),
