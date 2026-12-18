@@ -180,16 +180,16 @@ export default function ImageConvTool() {
   const hasPending = () => rows().some((r) => r.state === "pending");
 
   return (
-    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "42rem" }}>
+    <div class="mx-auto d-flex width-full flex-column gap-5" style={{ "max-width": "42rem" }}>
       {/* 文件选择 */}
       <Card class="cursor-pointer dropzone" onClick={() => !running() && pick()}>
-        <CardContent class="d-flex flex-column gap-1 px-6 py-5">
-          <p class="m-0 fs-sm">
+        <CardContent class="d-flex flex-column gap-1">
+          <p class="m-0 f5">
             {rows().length > 0
               ? `已选择 ${rows().length} 张图片，点击可重新选择`
               : "点击选择图片（PNG / JPEG / GIF / WebP / BMP / TIFF，可多选）"}
           </p>
-          <p class="m-0 fs-xs fg-2">
+          <p class="m-0 text-small color-fg-muted">
             转换保持原尺寸原画质规格，完成后逐张另存；调整尺寸请用「图片大小」工具
           </p>
         </CardContent>
@@ -198,10 +198,10 @@ export default function ImageConvTool() {
       {/* 参数 */}
       <Show when={rows().length > 0}>
         <Card>
-          <CardContent class="d-flex flex-column gap-4 px-5 py-4">
-            <div class="d-flex flex-wrap align-items-end column-gap-6 row-gap-3">
+          <CardContent class="d-flex flex-column gap-4">
+            <div class="d-flex flex-wrap flex-items-end gap-x-6 gap-y-3">
               <div class="d-flex flex-column gap-1">
-                <Label class="fs-xs fg-2">目标格式</Label>
+                <Label>目标格式</Label>
                 <Select
                   options={targetOptions()}
                   value={FORMAT_LABELS[target()]}
@@ -221,12 +221,9 @@ export default function ImageConvTool() {
                 </Select>
               </div>
               <div class="d-flex flex-column gap-1">
-                <div class="d-flex align-items-center gap-1">
-                  <Label class="fs-xs fg-2">画质</Label>
-                  <InfoTip label="画质说明">
-                    画质仅影响 JPEG / WebP 这类有损格式；PNG / GIF / BMP / TIFF
-                    是无损格式，画质框不可用。高画质≈92、均衡≈82、紧凑≈62（0-100）
-                  </InfoTip>
+                <div class="d-flex flex-items-center gap-1">
+                  <Label>画质</Label>
+                  <InfoTip text="画质仅影响 JPEG / WebP 这类有损格式；PNG / GIF / BMP / TIFF 是无损格式，画质框不可用。高画质≈92、均衡≈82、紧凑≈62（0-100）" />
                 </div>
                 <Select
                   options={[...QUALITY_LABELS]}
@@ -251,13 +248,13 @@ export default function ImageConvTool() {
             <div class="d-flex flex-column gap-2 border-top pt-3">
               <For each={rows()}>
                 {(r) => (
-                  <div class="d-flex flex-column gap-1 rounded-4 border px-3 py-2">
-                    <div class="d-flex align-items-center justify-content-between gap-3">
+                  <div class="d-flex flex-column gap-1 rounded-2 border px-2 py-1">
+                    <div class="d-flex flex-items-center flex-justify-between gap-3">
                       <div class="minw-0">
-                        <p class="m-0 text-truncate fs-sm">
+                        <p class="m-0 text-truncate f5">
                           {fileName(r.info.file.name)}
                           {r.info.supported && (
-                            <span class="ms-2 fs-xs fg-2">
+                            <span class="ml-2 text-small color-fg-muted">
                               {r.info.width}×{r.info.height} · {fmtSize(r.info.sizeBytes)}
                               {r.info.hasAlpha ? " · 含透明通道" : ""}
                             </span>
@@ -268,7 +265,7 @@ export default function ImageConvTool() {
                           fallback={
                             <Show when={r.state === "done" && r.result}>
                               {(res) => (
-                                <p class="m-0 fs-xs fg-2">
+                                <p class="m-0 text-small color-fg-muted">
                                   → {res().format.toUpperCase()} · {res().width}×{res().height} ·{" "}
                                   {fmtSize(res().sizeBytes)} ·{" "}
                                   {(res().durationMs / 1000).toFixed(1)} 秒
@@ -277,7 +274,7 @@ export default function ImageConvTool() {
                             </Show>
                           }
                         >
-                          <p class="m-0 fs-xs fg-danger">
+                          <p class="m-0 text-small color-fg-danger">
                             {r.state === "skipped"
                               ? r.info.skipReason ||
                                 `与目标格式相同（${sourceFormat(r.info.file.name, r.info.format).toUpperCase()}）`
@@ -285,8 +282,8 @@ export default function ImageConvTool() {
                           </p>
                         </Show>
                       </div>
-                      <div class="d-flex flex-shrink-0 items-center gap-2">
-                        <span class={`fs-xs ${STATE_COLORS[r.state]}`}>
+                      <div class="d-flex flex-shrink-0 flex-items-center gap-2">
+                        <span class={`text-small ${STATE_COLORS[r.state]}`}>
                           {STATE_LABELS[r.state]}
                         </span>
                         <Show when={r.state === "done" && r.result}>
@@ -299,7 +296,7 @@ export default function ImageConvTool() {
                     <Show when={r.state === "done" && r.preview}>
                       <img
                         style={{ "max-height": "10rem" }}
-                        class="align-self-start rounded-4"
+                        class="flex-self-start rounded-2"
                         src={r.preview}
                         alt="转换预览"
                       />
@@ -310,7 +307,7 @@ export default function ImageConvTool() {
             </div>
 
             {/* 操作 */}
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex flex-items-center gap-3">
               <Show
                 when={!running()}
                 fallback={
@@ -330,7 +327,7 @@ export default function ImageConvTool() {
                 </MotionButton>
               </Show>
               <Show when={notice()}>
-                <span class="text-truncate fs-sm fg-2">{notice()}</span>
+                <span class="text-truncate f5 color-fg-muted">{notice()}</span>
               </Show>
             </div>
           </CardContent>

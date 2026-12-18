@@ -84,18 +84,18 @@ export default function TelegraphTool() {
   };
 
   const rowTone = (status: QueueEntry["status"]): string => {
-    if (status === "failed") return "fg-danger";
-    if (status === "done") return "fg-primary";
-    return "fg-2";
+    if (status === "failed") return "color-fg-danger";
+    if (status === "done") return "color-fg-accent";
+    return "color-fg-muted";
   };
 
   return (
-    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "36rem" }}>
+    <div class="mx-auto d-flex width-full flex-column gap-5" style={{ "max-width": "36rem" }}>
       <Card>
-        <CardContent class="d-flex flex-column gap-3 p-4">
+        <CardContent class="d-flex flex-column gap-3">
           <Label for="tg-url">文章链接</Label>
           <div class="d-flex gap-2">
-            <TextField value={url()} onChange={setUrl} class="flex-grow-1">
+            <TextField value={url()} onChange={setUrl} class="flex-1">
               <TextFieldInput
                 id="tg-url"
                 type="text"
@@ -105,7 +105,7 @@ export default function TelegraphTool() {
             </TextField>
             <MotionButton onClick={submit}>加入队列</MotionButton>
           </div>
-          <p class="m-0 fs-xs fg-2">
+          <p class="m-0 text-small color-fg-muted">
             队列中的文章严格按顺序逐篇下载（绝不并行），每篇下载完成后自动保存到浏览器的下载
             目录，随后自动接续下一篇；需要选择保存位置时用行内的「另存 ZIP」。通过本站代理
             拉取，全部在本地打包为 ZIP，文件不经任何第三方。
@@ -115,7 +115,7 @@ export default function TelegraphTool() {
 
       <Show when={entries().length > 0}>
         <Card>
-          <CardContent class="d-flex flex-column gap-2 p-4">
+          <CardContent class="d-flex flex-column gap-2">
             <For each={entries()}>
               {(entry, i) => (
                 <div
@@ -125,8 +125,8 @@ export default function TelegraphTool() {
                       : "d-flex flex-column gap-1"
                   }
                 >
-                  <div class="d-flex align-items-center justify-content-between gap-3">
-                    <span class={`text-truncate fs-sm ${rowTone(entry.status)}`}>{entry.slug}</span>
+                  <div class="d-flex flex-items-center flex-justify-between gap-3">
+                    <span class={`text-truncate f5 ${rowTone(entry.status)}`}>{entry.slug}</span>
                     <Show
                       when={entry.status !== "downloading"}
                       fallback={
@@ -139,12 +139,14 @@ export default function TelegraphTool() {
                         </MotionButton>
                       }
                     >
-                      <span class="flex-shrink-0 fs-xs fg-2">{STATUS_LABELS[entry.status]}</span>
+                      <span class="flex-shrink-0 text-small color-fg-muted">
+                        {STATUS_LABELS[entry.status]}
+                      </span>
                     </Show>
                   </div>
                   <Show when={entry.status === "downloading"}>
                     <Progress value={pct()} />
-                    <p class="m-0 fs-xs fg-2">
+                    <p class="m-0 text-small color-fg-muted">
                       <Show
                         when={progress() && progress()!.total > 0}
                         fallback={<span>正在获取文章页面…</span>}
@@ -157,11 +159,11 @@ export default function TelegraphTool() {
                     </p>
                   </Show>
                   <Show when={entry.status === "failed"}>
-                    <p class="m-0 fs-xs fg-danger">{entry.error}</p>
+                    <p class="m-0 text-small color-fg-danger">{entry.error}</p>
                   </Show>
                   <Show when={entry.status === "done" && entry.result}>
-                    <div class="d-flex align-items-center justify-content-between gap-3">
-                      <span class="fs-xs fg-2">
+                    <div class="d-flex flex-items-center flex-justify-between gap-3">
+                      <span class="text-small color-fg-muted">
                         已自动保存到下载目录 ·{entry.result!.mediaCount} 张 · ZIP{" "}
                         {fmtSize(entry.result!.blob.size)}
                       </span>
@@ -184,7 +186,7 @@ export default function TelegraphTool() {
 
       <Show when={error()}>
         {(msg) => (
-          <p class="m-0 fs-sm fg-danger" role="alert">
+          <p class="m-0 f5 color-fg-danger" role="alert">
             {msg()}
           </p>
         )}

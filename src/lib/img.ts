@@ -130,13 +130,15 @@ export const STATE_LABELS: Record<RowState, string> = {
   skipped: "跳过",
 };
 
+// Primer fg color utilities per row state (the old Tailwind names had
+// been dead since the bootstrap skin round).
 export const STATE_COLORS: Record<RowState, string> = {
-  pending: "text-muted-foreground",
-  converting: "text-muted-foreground",
-  optimizing: "text-muted-foreground",
-  done: "text-primary",
-  failed: "text-destructive",
-  skipped: "text-destructive",
+  pending: "color-fg-muted",
+  converting: "color-fg-muted",
+  optimizing: "color-fg-muted",
+  done: "color-fg-accent",
+  failed: "color-fg-danger",
+  skipped: "color-fg-danger",
 };
 
 // Web image pipeline (the Go image services, ported): probe/convert/

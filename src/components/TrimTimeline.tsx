@@ -110,9 +110,9 @@ export function TrimTimeline(props: TrimTimelineProps) {
 
   return (
     <div class="d-flex flex-column gap-2">
-      <div class="d-flex align-items-baseline justify-content-between gap-3 fs-xs">
-        <span class="fg-2">拖动两端手柄截取片段</span>
-        <span class="tnum fg-2">
+      <div class="d-flex flex-items-baseline flex-justify-between gap-3 text-small">
+        <span class="color-fg-muted">拖动两端手柄截取片段</span>
+        <span class="tnum color-fg-muted">
           {formatTimecode(props.start)} – {formatTimecode(props.end)} · 共 {formatTimecode(span())}
         </span>
       </div>
@@ -123,8 +123,8 @@ export function TrimTimeline(props: TrimTimelineProps) {
           "trim-dim": !!props.disabled,
         }}
       >
-        <div class="position-absolute top-0 bottom-0 start-0 end-0 d-flex">
-          <Show when={props.frames.length > 0} fallback={<div class="flex-grow-1" />}>
+        <div class="position-absolute top-0 bottom-0 left-0 right-0 d-flex">
+          <Show when={props.frames.length > 0} fallback={<div class="flex-1" />}>
             <For each={props.frames}>
               {(src) => <img src={src} alt="" draggable={false} class="trim-frame" />}
             </For>
@@ -132,13 +132,16 @@ export function TrimTimeline(props: TrimTimelineProps) {
         </div>
 
         <Show when={props.loading && props.frames.length === 0}>
-          <span class="position-absolute top-50 start-50 translate-middle fs-xs fg-2">
+          <span
+            class="position-absolute text-small color-fg-muted"
+            style={{ top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}
+          >
             生成缩略图…
           </span>
         </Show>
 
-        <div class="trim-shade start-0" style={{ width: `${startPct()}%` }} />
-        <div class="trim-shade end-0" style={{ width: `${100 - endPct()}%` }} />
+        <div class="trim-shade left-0" style={{ width: `${startPct()}%` }} />
+        <div class="trim-shade right-0" style={{ width: `${100 - endPct()}%` }} />
 
         <div
           class="trim-sel"
@@ -146,8 +149,8 @@ export function TrimTimeline(props: TrimTimelineProps) {
           onPointerDown={(event) => beginDrag("move", event)}
         >
           <div class="trim-sel-border" />
-          <div class="trim-sel-line start-0" />
-          <div class="trim-sel-line end-0" />
+          <div class="trim-sel-line left-0" />
+          <div class="trim-sel-line right-0" />
         </div>
 
         <button

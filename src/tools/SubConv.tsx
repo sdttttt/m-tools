@@ -222,13 +222,13 @@ export default function SubConvTool() {
   const namesLabel = (r: ConvertView) => (r.toId === "clash" ? "YAML 数组" : "JSON 数组");
 
   return (
-    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "48rem" }}>
+    <div class="mx-auto d-flex width-full flex-column gap-5" style={{ "max-width": "48rem" }}>
       {/* 输入 */}
       <Card>
-        <CardContent class="d-flex flex-column gap-4 px-5 py-4">
-          <div class="d-flex align-items-end gap-3">
-            <TextField class="flex-grow-1" value={url()} onChange={(v: string) => setUrl(v)}>
-              <Label class="fs-xs fg-2">订阅地址</Label>
+        <CardContent class="d-flex flex-column gap-4">
+          <div class="d-flex flex-items-end gap-3">
+            <TextField class="flex-1" value={url()} onChange={(v: string) => setUrl(v)}>
+              <Label>订阅地址</Label>
               <TextFieldInput
                 type="text"
                 placeholder="https://example.com/subscribe?token=…"
@@ -240,10 +240,8 @@ export default function SubConvTool() {
               拉取
             </MotionButton>
           </div>
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <Label class="fs-xs fg-2">
-              订阅内容（粘贴分享链接、base64 订阅包、Clash YAML 或 sing-box JSON）
-            </Label>
+          <div class="d-flex flex-items-center flex-justify-between gap-3">
+            <Label>订阅内容（粘贴分享链接、base64 订阅包、Clash YAML 或 sing-box JSON）</Label>
             <MotionButton
               variant="outline"
               size="sm"
@@ -255,15 +253,15 @@ export default function SubConvTool() {
             </MotionButton>
           </div>
           <textarea
-            class="form-control font-monospace fs-xs"
+            class="form-control width-full text-mono text-small"
             style={{ "min-height": "9rem" }}
             value={input()}
             onInput={(e) => setInput(e.currentTarget.value)}
             spellcheck="false"
           />
-          <div class="d-flex flex-wrap align-items-end column-gap-6 row-gap-3">
+          <div class="d-flex flex-wrap flex-items-end gap-x-6 gap-y-3">
             <div class="d-flex flex-column gap-1">
-              <Label class="fs-xs fg-2">源格式</Label>
+              <Label>源格式</Label>
               <Select
                 options={Object.values(FROM_LABELS)}
                 value={labelOf(FROM_LABELS, from())}
@@ -281,7 +279,7 @@ export default function SubConvTool() {
               </Select>
             </div>
             <div class="d-flex flex-column gap-1">
-              <Label class="fs-xs fg-2">目标格式</Label>
+              <Label>目标格式</Label>
               <Select
                 options={Object.values(TO_LABELS)}
                 value={labelOf(TO_LABELS, to())}
@@ -303,7 +301,7 @@ export default function SubConvTool() {
             </MotionButton>
           </div>
           <Show when={error()}>
-            <p class="m-0 fs-xs fg-danger">{error()}</p>
+            <p class="m-0 text-small color-fg-danger">{error()}</p>
           </Show>
         </CardContent>
       </Card>
@@ -312,31 +310,31 @@ export default function SubConvTool() {
       <Show when={result()}>
         {(r) => (
           <Card>
-            <CardContent class="d-flex flex-column gap-3 px-5 py-4">
-              <div class="d-flex flex-wrap align-items-center column-gap-4 gap-y-1 fs-xs fg-2">
+            <CardContent class="d-flex flex-column gap-3">
+              <div class="d-flex flex-wrap flex-items-center gap-x-4 gap-y-1 text-small color-fg-muted">
                 <span>
                   识别为 {labelOf(FROM_LABELS, r().fromId)} · 共 {r().total} 个节点，转出{" "}
                   {r().converted} 个
                 </span>
                 <Show when={r().skipped.length > 0}>
-                  <span class="fg-danger">跳过 {r().skipped.length} 个</span>
+                  <span class="color-fg-danger">跳过 {r().skipped.length} 个</span>
                 </Show>
                 <Show when={r().stats}>
                   <span>{r().stats}</span>
                 </Show>
               </div>
               <textarea
-                class="form-control font-monospace fs-xs"
+                class="form-control width-full text-mono text-small"
                 style={{ "min-height": "13rem" }}
                 readonly
                 value={r().output}
                 spellcheck="false"
               />
               <div class="d-flex flex-column gap-1">
-                <Label class="fs-xs fg-2">节点名称（{namesLabel(r())}）</Label>
-                <div class="d-flex align-items-start gap-2">
+                <Label>节点名称（{namesLabel(r())}）</Label>
+                <div class="d-flex flex-items-start gap-2">
                   <textarea
-                    class="form-control font-monospace fs-xs"
+                    class="form-control width-full text-mono text-small"
                     style={{ height: "4rem", "min-height": "4rem" }}
                     readonly
                     value={namesText(r())}
@@ -352,7 +350,7 @@ export default function SubConvTool() {
                   </MotionButton>
                 </div>
               </div>
-              <div class="d-flex align-items-center gap-3">
+              <div class="d-flex flex-items-center gap-3">
                 <MotionButton variant="outline" size="sm" onClick={copyOutput}>
                   复制
                 </MotionButton>
@@ -360,16 +358,16 @@ export default function SubConvTool() {
                   保存到…
                 </MotionButton>
                 <Show when={notice()}>
-                  <span class="text-truncate fs-xs fg-2">{notice()}</span>
+                  <span class="text-truncate text-small color-fg-muted">{notice()}</span>
                 </Show>
               </div>
               <Show when={r().skipped.length > 0}>
                 <div class="d-flex flex-column gap-1 border-top pt-3">
                   <For each={r().skipped}>
                     {(s) => (
-                      <p class="m-0 fs-xs">
-                        <span class="fg-danger">{s.name}</span>
-                        <span class="fg-2"> — {s.reason}</span>
+                      <p class="m-0 text-small">
+                        <span class="color-fg-danger">{s.name}</span>
+                        <span class="color-fg-muted"> — {s.reason}</span>
                       </p>
                     )}
                   </For>

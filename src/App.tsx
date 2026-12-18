@@ -86,9 +86,9 @@ function HomeGrid() {
             style={{ "animation-delay": `${i() * 40}ms` }}
             onClick={() => navigate(`/${t.id}`)}
           >
-            <CardContent class="p-5">
-              <CardTitle class="fs-md fw-medium">{t.name}</CardTitle>
-              <CardDescription class="mt-1 fs-xs">{t.desc}</CardDescription>
+            <CardContent>
+              <CardTitle>{t.name}</CardTitle>
+              <CardDescription class="mt-1">{t.desc}</CardDescription>
             </CardContent>
           </Card>
         )}
@@ -106,8 +106,8 @@ function ToolPage(props: { id: ToolId }) {
     <FadeSwap when={props.id}>
       <Loading
         fallback={
-          <div class="d-flex justify-content-center p-10">
-            <span class="fs-sm fg-2">加载中…</span>
+          <div class="d-flex flex-justify-center p-6">
+            <span class="f5 color-fg-muted">加载中…</span>
           </div>
         }
       >
@@ -130,26 +130,26 @@ const AppShell: Component<RouteSectionProps> = (props) => {
   const tool = createMemo(() => TOOLS.find((t) => `/${t.id}` === location.pathname) ?? null);
 
   return (
-    <div class="d-flex flex-column min-vh-100">
-      <header class="d-flex align-items-center justify-content-between gap-3 px-8 pb-2 pt-6">
-        <div class="d-flex align-items-center gap-3">
-          <Show when={tool()} fallback={<h1 class="m-0 fs-lg fw-semibold">M-Tools</h1>}>
+    <div class="d-flex flex-column" style={{ "min-height": "100vh" }}>
+      <header class="d-flex flex-items-center flex-justify-between gap-3 px-4 pb-2 pt-3">
+        <div class="d-flex flex-items-center gap-3">
+          <Show when={tool()} fallback={<h1 class="m-0 f3 text-semibold">M-Tools</h1>}>
             {(t) => (
               <>
                 <MotionButton variant="outline" size="sm" onClick={() => navigate("/")}>
                   ← 返回
                 </MotionButton>
-                <h1 class="m-0 fs-lg fw-semibold">{t().name}</h1>
+                <h1 class="m-0 f3 text-semibold">{t().name}</h1>
               </>
             )}
           </Show>
-          <p class="m-0 mt-1 fs-sm fg-2">个人工具箱</p>
+          <p class="m-0 mt-1 f5 color-fg-muted">个人工具箱</p>
         </div>
         <ThemeToggle />
       </header>
-      <main class="flex-grow-1 px-8 py-4">{props.children}</main>
-      <footer class="px-8 py-3 fs-xs">
-        <span class="fg-2">构建于 {__BUILD_DATE__}</span>
+      <main class="flex-1 px-4 py-3">{props.children}</main>
+      <footer class="px-4 py-2 text-small">
+        <span class="color-fg-muted">构建于 {__BUILD_DATE__}</span>
       </footer>
     </div>
   );
