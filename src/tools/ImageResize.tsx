@@ -212,19 +212,16 @@ export default function ImageResizeTool() {
   const hasPending = () => rows().some((r) => r.state === "pending");
 
   return (
-    <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "42rem" }}>
       {/* 文件选择 */}
-      <Card
-        class="cursor-pointer border-dashed transition-colors hover:border-primary"
-        onClick={() => !running() && pick()}
-      >
-        <CardContent class="flex flex-col gap-1 px-6 py-5">
-          <p class="m-0 text-sm">
+      <Card class="cursor-pointer dropzone" onClick={() => !running() && pick()}>
+        <CardContent class="d-flex flex-column gap-1 px-6 py-5">
+          <p class="m-0 fs-sm">
             {rows().length > 0
               ? `已选择 ${rows().length} 张图片，点击可重新选择`
               : "点击选择图片（PNG / JPEG / GIF / WebP / BMP / TIFF，可多选）"}
           </p>
-          <p class="m-0 text-xs text-muted-foreground">
+          <p class="m-0 fs-xs fg-2">
             按设定尺寸输出，完成后逐张另存；只转格式不改尺寸请用「图片格式转换」工具
           </p>
         </CardContent>
@@ -233,10 +230,10 @@ export default function ImageResizeTool() {
       {/* 参数 */}
       <Show when={rows().length > 0}>
         <Card>
-          <CardContent class="flex flex-col gap-4 px-5 py-4">
-            <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
-              <div class="flex flex-col gap-1">
-                <Label class="text-xs text-muted-foreground">输出格式</Label>
+          <CardContent class="d-flex flex-column gap-4 px-5 py-4">
+            <div class="d-flex flex-wrap align-items-end column-gap-6 row-gap-3">
+              <div class="d-flex flex-column gap-1">
+                <Label class="fs-xs fg-2">输出格式</Label>
                 <Select
                   options={Object.values(FORMAT_LABELS)}
                   value={FORMAT_LABELS[format()]}
@@ -248,15 +245,15 @@ export default function ImageResizeTool() {
                     <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
                   )}
                 >
-                  <SelectTrigger class="w-44" aria-label="输出格式">
+                  <SelectTrigger style={{ width: "11rem" }} aria-label="输出格式">
                     <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
                   </SelectTrigger>
                   <SelectContent />
                 </Select>
               </div>
-              <div class="flex flex-col gap-1">
-                <div class="flex items-center gap-1">
-                  <Label class="text-xs text-muted-foreground">画质</Label>
+              <div class="d-flex flex-column gap-1">
+                <div class="d-flex align-items-center gap-1">
+                  <Label class="fs-xs fg-2">画质</Label>
                   <InfoTip label="画质说明">
                     画质仅影响 JPEG / WebP 这类有损格式；PNG / GIF / BMP / TIFF
                     是无损格式，画质框不可用。高画质≈92、均衡≈82、紧凑≈62（0-100）
@@ -273,7 +270,7 @@ export default function ImageResizeTool() {
                     <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
                   )}
                 >
-                  <SelectTrigger class="w-40" aria-label="画质">
+                  <SelectTrigger style={{ width: "10rem" }} aria-label="画质">
                     <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
                   </SelectTrigger>
                   <SelectContent />
@@ -282,11 +279,11 @@ export default function ImageResizeTool() {
             </div>
 
             {/* 尺寸 */}
-            <div class="flex flex-col gap-3 border-t pt-3">
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Label class="text-xs text-muted-foreground">调整方式</Label>
-                <div class="flex items-center gap-3 text-sm">
-                  <label class="flex cursor-pointer items-center gap-1">
+            <div class="d-flex flex-column gap-3 border-top pt-3">
+              <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-2">
+                <Label class="fs-xs fg-2">调整方式</Label>
+                <div class="d-flex align-items-center gap-3 fs-sm">
+                  <label class="d-flex cursor-pointer align-items-center gap-1">
                     <input
                       type="radio"
                       name="resize-mode"
@@ -295,7 +292,7 @@ export default function ImageResizeTool() {
                     />
                     按比例
                   </label>
-                  <label class="flex cursor-pointer items-center gap-1">
+                  <label class="d-flex cursor-pointer align-items-center gap-1">
                     <input
                       type="radio"
                       name="resize-mode"
@@ -305,7 +302,7 @@ export default function ImageResizeTool() {
                     按尺寸
                   </label>
                 </div>
-                <span class="text-xs text-muted-foreground">
+                <span class="fs-xs fg-2">
                   参考第 1 张{" "}
                   {firstSupported() ? `${firstSupported()!.width}×${firstSupported()!.height}` : ""}
                   → 输出 {previewSize()}
@@ -315,26 +312,26 @@ export default function ImageResizeTool() {
               <Show
                 when={mode() === "percent"}
                 fallback={
-                  <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
-                    <div class="flex flex-col gap-1">
-                      <Label class="text-xs text-muted-foreground">宽度（px）</Label>
+                  <div class="d-flex flex-wrap align-items-end column-gap-6 row-gap-3">
+                    <div class="d-flex flex-column gap-1">
+                      <Label class="fs-xs fg-2">宽度（px）</Label>
                       <TextField
                         value={String(width())}
                         onChange={(v: string) => setWidth(Math.max(0, parseInt(v) || 0))}
                       >
-                        <TextFieldInput class="w-28" type="number" min={0} step={10} />
+                        <TextFieldInput style={{ width: "7rem" }} type="number" min={0} step={10} />
                       </TextField>
                     </div>
-                    <div class="flex flex-col gap-1">
-                      <Label class="text-xs text-muted-foreground">高度（px）</Label>
+                    <div class="d-flex flex-column gap-1">
+                      <Label class="fs-xs fg-2">高度（px）</Label>
                       <TextField
                         value={String(height())}
                         onChange={(v: string) => setHeight(Math.max(0, parseInt(v) || 0))}
                       >
-                        <TextFieldInput class="w-28" type="number" min={0} step={10} />
+                        <TextFieldInput style={{ width: "7rem" }} type="number" min={0} step={10} />
                       </TextField>
                     </div>
-                    <label class="flex cursor-pointer items-center gap-1 pb-1 text-sm">
+                    <label class="d-flex cursor-pointer align-items-center gap-1 pb-1 fs-sm">
                       <input
                         type="checkbox"
                         checked={lock()}
@@ -348,31 +345,31 @@ export default function ImageResizeTool() {
                   </div>
                 }
               >
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="d-flex flex-wrap align-items-center gap-3">
                   <TextField
                     value={String(percent())}
                     onChange={(v: string) =>
                       setPercent(Math.min(400, Math.max(1, parseInt(v) || 1)))
                     }
                   >
-                    <TextFieldInput class="w-24" type="number" min={1} max={400} />
+                    <TextFieldInput style={{ width: "6rem" }} type="number" min={1} max={400} />
                   </TextField>
-                  <span class="text-sm text-muted-foreground">%（1–400，可放大）</span>
+                  <span class="fs-sm fg-2">%（1–400，可放大）</span>
                 </div>
               </Show>
             </div>
 
             {/* 任务列表 */}
-            <div class="flex flex-col gap-2 border-t pt-3">
+            <div class="d-flex flex-column gap-2 border-top pt-3">
               <For each={rows()}>
                 {(r) => (
-                  <div class="flex flex-col gap-1 rounded-md border px-3 py-2">
-                    <div class="flex items-center justify-between gap-3">
-                      <div class="min-w-0">
-                        <p class="m-0 truncate text-sm">
+                  <div class="d-flex flex-column gap-1 rounded-4 border px-3 py-2">
+                    <div class="d-flex align-items-center justify-content-between gap-3">
+                      <div class="minw-0">
+                        <p class="m-0 text-truncate fs-sm">
                           {fileName(r.info.file.name)}
                           {r.info.supported && (
-                            <span class="ml-2 text-xs text-muted-foreground">
+                            <span class="ms-2 fs-xs fg-2">
                               {r.info.width}×{r.info.height} · {fmtSize(r.info.sizeBytes)}
                               {r.info.hasAlpha ? " · 含透明通道" : ""}
                             </span>
@@ -383,7 +380,7 @@ export default function ImageResizeTool() {
                           fallback={
                             <Show when={r.state === "done" && r.result}>
                               {(res) => (
-                                <p class="m-0 text-xs text-muted-foreground">
+                                <p class="m-0 fs-xs fg-2">
                                   → {res().format.toUpperCase()} · {res().width}×{res().height} ·{" "}
                                   {fmtSize(res().sizeBytes)} ·{" "}
                                   {(res().durationMs / 1000).toFixed(1)} 秒
@@ -392,13 +389,13 @@ export default function ImageResizeTool() {
                             </Show>
                           }
                         >
-                          <p class="m-0 text-xs text-destructive">
+                          <p class="m-0 fs-xs fg-danger">
                             {r.state === "skipped" ? r.info.skipReason : r.error}
                           </p>
                         </Show>
                       </div>
-                      <div class="flex shrink-0 items-center gap-2">
-                        <span class={`text-xs ${STATE_COLORS[r.state]}`}>
+                      <div class="d-flex flex-shrink-0 items-center gap-2">
+                        <span class={`fs-xs ${STATE_COLORS[r.state]}`}>
                           {STATE_LABELS[r.state]}
                         </span>
                         <Show when={r.state === "done" && r.result}>
@@ -409,7 +406,12 @@ export default function ImageResizeTool() {
                       </div>
                     </div>
                     <Show when={r.state === "done" && r.preview}>
-                      <img class="max-h-40 self-start rounded-md" src={r.preview} alt="调整预览" />
+                      <img
+                        style={{ "max-height": "10rem" }}
+                        class="align-self-start rounded-4"
+                        src={r.preview}
+                        alt="调整预览"
+                      />
                     </Show>
                   </div>
                 )}
@@ -417,7 +419,7 @@ export default function ImageResizeTool() {
             </div>
 
             {/* 操作 */}
-            <div class="flex items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
               <Show
                 when={!running()}
                 fallback={
@@ -437,7 +439,7 @@ export default function ImageResizeTool() {
                 </MotionButton>
               </Show>
               <Show when={notice()}>
-                <span class="truncate text-sm text-muted-foreground">{notice()}</span>
+                <span class="text-truncate fs-sm fg-2">{notice()}</span>
               </Show>
             </div>
           </CardContent>

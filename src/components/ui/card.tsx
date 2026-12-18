@@ -16,7 +16,12 @@ const CardHeader: Component<ComponentProps<"div">> = (props) => {
 
 const CardTitle: Component<ComponentProps<"h3">> = (props) => {
   const others = omit(props, "class");
-  return <h3 class={props.class ? `fs-lg fw-semibold ${props.class}` : "fs-lg fw-semibold"} {...others} />;
+  return (
+    <h3
+      class={props.class ? `fs-lg fw-semibold ${props.class}` : "fs-lg fw-semibold"}
+      {...others}
+    />
+  );
 };
 
 const CardDescription: Component<ComponentProps<"p">> = (props) => {

@@ -124,21 +124,18 @@ export default function ImageOptimizeTool() {
   const hasPending = () => rows().some((r) => r.state === "pending");
 
   return (
-    <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "42rem" }}>
       {/* 文件选择 */}
-      <Card
-        class="cursor-pointer border-dashed transition-colors hover:border-primary"
-        onClick={() => !running() && pick()}
-      >
-        <CardContent class="flex flex-col gap-1 px-6 py-5">
-          <p class="m-0 text-sm">
+      <Card class="cursor-pointer dropzone" onClick={() => !running() && pick()}>
+        <CardContent class="d-flex flex-column gap-1 px-6 py-5">
+          <p class="m-0 fs-sm">
             {rows().length > 0
               ? `已选择 ${rows().length} 张图片，点击可重新选择`
               : "点击选择图片（PNG / JPEG / TIFF / GIF / WebP，可多选）"}
           </p>
-          <p class="m-0 text-xs text-muted-foreground">
+          <p class="m-0 fs-xs fg-2">
             像素级无损压缩：精度和尺寸不变，结果另存为 -min 副本，不会更大
-            <span class="ml-2 inline-flex items-center gap-0.5">
+            <span class="ms-2 d-inline-flex align-items-center gap-1">
               动图与 BMP 自动跳过
               <InfoTip label="优化说明">
                 PNG 走最高压缩并尝试索引色；JPEG 只剥离 EXIF 等元数据，绝不重新编码；TIFF 转 Deflate
@@ -153,15 +150,15 @@ export default function ImageOptimizeTool() {
       {/* 任务列表 */}
       <Show when={rows().length > 0}>
         <Card>
-          <CardContent class="flex flex-col gap-2 px-5 py-4">
+          <CardContent class="d-flex flex-column gap-2 px-5 py-4">
             <For each={rows()}>
               {(r) => (
-                <div class="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                  <div class="min-w-0">
-                    <p class="m-0 truncate text-sm">
+                <div class="d-flex align-items-center justify-content-between gap-3 rounded-4 border px-3 py-2">
+                  <div class="minw-0">
+                    <p class="m-0 text-truncate fs-sm">
                       {fileName(r.info.file.name)}
                       {r.info.supported && (
-                        <span class="ml-2 text-xs text-muted-foreground">
+                        <span class="ms-2 fs-xs fg-2">
                           {r.info.format.toUpperCase()} · {r.info.width}×{r.info.height} ·{" "}
                           {fmtSize(r.info.sizeBytes)}
                         </span>
@@ -173,7 +170,7 @@ export default function ImageOptimizeTool() {
                         <Show
                           when={r.result?.notNeeded}
                           fallback={
-                            <p class="m-0 text-xs text-primary">
+                            <p class="m-0 fs-xs fg-primary">
                               → {fmtSize(r.result!.originalBytes)} →{" "}
                               {fmtSize(r.result!.optimizedBytes)}（省
                               {Math.max(
@@ -186,19 +183,19 @@ export default function ImageOptimizeTool() {
                             </p>
                           }
                         >
-                          <p class="m-0 text-xs text-muted-foreground">已是最优，无需优化</p>
+                          <p class="m-0 fs-xs fg-2">已是最优，无需优化</p>
                         </Show>
                       }
                     >
                       <Show when={r.state === "failed" || r.state === "skipped"}>
-                        <p class="m-0 text-xs text-destructive">
+                        <p class="m-0 fs-xs fg-danger">
                           {r.state === "skipped" ? r.info.skipReason || r.error : r.error}
                         </p>
                       </Show>
                     </Show>
                   </div>
-                  <div class="flex shrink-0 items-center gap-2">
-                    <span class={`text-xs ${STATE_COLORS[r.state]}`}>{STATE_LABELS[r.state]}</span>
+                  <div class="d-flex flex-shrink-0 items-center gap-2">
+                    <span class={`fs-xs ${STATE_COLORS[r.state]}`}>{STATE_LABELS[r.state]}</span>
                     <Show when={r.state === "done" && r.result?.blob}>
                       <MotionButton variant="outline" size="sm" onClick={() => save(r)}>
                         保存到…
@@ -210,7 +207,7 @@ export default function ImageOptimizeTool() {
             </For>
 
             {/* 操作 */}
-            <div class="flex items-center gap-3 border-t pt-3">
+            <div class="d-flex align-items-center gap-3 border-top pt-3">
               <Show
                 when={!running()}
                 fallback={
@@ -230,7 +227,7 @@ export default function ImageOptimizeTool() {
                 </MotionButton>
               </Show>
               <Show when={notice()}>
-                <span class="truncate text-sm text-muted-foreground">{notice()}</span>
+                <span class="text-truncate fs-sm fg-2">{notice()}</span>
               </Show>
             </div>
           </CardContent>

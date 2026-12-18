@@ -17,16 +17,13 @@ const SIZE_CLASSES: Record<string, string> = {
   lg: "btn-lg",
 };
 
-function toggleVariants(options?: { variant?: "default" | "outline"; size?: "default" | "sm" | "lg" }) {
+function toggleVariants(options?: {
+  variant?: "default" | "outline";
+  size?: "default" | "sm" | "lg";
+}) {
   const variant = options?.variant ?? "default";
   const size = options?.size ?? "default";
-  return [
-    "btn",
-    VARIANT_CLASSES[variant],
-    SIZE_CLASSES[size],
-  ]
-    .filter(Boolean)
-    .join(" ");
+  return ["btn", VARIANT_CLASSES[variant], SIZE_CLASSES[size]].filter(Boolean).join(" ");
 }
 
 type ToggleButtonRootProps<T extends ValidComponent = "button"> =

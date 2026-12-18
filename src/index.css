@@ -107,6 +107,17 @@
   cursor: help;
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Tool grid: auto-fill columns so the layout adapts to window width
+   (no BS6 utility expresses minmax auto-fill). */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
 /* Truncation inside flex children needs min-width: 0. */
 .minw-0 {
   min-width: 0;

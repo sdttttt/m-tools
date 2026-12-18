@@ -164,12 +164,12 @@ export default function GhRawTool() {
   };
 
   return (
-    <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "36rem" }}>
       <Card>
-        <CardContent class="flex flex-col gap-3 p-4">
+        <CardContent class="d-flex flex-column gap-3 p-4">
           <Label for="gh-url">GitHub 文件直链</Label>
-          <div class="flex gap-2">
-            <TextField value={url()} onChange={setUrl} class="flex-1">
+          <div class="d-flex gap-2">
+            <TextField value={url()} onChange={setUrl} class="flex-grow-1">
               <TextFieldInput
                 id="gh-url"
                 type="text"
@@ -185,7 +185,7 @@ export default function GhRawTool() {
           </div>
           <Show when={fetching()}>
             <Progress value={pct()} />
-            <p class="m-0 text-xs text-muted-foreground">
+            <p class="m-0 fs-xs fg-2">
               <Show
                 when={progress().currentTotal > 0}
                 fallback={<span>正在下载…（已接收 {fmtSize(progress().currentBytes)}）</span>}
@@ -194,7 +194,7 @@ export default function GhRawTool() {
               </Show>
             </p>
           </Show>
-          <p class="m-0 text-xs text-muted-foreground">
+          <p class="m-0 fs-xs fg-2">
             支持 raw.githubusercontent.com、gist 与 releases/download 直链，单文件不超过 16
             MB。直连失败时自动经本站代理拉取，内容不经任何第三方；完成后自动保存到浏览器的
             下载目录，需要选择位置时用结果卡上的「另存」。文本文件（≤1 MB）可一键复制内容。
@@ -205,14 +205,14 @@ export default function GhRawTool() {
       <Show when={result()}>
         {(r) => (
           <Card>
-            <CardContent class="flex flex-col gap-2 p-4">
-              <span class="truncate text-sm text-primary">{r().filename}</span>
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-xs text-muted-foreground">
+            <CardContent class="d-flex flex-column gap-2 p-4">
+              <span class="text-truncate fs-sm fg-primary">{r().filename}</span>
+              <div class="d-flex align-items-center justify-content-between gap-3">
+                <span class="fs-xs fg-2">
                   {KIND_LABELS[r().kind]} · {VIA_LABELS[r().via]} · {fmtSize(r().size)} ·
                   已自动保存到下载目录
                 </span>
-                <div class="flex shrink-0 gap-2">
+                <div class="d-flex flex-shrink-0 gap-2">
                   <Show when={isTextual(r())}>
                     <MotionButton size="sm" variant="outline" onClick={copy}>
                       {copied() ? "已复制" : "复制内容"}
@@ -230,7 +230,7 @@ export default function GhRawTool() {
 
       <Show when={error()}>
         {(msg) => (
-          <p class="m-0 text-sm text-destructive" role="alert">
+          <p class="m-0 fs-sm fg-danger" role="alert">
             {msg()}
           </p>
         )}

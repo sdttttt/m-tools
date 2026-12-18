@@ -87,7 +87,12 @@ const TextFieldLabel = <T extends ValidComponent = "label">(
   props: PolymorphicProps<T, TextFieldLabelProps<T>>,
 ) => {
   const others = omit(props as TextFieldLabelProps, "class");
-  return <TextFieldPrimitive.Label class={props.class ? `form-label ${props.class}` : "form-label"} {...others} />;
+  return (
+    <TextFieldPrimitive.Label
+      class={props.class ? `form-label ${props.class}` : "form-label"}
+      {...others}
+    />
+  );
 };
 
 type TextFieldDescriptionProps = TextFieldPrimitive.TextFieldDescriptionProps & {
@@ -97,7 +102,10 @@ type TextFieldDescriptionProps = TextFieldPrimitive.TextFieldDescriptionProps & 
 const TextFieldDescription = (props: PolymorphicProps<"div", TextFieldDescriptionProps>) => {
   const others = omit(props as TextFieldDescriptionProps, "class");
   return (
-    <TextFieldPrimitive.Description class={props.class ? `form-text ${props.class}` : "form-text"} {...others} />
+    <TextFieldPrimitive.Description
+      class={props.class ? `form-text ${props.class}` : "form-text"}
+      {...others}
+    />
   );
 };
 
@@ -111,7 +119,10 @@ const TextFieldErrorMessage = <T extends ValidComponent = "div">(
 ) => {
   const others = omit(props as TextFieldErrorMessageProps, "class");
   return (
-    <TextFieldPrimitive.ErrorMessage class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"} {...others} />
+    <TextFieldPrimitive.ErrorMessage
+      class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"}
+      {...others}
+    />
   );
 };
 

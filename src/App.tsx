@@ -78,17 +78,17 @@ const TOOL_VIEWS: Record<ToolId, Component> = {
 function HomeGrid() {
   const navigate = useNavigate();
   return (
-    <div class={`grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4 ${ENTER_VIEW}`}>
+    <div class={`tool-grid gap-4 ${ENTER_VIEW}`}>
       <For each={TOOLS}>
         {(t, i) => (
           <Card
-            class={`cursor-pointer transition-all duration-200 ease-out hover:border-primary ${ENTER}`}
+            class={`cursor-pointer hover-lift ${ENTER}`}
             style={{ "animation-delay": `${i() * 40}ms` }}
             onClick={() => navigate(`/${t.id}`)}
           >
-            <CardContent class="p-4">
-              <CardTitle class="text-base font-medium">{t.name}</CardTitle>
-              <CardDescription class="mt-1 text-xs">{t.desc}</CardDescription>
+            <CardContent class="p-5">
+              <CardTitle class="fs-md fw-medium">{t.name}</CardTitle>
+              <CardDescription class="mt-1 fs-xs">{t.desc}</CardDescription>
             </CardContent>
           </Card>
         )}
@@ -106,8 +106,8 @@ function ToolPage(props: { id: ToolId }) {
     <FadeSwap when={props.id}>
       <Loading
         fallback={
-          <div class="flex justify-center p-10">
-            <span class="text-sm text-muted-foreground">加载中…</span>
+          <div class="d-flex justify-content-center p-10">
+            <span class="fs-sm fg-2">加载中…</span>
           </div>
         }
       >
@@ -130,26 +130,26 @@ const AppShell: Component<RouteSectionProps> = (props) => {
   const tool = createMemo(() => TOOLS.find((t) => `/${t.id}` === location.pathname) ?? null);
 
   return (
-    <div class="flex min-h-screen flex-col">
-      <header class="flex items-center justify-between gap-3 px-8 pb-2 pt-6">
-        <div class="flex items-center gap-3">
-          <Show when={tool()} fallback={<h1 class="m-0 text-xl font-semibold">M-Tools</h1>}>
+    <div class="d-flex flex-column min-vh-100">
+      <header class="d-flex align-items-center justify-content-between gap-3 px-8 pb-2 pt-6">
+        <div class="d-flex align-items-center gap-3">
+          <Show when={tool()} fallback={<h1 class="m-0 fs-lg fw-semibold">M-Tools</h1>}>
             {(t) => (
               <>
                 <MotionButton variant="outline" size="sm" onClick={() => navigate("/")}>
                   ← 返回
                 </MotionButton>
-                <h1 class="m-0 text-xl font-semibold">{t().name}</h1>
+                <h1 class="m-0 fs-lg fw-semibold">{t().name}</h1>
               </>
             )}
           </Show>
-          <p class="m-0 mt-1 text-sm text-muted-foreground">个人工具箱</p>
+          <p class="m-0 mt-1 fs-sm fg-2">个人工具箱</p>
         </div>
         <ThemeToggle />
       </header>
-      <main class="flex-1 px-8 py-4">{props.children}</main>
-      <footer class="px-8 py-3 text-xs">
-        <span class="text-muted-foreground">构建于 {__BUILD_DATE__}</span>
+      <main class="flex-grow-1 px-8 py-4">{props.children}</main>
+      <footer class="px-8 py-3 fs-xs">
+        <span class="fg-2">构建于 {__BUILD_DATE__}</span>
       </footer>
     </div>
   );

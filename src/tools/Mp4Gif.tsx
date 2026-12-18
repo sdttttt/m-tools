@@ -259,17 +259,14 @@ export default function Mp4GifTool() {
   }
 
   return (
-    <div class="mx-auto flex w-full max-w-xl flex-col gap-5">
+    <div class="mx-auto d-flex w-100 flex-column gap-5" style={{ "max-width": "36rem" }}>
       {/* 文件选择 */}
-      <Card
-        class="cursor-pointer border-dashed transition-colors hover:border-primary"
-        onClick={() => !converting() && pick()}
-      >
-        <CardContent class="flex flex-col gap-1 px-6 py-5">
-          <p class="m-0 text-sm">{videoFile()?.name || "点击选择视频文件（MP4 / MOV / M4V）"}</p>
+      <Card class="cursor-pointer dropzone" onClick={() => !converting() && pick()}>
+        <CardContent class="d-flex flex-column gap-1 px-6 py-5">
+          <p class="m-0 fs-sm">{videoFile()?.name || "点击选择视频文件（MP4 / MOV / M4V）"}</p>
           <Show when={info()}>
             {(v) => (
-              <p class="m-0 text-xs text-muted-foreground">
+              <p class="m-0 fs-xs fg-2">
                 {v().width}×{v().height} · {v().fps.toFixed(1)} fps · {codecLabel(v().videoCodec)} ·{" "}
                 {fmtSec(v().durationSec)} · {fmtSize(videoFile()?.size ?? 0)}
               </p>
@@ -281,7 +278,7 @@ export default function Mp4GifTool() {
       {/* 参数 */}
       <Show when={info()}>
         <Card>
-          <CardContent class="flex flex-col gap-4 px-5 py-4">
+          <CardContent class="d-flex flex-column gap-4 px-5 py-4">
             <TrimTimeline
               frames={thumbs()}
               duration={clipDuration()}
@@ -294,37 +291,37 @@ export default function Mp4GifTool() {
                 setTrimEnd(end);
               }}
             />
-            <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
-              <div class="flex flex-col gap-1">
-                <Label class="text-xs text-muted-foreground">起点秒</Label>
+            <div class="d-flex flex-wrap align-items-end column-gap-6 row-gap-3">
+              <div class="d-flex flex-column gap-1">
+                <Label class="fs-xs fg-2">起点秒</Label>
                 <TextField
                   value={secondsInput(trimStart())}
                   onChange={(value: string) => setStart(parseFloat(value) || 0)}
                 >
-                  <TextFieldInput class="w-24" type="number" min={0} step={0.1} />
+                  <TextFieldInput style={{ width: "6rem" }} type="number" min={0} step={0.1} />
                 </TextField>
               </div>
-              <div class="flex flex-col gap-1">
-                <Label class="text-xs text-muted-foreground">终点秒</Label>
+              <div class="d-flex flex-column gap-1">
+                <Label class="fs-xs fg-2">终点秒</Label>
                 <TextField
                   value={secondsInput(trimEnd())}
                   onChange={(value: string) => setEnd(parseFloat(value) || 0)}
                 >
-                  <TextFieldInput class="w-24" type="number" min={0} step={0.1} />
+                  <TextFieldInput style={{ width: "6rem" }} type="number" min={0} step={0.1} />
                 </TextField>
               </div>
-              <div class="flex flex-col gap-1">
-                <Label class="text-xs text-muted-foreground">帧率</Label>
+              <div class="d-flex flex-column gap-1">
+                <Label class="fs-xs fg-2">帧率</Label>
                 <TextField
                   value={String(fps())}
                   onChange={(value: string) => setFps(parseInt(value) || 15)}
                 >
-                  <TextFieldInput class="w-24" type="number" min={5} max={30} />
+                  <TextFieldInput style={{ width: "6rem" }} type="number" min={5} max={30} />
                 </TextField>
               </div>
-              <div class="flex flex-col gap-1">
-                <div class="flex items-center gap-1">
-                  <Label class="text-xs text-muted-foreground">最大宽度</Label>
+              <div class="d-flex flex-column gap-1">
+                <div class="d-flex align-items-center gap-1">
+                  <Label class="fs-xs fg-2">最大宽度</Label>
                   <InfoTip label="最大宽度说明">
                     GIF 画面宽度上限，等比缩放、只缩小不放大。例：源视频 1920 宽，填 480 → 输出 480
                     宽
@@ -334,11 +331,11 @@ export default function Mp4GifTool() {
                   value={String(maxWidth())}
                   onChange={(value: string) => setMaxWidth(parseInt(value) || 480)}
                 >
-                  <TextFieldInput class="w-24" type="number" min={100} max={1920} />
+                  <TextFieldInput style={{ width: "6rem" }} type="number" min={100} max={1920} />
                 </TextField>
               </div>
-              <div class="flex flex-col gap-1">
-                <Label class="text-xs text-muted-foreground">画质</Label>
+              <div class="d-flex flex-column gap-1">
+                <Label class="fs-xs fg-2">画质</Label>
                 <Select
                   options={[...QUALITY_LABELS]}
                   value={LABEL_BY_QUALITY[quality()]}
@@ -349,7 +346,7 @@ export default function Mp4GifTool() {
                     <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
                   )}
                 >
-                  <SelectTrigger class="w-40" aria-label="画质">
+                  <SelectTrigger style={{ width: "10rem" }} aria-label="画质">
                     <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
                   </SelectTrigger>
                   <SelectContent />
@@ -360,9 +357,14 @@ export default function Mp4GifTool() {
             {/* 片段预览 */}
             <Show when={preview()}>
               {(p) => (
-                <div class="flex flex-col gap-2 border-t pt-3">
-                  <img class="mx-auto max-h-56 rounded-md" src={previewUrl()} alt="片段预览" />
-                  <p class="m-0 text-center text-xs text-muted-foreground">
+                <div class="d-flex flex-column gap-2 border-top pt-3">
+                  <img
+                    style={{ "max-height": "14rem" }}
+                    class="mx-auto rounded-4"
+                    src={previewUrl()}
+                    alt="片段预览"
+                  />
+                  <p class="m-0 text-center fs-xs fg-2">
                     预览 {p().durationSec.toFixed(1)} 秒 · {p().width}×{p().height} · {p().frames}{" "}
                     帧 · {fmtSize(p().sizeBytes)}
                   </p>
@@ -374,7 +376,7 @@ export default function Mp4GifTool() {
       </Show>
 
       {/* 操作 */}
-      <div class="flex items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
         <Show
           when={converting()}
           fallback={
@@ -393,7 +395,7 @@ export default function Mp4GifTool() {
                 <MotionButton variant="outline" onClick={() => cancelMediaTask()}>
                   取消预览
                 </MotionButton>
-                <span class="text-sm text-muted-foreground">生成预览…</span>
+                <span class="fs-sm fg-2">生成预览…</span>
               </Show>
             </>
           }
@@ -401,7 +403,7 @@ export default function Mp4GifTool() {
           <MotionButton variant="outline" onClick={() => cancelMediaTask()}>
             取消
           </MotionButton>
-          <span class="text-sm text-muted-foreground">
+          <span class="fs-sm fg-2">
             {STAGE_LABELS[progress().stage] ?? "准备中"} · {percent()}%
           </span>
         </Show>
@@ -409,25 +411,30 @@ export default function Mp4GifTool() {
 
       {/* 进度条 */}
       <Show when={converting()}>
-        <Progress value={percent()} class="w-full" />
+        <Progress value={percent()} class="w-100" />
       </Show>
 
       {/* 结果 */}
       <Show when={result()}>
         {(r) => (
           <Card>
-            <CardContent class="flex flex-col gap-3 px-5 py-4">
+            <CardContent class="d-flex flex-column gap-3 px-5 py-4">
               <Show when={resultUrl()}>
-                <img class="mx-auto max-h-64 rounded-md" src={resultUrl()} alt="GIF 预览" />
+                <img
+                  style={{ "max-height": "16rem" }}
+                  class="mx-auto rounded-4"
+                  src={resultUrl()}
+                  alt="GIF 预览"
+                />
               </Show>
-              <p class="m-0 text-sm">
+              <p class="m-0 fs-sm">
                 {r().width}×{r().height} · {r().frames} 帧 · {fmtSize(r().blob.size)} · 耗时{" "}
                 {(r().durationMs / 1000).toFixed(1)} 秒
               </p>
-              <div class="flex items-center gap-3">
+              <div class="d-flex align-items-center gap-3">
                 <MotionButton onClick={save}>保存 GIF</MotionButton>
                 <Show when={savedName()}>
-                  <span class="truncate text-xs text-muted-foreground">已保存：{savedName()}</span>
+                  <span class="text-truncate fs-xs fg-2">已保存：{savedName()}</span>
                 </Show>
               </div>
             </CardContent>
@@ -437,9 +444,9 @@ export default function Mp4GifTool() {
 
       {/* 错误 */}
       <Show when={error()}>
-        <p class="m-0 rounded-md border border-destructive/50 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div class="alert fg-danger fs-sm" role="alert">
           {error()}
-        </p>
+        </div>
       </Show>
     </div>
   );

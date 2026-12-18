@@ -64,7 +64,10 @@ const SelectContent = <T extends ValidComponent = "div">(
   const others = omit(props as SelectContentProps, "class");
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Content class={props.class ? `menu show ${props.class}` : "menu show"} {...others}>
+      <SelectPrimitive.Content
+        class={props.class ? `menu show ${props.class}` : "menu show"}
+        {...others}
+      >
         <SelectPrimitive.Listbox />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
@@ -114,7 +117,12 @@ const SelectLabel = <T extends ValidComponent = "label">(
   props: PolymorphicProps<T, SelectLabelProps<T>>,
 ) => {
   const others = omit(props as SelectLabelProps, "class");
-  return <SelectPrimitive.Label class={props.class ? `form-label ${props.class}` : "form-label"} {...others} />;
+  return (
+    <SelectPrimitive.Label
+      class={props.class ? `form-label ${props.class}` : "form-label"}
+      {...others}
+    />
+  );
 };
 
 type SelectDescriptionProps = SelectPrimitive.SelectDescriptionProps & {
@@ -123,7 +131,12 @@ type SelectDescriptionProps = SelectPrimitive.SelectDescriptionProps & {
 
 const SelectDescription = (props: PolymorphicProps<"div", SelectDescriptionProps>) => {
   const others = omit(props as SelectDescriptionProps, "class");
-  return <SelectPrimitive.Description class={props.class ? `form-text ${props.class}` : "form-text"} {...others} />;
+  return (
+    <SelectPrimitive.Description
+      class={props.class ? `form-text ${props.class}` : "form-text"}
+      {...others}
+    />
+  );
 };
 
 type SelectErrorMessageProps<T extends ValidComponent = "div"> =
@@ -136,7 +149,10 @@ const SelectErrorMessage = <T extends ValidComponent = "div">(
 ) => {
   const others = omit(props as SelectErrorMessageProps, "class");
   return (
-    <SelectPrimitive.ErrorMessage class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"} {...others} />
+    <SelectPrimitive.ErrorMessage
+      class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"}
+      {...others}
+    />
   );
 };
 
