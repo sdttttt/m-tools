@@ -1,8 +1,7 @@
 import { defineConfig } from "vite";
-import solid from "@solidjs/vite-plugin";
+import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import tailwindcss from "@tailwindcss/postcss";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,15 +13,10 @@ export default defineConfig({
     // Build date (UTC) shown in the page footer; stamped at build time.
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
-  plugins: [solid()],
+  plugins: [react()],
   resolve: {
-    // solid-ui components import via the ~/ alias (see ui.config.json).
+    // Components and lib modules import via the ~/ alias.
     alias: { "~": path.resolve(rootDir, "src") },
-  },
-  // Tailwind v4 runs through its own PostCSS plugin; prefixing is built
-  // in (lightningcss), so there is no separate autoprefixer step.
-  css: {
-    postcss: { plugins: [tailwindcss()] },
   },
   server: {
     // The app loads this address during `mygo dev` (devUrl in mygo.config.ts).

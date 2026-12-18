@@ -2,8 +2,8 @@
 
 本仓库的原创代码以 Zero-Clause BSD（0BSD）发布，全文见 [`LICENSE`](LICENSE)。
 
-分发的桌面应用是一个 MyGo 壳二进制，内嵌打包后的前端 bundle（第 2 节）与从 registry 复制的
-源码（第 3 节）；网页部署（GitHub Pages）分发同一个前端 bundle。所有工具逻辑都在前端运行，
+分发的桌面应用是一个 MyGo 壳二进制，内嵌打包后的前端 bundle（第 2 节）；网页部署
+（GitHub Pages）分发同一个前端 bundle。所有工具逻辑都在前端运行，
 其中的第三方组件各自保留原有许可，0BSD 不适用于它们；本文件即为 MIT / Apache-2.0 /
 BSD-3-Clause 要求的声明保留。
 
@@ -29,13 +29,9 @@ BSD-3-Clause 要求的声明保留。
 
 | 包                                                                                                                                                                                                                                      | 版本                                                                                                                                                                          | 版权声明                                                            |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `solid-js`、`@solidjs/web`、`@solidjs/router`                                                                                                                                                                                           | 2.0.5 / 2.0.5 / 2.0.1                                                                                                                                                         | Copyright (c) 2016-2025 Ryan Carniato                               |
-| `@kobalte/core`、`@kobalte/utils`                                                                                                                                                                                                       | 2.1.1 / 2.0.0                                                                                                                                                                 | Copyright (c) 2024 jer3m01 / Copyright (c) 2022 Fabien Marie-Louise |
-| `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                                                                                                                                                                           | 1.8.0 / 1.8.0 / 0.2.12                                                                                                                                                        | Copyright (c) 2021-present Floating UI contributors                 |
-| `@solid-primitives/*`（a11y、controlled-signal、event-listener、focus、form、i18n、interaction、keyboard、keyed、map、media、platform、presence、props、refs、resize-observer、rootless、scroll、static-store、trigger、upload、utils） | 1.0.1 / 1.0.0 / 3.0.0 / 1.1.1 / 1.0.2 / 3.0.1 / 1.2.2 / 2.1.0 / 3.0.0 / 1.0.0 / 4.0.0 / 1.0.0 / 1.1.1 / 4.0.0 / 3.0.0 / 4.1.2 / 2.0.0 / 3.1.1 / 1.0.1 / 3.0.0 / 1.0.0 / 7.1.0 | Copyright (c) 2021 Solid Primitives Working Group                   |
-| `clsx`                                                                                                                                                                                                                                  | 2.1.1                                                                                                                                                                         | Copyright (c) Luke Edwards                                          |
-| `tailwind-merge`                                                                                                                                                                                                                        | 3.7.0                                                                                                                                                                         | Copyright (c) 2021 Dany Castillo                                    |
-| `mygo-runtime`                                                                                                                                                                                                                          | 0.10.0                                                                                                                                                                        | Copyright (c) 2026 MyGo contributors                                |
+| `react`、`react-dom`（前端框架）                                                                                                                                                                                                        | 19.3.1 / 19.3.1                                                                                                                                                               | Copyright (c) Meta Platforms, Inc. and affiliates                   |
+| `react-router`（hash 路由）                                                                                                                                                                                                             | 8.5.5                                                                                                                                                                         | Copyright (c) React Training LLC 2015-2019 / Remix Software Inc. 2020-2021 / Shopify Inc. 2022-2023 |
+| `bootstrap`（CSS 框架，仅样式表进产物）                                                                                                                                                                                                 | 6.0.0-alpha.2                                                                                                                                                                 | Copyright (c) 2011-2026 The Bootstrap Authors                       |
 | `gifenc`（GIF 编码）                                                                                                                                                                                                                    | 1.0.3                                                                                                                                                                         | Copyright (c) 2021 Matt DesLauriers                                 |
 | `image-q`（调色板量化与抖动）                                                                                                                                                                                                           | 4.0.0                                                                                                                                                                         | Copyright (c) 2015 Igor Bezkrovny                                   |
 | `gifuct-js`（GIF 解码）                                                                                                                                                                                                                 | 2.1.2                                                                                                                                                                         | Copyright (c) 2015 Matt Way                                         |
@@ -49,8 +45,6 @@ BSD-3-Clause 要求的声明保留。
 
 | 包                                                            | 版本   | 上游                                                                          |
 | ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
-| `class-variance-authority`                                    | 0.7.1  | https://cva.style （作者 Joe Bell）                                           |
-| `@internationalized/number`                                   | 3.6.9  | Adobe react-spectrum（https://github.com/adobe/react-spectrum）               |
 | `browser-fs-access`（文件选择/保存统一封装）                  | 0.39.0 | https://github.com/GoogleChromeLabs/browser-fs-access （作者 Thomas Steiner） |
 | `@jsquash/webp`（libwebp 的 WASM 封装，WebP 无损编码）        | 1.5.0  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
 | `@jsquash/png`（Rust png crate 的 WASM 封装，PNG 全色重编码） | 3.1.1  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
@@ -70,32 +64,24 @@ BSD-3-Clause 要求的声明保留。
 
 libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..." 条款指 Google）。
 
-## 3. 仓库内复制的第三方源码（保留 MIT 许可）
+## 3. 仅构建期使用（不随产物分发）
 
-- `src/components/ui/*.tsx` —— 从 [solid-ui](https://www.solid-ui.com) registry 复制的组件，
-  MIT License，版权归 solid-ui / shadcn 各自作者。
-- `src/lib/utils.ts` —— `cn()` 组合工具，源自 shadcn/solid-ui 的同类实现，MIT License。
-
-这些文件的版权与许可归原作者，不因本仓库采用 0BSD 而变更。
-
-## 4. 仅构建期使用（不随产物分发）
-
-| 包                                                                                                                                                                                                   | 许可       |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `typescript`                                                                                                                                                                                         | Apache-2.0 |
-| `mygo-cli`（含各平台二进制）                                                                                                                                                                         | MIT        |
-| `vite`、`rolldown`、`@solidjs/vite-plugin`、`oxlint`、`oxfmt`、`postcss`、`autoprefixer`、`tailwindcss`、`tailwindcss-animate`、`@babel/*`、`babel-preset-solid`、`babel-plugin-jsx-dom-expressions` | MIT        |
-| `vitest`                                                                                                                                                                                             | MIT        |
-| `lightningcss`                                                                                                                                                                                       | MPL-2.0    |
-| `caniuse-lite`                                                                                                                                                                                       | CC-BY-4.0  |
-| `baseline-browser-mapping`                                                                                                                                                                           | Apache-2.0 |
-| `@types/node`、`@types/js-yaml`、`@types/pica`                                                                                                                                                       | MIT        |
+| 包                                                                                                                                                                   | 许可       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `typescript`                                                                                                                                                         | Apache-2.0 |
+| `mygo-cli`（含各平台二进制）                                                                                                                                         | MIT        |
+| `vite`、`rolldown`、`@vitejs/plugin-react`、`oxlint`、`oxfmt`、`postcss`、`@babel/*`、`react-refresh`                                                                | MIT        |
+| `vitest`                                                                                                                                                             | MIT        |
+| `lightningcss`                                                                                                                                                       | MPL-2.0    |
+| `caniuse-lite`                                                                                                                                                       | CC-BY-4.0  |
+| `baseline-browser-mapping`                                                                                                                                           | Apache-2.0 |
+| `@types/node`、`@types/react`、`@types/react-dom`、`@types/pica`                                                                                                     | MIT        |
 
 `lightningcss`（MPL-2.0）仅作为 vite 的构建期 CSS 工具使用，未修改其源码；MPL 的文件级
 互惠义务不及于本项目自身代码与其构建产出（`dist`）。`caniuse-lite`（CC-BY-4.0）
 是 browserslist 的构建期数据，不进入产物。
 
-## 5. 运行时外部依赖（未捆绑分发）
+## 4. 运行时外部依赖（未捆绑分发）
 
 - **Windows WebView2 Runtime / macOS WKWebView**：操作系统或 OEM 组件，由
   Microsoft / Apple 分发，本项目不再分发它们。

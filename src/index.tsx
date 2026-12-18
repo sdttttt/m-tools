@@ -1,9 +1,8 @@
-/* @refresh reload */
-import { render } from "@solidjs/web";
+import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
 
-render(() => <App />, root);
+createRoot(root).render(<App />);
