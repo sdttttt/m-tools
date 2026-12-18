@@ -15,7 +15,8 @@ function Icon(props: { children: JSX.Element }) {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
-      class="size-4"
+      width="16"
+      height="16"
     >
       {props.children}
     </svg>
@@ -83,7 +84,7 @@ export function ThemeToggle() {
       >
         {ICONS[themeMode()]()}
       </TooltipTrigger>
-      <TooltipContent class="text-xs">
+      <TooltipContent placement="bottom">
         {LABELS[themeMode()]}（点击切换到{LABELS[NEXT[themeMode()]]}）
       </TooltipContent>
     </Tooltip>

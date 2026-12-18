@@ -17,8 +17,13 @@ const Progress = <T extends ValidComponent = "div">(
   return (
     <ProgressPrimitive.Root {...others}>
       {(props as ProgressRootProps).children}
-      <ProgressPrimitive.Track class="relative h-2 w-full overflow-hidden rounded-full bg-secondary">
-        <ProgressPrimitive.Fill class="h-full w-[var(--kb-progress-fill-width)] flex-1 bg-primary transition-all" />
+      <ProgressPrimitive.Track class="progress">
+        {/* Kobalte tracks the fill through --kb-progress-fill-width; the
+            bootstrap bar just consumes it (width transition built in). */}
+        <ProgressPrimitive.Fill
+          class="progress-bar"
+          style={{ width: "var(--kb-progress-fill-width)" }}
+        />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>
   );

@@ -14,7 +14,7 @@ export function InfoTip(props: InfoTipProps) {
     <Tooltip placement="top">
       <TooltipTrigger
         as="span"
-        class={props.class ?? "cursor-help select-none text-muted-foreground"}
+        class={props.class ?? "cursor-help select-none fg-2"}
         aria-label={props.label}
         tabindex="0"
       >
@@ -26,14 +26,15 @@ export function InfoTip(props: InfoTipProps) {
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
-          class="size-3.5"
+          width="14"
+          height="14"
         >
           <circle cx="12" cy="12" r="10" />
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
           <path d="M12 17h.01" />
         </svg>
       </TooltipTrigger>
-      <TooltipContent class="max-w-56 text-xs leading-4">{props.children}</TooltipContent>
+      <TooltipContent placement="top">{props.children}</TooltipContent>
     </Tooltip>
   );
 }

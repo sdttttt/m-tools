@@ -3,20 +3,25 @@ import { createContext, omit, useContext } from "solid-js";
 
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as ToggleGroupPrimitive from "@kobalte/core/toggle-group";
-import type { VariantProps } from "class-variance-authority";
 
-import { cn } from "~/lib/utils";
 import { toggleVariants } from "~/components/ui/toggle";
 
-const ToggleGroupContext = createContext<VariantProps<typeof toggleVariants>>({
+interface ToggleVariantState {
+  size?: "default" | "sm" | "lg";
+  variant?: "default" | "outline";
+}
+
+const ToggleGroupContext = createContext<ToggleVariantState>({
   size: "default",
   variant: "default",
 });
 
 type ToggleGroupRootProps<T extends ValidComponent = "div"> =
   ToggleGroupPrimitive.ToggleGroupRootProps<T> &
-    VariantProps<typeof toggleVariants> & { class?: string | undefined; children?: JSX.Element };
+    ToggleVariantState & { class?: string | undefined; children?: JSX.Element };
 
+// Bootstrap btn-group joins the items into a segmented control (the
+// pressed look per item is the data-pressed bridge in index.css).
 const ToggleGroup = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, ToggleGroupRootProps<T>>,
 ) => {
@@ -24,7 +29,7 @@ const ToggleGroup = <T extends ValidComponent = "div">(
 
   return (
     <ToggleGroupPrimitive.Root
-      class={cn("flex items-center justify-center gap-1", (props as ToggleGroupRootProps).class)}
+      class={props.class ? `btn-group ${props.class}` : "btn-group"}
       {...others}
     >
       <ToggleGroupContext
@@ -45,23 +50,25 @@ const ToggleGroup = <T extends ValidComponent = "div">(
 
 type ToggleGroupItemProps<T extends ValidComponent = "button"> =
   ToggleGroupPrimitive.ToggleGroupItemProps<T> &
-    VariantProps<typeof toggleVariants> & { class?: string | undefined };
+    ToggleVariantState & { class?: string | undefined };
 
 const ToggleGroupItem = <T extends ValidComponent = "button">(
   props: PolymorphicProps<T, ToggleGroupItemProps<T>>,
 ) => {
   const others = omit(props as ToggleGroupItemProps, "class", "size", "variant");
   const context = useContext(ToggleGroupContext);
+  const p = props as ToggleGroupItemProps;
   return (
     <ToggleGroupPrimitive.Item
-      class={cn(
+      class={[
         toggleVariants({
-          size: context.size || (props as ToggleGroupItemProps).size,
-          variant: context.variant || (props as ToggleGroupItemProps).variant,
+          size: context.size || p.size,
+          variant: context.variant || p.variant,
         }),
-        "hover:bg-muted hover:text-muted-foreground data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
-        (props as ToggleGroupItemProps).class,
-      )}
+        p.class,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       {...others}
     />
   );

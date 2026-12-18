@@ -4,57 +4,52 @@ import { omit } from "solid-js";
 
 import * as ButtonPrimitive from "@kobalte/core/button";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
-import type { VariantProps } from "class-variance-authority";
-import { cva } from "class-variance-authority";
 
-import { cn } from "~/lib/utils";
+// Bootstrap 6 buttons are variant + theme compositions (btn-solid
+// theme-primary); sizes map onto btn-sm/btn-lg/btn-icon. The old
+// semantic variant names map onto that scheme — no CSS of our own.
+const VARIANT_CLASSES: Record<string, string> = {
+  default: "btn-solid theme-primary",
+  destructive: "btn-solid theme-danger",
+  outline: "btn-outline theme-secondary",
+  secondary: "btn-subtle theme-secondary",
+  ghost: "btn-text theme-secondary",
+  link: "btn-link theme-primary",
+};
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible: disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3 text-xs",
-        lg: "h-11 px-8",
-        icon: "size-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
+const SIZE_CLASSES: Record<string, string> = {
+  default: "",
+  sm: "btn-sm",
+  lg: "btn-lg",
+  icon: "btn-icon",
+};
 
-type ButtonProps<T extends ValidComponent = "button"> = ButtonPrimitive.ButtonRootProps<T> &
-  VariantProps<typeof buttonVariants> & { class?: string | undefined; children?: JSX.Element };
+type ButtonProps<T extends ValidComponent = "button"> = ButtonPrimitive.ButtonRootProps<T> & {
+  variant?: keyof typeof VARIANT_CLASSES;
+  size?: keyof typeof SIZE_CLASSES;
+  class?: string | undefined;
+  children?: JSX.Element;
+};
 
 const Button = <T extends ValidComponent = "button">(
   props: PolymorphicProps<T, ButtonProps<T>>,
 ) => {
   const others = omit(props as ButtonProps, "variant", "size", "class");
+  const p = props as ButtonProps;
   return (
     <ButtonPrimitive.Root
-      class={cn(
-        buttonVariants({
-          variant: (props as ButtonProps).variant,
-          size: (props as ButtonProps).size,
-        }),
-        (props as ButtonProps).class,
-      )}
+      class={[
+        "btn",
+        VARIANT_CLASSES[p.variant ?? "default"],
+        SIZE_CLASSES[p.size ?? "default"],
+        p.class,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       {...others}
     />
   );
 };
 
-export { Button, buttonVariants };
+export { Button };
 export type { ButtonProps };

@@ -3,49 +3,49 @@ import { omit } from "solid-js";
 
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as ToggleButtonPrimitive from "@kobalte/core/toggle-button";
-import { cva } from "class-variance-authority";
-import type { VariantProps } from "class-variance-authority";
 
-import { cn } from "~/lib/utils";
+// Bootstrap variant + theme composition for toggle buttons; the pressed
+// look is bridged from Kobalte's data-pressed attribute in index.css.
+const VARIANT_CLASSES: Record<string, string> = {
+  default: "btn-text theme-secondary",
+  outline: "btn-outline theme-secondary",
+};
 
-const toggleVariants = cva(
-  "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible: disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        outline: "border border-input bg-transparent",
-      },
-      size: {
-        default: "h-9 px-3",
-        sm: "h-8 px-2",
-        lg: "h-10 px-3",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
+const SIZE_CLASSES: Record<string, string> = {
+  default: "",
+  sm: "btn-sm",
+  lg: "btn-lg",
+};
+
+function toggleVariants(options?: { variant?: "default" | "outline"; size?: "default" | "sm" | "lg" }) {
+  const variant = options?.variant ?? "default";
+  const size = options?.size ?? "default";
+  return [
+    "btn",
+    VARIANT_CLASSES[variant],
+    SIZE_CLASSES[size],
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 type ToggleButtonRootProps<T extends ValidComponent = "button"> =
-  ToggleButtonPrimitive.ToggleButtonRootProps<T> &
-    VariantProps<typeof toggleVariants> & { class?: string | undefined };
+  ToggleButtonPrimitive.ToggleButtonRootProps<T> & {
+    variant?: "default" | "outline";
+    size?: "default" | "sm" | "lg";
+    class?: string | undefined;
+  };
 
 const Toggle = <T extends ValidComponent = "button">(
   props: PolymorphicProps<T, ToggleButtonRootProps<T>>,
 ) => {
   const others = omit(props as ToggleButtonRootProps, "class", "variant", "size");
+  const p = props as ToggleButtonRootProps;
   return (
     <ToggleButtonPrimitive.Root
-      class={cn(
-        toggleVariants({
-          variant: (props as ToggleButtonRootProps).variant,
-          size: (props as ToggleButtonRootProps).size,
-        }),
-        (props as ToggleButtonRootProps).class,
-      )}
+      class={[toggleVariants({ variant: p.variant, size: p.size }), p.class]
+        .filter(Boolean)
+        .join(" ")}
       {...others}
     />
   );

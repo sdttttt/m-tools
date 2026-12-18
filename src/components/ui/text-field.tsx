@@ -3,9 +3,6 @@ import { merge, omit } from "solid-js";
 
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as TextFieldPrimitive from "@kobalte/core/text-field";
-import { cva } from "class-variance-authority";
-
-import { cn } from "~/lib/utils";
 
 type TextFieldRootProps<T extends ValidComponent = "div"> =
   TextFieldPrimitive.TextFieldRootProps<T> & {
@@ -18,7 +15,7 @@ const TextField = <T extends ValidComponent = "div">(
   const others = omit(props as TextFieldRootProps, "class");
   return (
     <TextFieldPrimitive.Root
-      class={cn("flex flex-col gap-1", (props as TextFieldRootProps).class)}
+      class={props.class ? `d-flex flex-column gap-1 ${props.class}` : "d-flex flex-column gap-1"}
       {...others}
     />
   );
@@ -57,13 +54,12 @@ const TextFieldInput = <T extends ValidComponent = "input">(
 ) => {
   const props = merge<TextFieldInputProps<T>[]>({ type: "text" }, rawProps);
   const others = omit(props as TextFieldInputProps, "type", "class");
+  // data-invalid comes from Kobalte's validationState; the red border is
+  // bridged to Bootstrap tokens in index.css.
   return (
     <TextFieldPrimitive.Input
       type={(props as TextFieldInputProps).type}
-      class={cn(
-        "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible: disabled:cursor-not-allowed disabled:opacity-50 data-[invalid]:border-error-foreground data-[invalid]:text-error-foreground",
-        (props as TextFieldInputProps).class,
-      )}
+      class={props.class ? `form-control ${props.class}` : "form-control"}
       {...others}
     />
   );
@@ -78,30 +74,11 @@ const TextFieldTextArea = <T extends ValidComponent = "textarea">(
   const others = omit(props as TextFieldTextAreaProps, "class");
   return (
     <TextFieldPrimitive.TextArea
-      class={cn(
-        "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible: disabled:cursor-not-allowed disabled:opacity-50",
-        (props as TextFieldTextAreaProps).class,
-      )}
+      class={props.class ? `form-control ${props.class}` : "form-control"}
       {...others}
     />
   );
 };
-
-const labelVariants = cva(
-  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-  {
-    variants: {
-      variant: {
-        label: "data-[invalid]:text-destructive",
-        description: "font-normal text-muted-foreground",
-        error: "text-xs text-destructive",
-      },
-    },
-    defaultVariants: {
-      variant: "label",
-    },
-  },
-);
 
 type TextFieldLabelProps<T extends ValidComponent = "label"> =
   TextFieldPrimitive.TextFieldLabelProps<T> & { class?: string | undefined };
@@ -110,12 +87,7 @@ const TextFieldLabel = <T extends ValidComponent = "label">(
   props: PolymorphicProps<T, TextFieldLabelProps<T>>,
 ) => {
   const others = omit(props as TextFieldLabelProps, "class");
-  return (
-    <TextFieldPrimitive.Label
-      class={cn(labelVariants(), (props as TextFieldLabelProps).class)}
-      {...others}
-    />
-  );
+  return <TextFieldPrimitive.Label class={props.class ? `form-label ${props.class}` : "form-label"} {...others} />;
 };
 
 type TextFieldDescriptionProps = TextFieldPrimitive.TextFieldDescriptionProps & {
@@ -125,13 +97,7 @@ type TextFieldDescriptionProps = TextFieldPrimitive.TextFieldDescriptionProps & 
 const TextFieldDescription = (props: PolymorphicProps<"div", TextFieldDescriptionProps>) => {
   const others = omit(props as TextFieldDescriptionProps, "class");
   return (
-    <TextFieldPrimitive.Description
-      class={cn(
-        labelVariants({ variant: "description" }),
-        (props as TextFieldDescriptionProps).class,
-      )}
-      {...others}
-    />
+    <TextFieldPrimitive.Description class={props.class ? `form-text ${props.class}` : "form-text"} {...others} />
   );
 };
 
@@ -145,10 +111,7 @@ const TextFieldErrorMessage = <T extends ValidComponent = "div">(
 ) => {
   const others = omit(props as TextFieldErrorMessageProps, "class");
   return (
-    <TextFieldPrimitive.ErrorMessage
-      class={cn(labelVariants({ variant: "error" }), (props as TextFieldErrorMessageProps).class)}
-      {...others}
-    />
+    <TextFieldPrimitive.ErrorMessage class={props.class ? `small fg-danger ${props.class}` : "small fg-danger"} {...others} />
   );
 };
 
