@@ -12,11 +12,11 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 层            | 选型                                                                                    | 说明                                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | 桌面壳        | [MyGO](https://github.com/egoist/mygo)（`github.com/egoist/mygo`）**只用 webview 模式** | 仅窗口装配（`desktop/main.go`），无 `BindAs`、无 IPC                                                         |
-| 前端框架      | SolidJS 2 + TypeScript（`@solidjs/web` 2 承载 DOM JSX/渲染）                            | 网页与桌面 webview 共用同一份 `dist`                                                                         |
+| 前端框架      | React 19 + TypeScript（react-dom `createRoot` 挂载）                                    | 网页与桌面 webview 共用同一份 `dist`                                                                         |
 | 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
-| 构建器        | vite（+ `@solidjs/vite-plugin`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
-| 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                   | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
-| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 + Tailwind v3）                         | shadcn 风格，组件复制进 `src/components/ui`                                                                  |
+| 构建器        | vite（+ `@vitejs/plugin-react`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
+| 路由          | `react-router` 8（`createHashRouter` + `RouterProvider`）                               | hash 路由：`#/`=网格、`#/<toolId>`=工具页；导航走 `useNavigate`，重定向用 `<Navigate replace>`               |
+| 样式/组件     | Bootstrap 6（`bootstrap@6.0.0-alpha.2`，**锁精确版本**）                                | 只用其 CSS（不引 bootstrap.js——命令式 DOM 与 React 冲突）；交互组件在 `src/components/ui` 用 React 受控重写 |
 | Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
 | 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
 | 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
@@ -25,11 +25,14 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 图像缩放      | `pica`（Lanczos3）                                                                      | 质量 ≥ 原桌面版的 CatmullRom                                                                                 |
 | 无损 WebP/PNG | `@jsquash/webp`、`@jsquash/png`（现成 WASM：libwebp / Rust png crate）                  | 只在纯 JS 无解处用 WASM（见决策规则）；不自研 Rust 工具链                                                    |
 
+**Bootstrap 6 alpha 注意**：浏览器门槛 Chrome/Edge 138、Firefox 147、Safari 26（桌面壳的
+webview 必须满足）；alpha 期升级 6.0 正式版时只需核对 CSS 类名，组件 API 是项目自己的。
+
 ## 架构与数据流
 
 ```
 ┌─ 浏览器（GitHub Pages）或 webview（桌面壳）────────────────┐
-│ SolidJS (src/)                                             │
+│ React (src/)                                               │
 │  tools/*.tsx ──▶ lib/<工具域名>/ 纯 TS 实现                 │
 │  lib/files.ts ── browser-fs-access（选文件/保存/下载降级）   │
 │  解码：浏览器原生 + mp4box + utif + fast-png                │
@@ -39,8 +42,7 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
    保存用 saveBlob（Chromium 对话框 / 其他浏览器下载）
 ```
 
-- 前端不 import `mygo-runtime`（桌面壳只在 mygo build 时内嵌 dist；`mygo-runtime` 仍在依赖里
-  仅因历史遗留，新代码禁止引入）。
+- 前端不 import `mygo-runtime`（桌面壳只在 mygo build 时内嵌 dist）。
 - 版本号唯一来源 `mygo.config.ts` 的 `version`；`app.go` 的 `Version` 常量与之同步（CI 检查
   一致性）。网页页脚显示构建日期：vite 构建时注入 `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
 
@@ -57,26 +59,24 @@ m-tools/
 ├── package.json          # 前端 manifest：mygo 编排脚本 + 前端依赖（worker/ 部署工具链单独一份）
 ├── bun.lock              # 前端单一 lock（worker/ 部署工具链有自己的 package.json + lock）
 ├── index.html            # 前端入口 HTML
-├── vite.config.ts        # base "./" + __BUILD_DATE__ define + solid 插件 + ~ 别名
+├── vite.config.ts        # base "./" + __BUILD_DATE__ define + react 插件 + ~ 别名
 ├── vitest.config.ts      # node 环境、~ 别名；只收 src/**/*.test.ts
-├── tsconfig.json         # strict；jsx preserve；paths ~/* → src
-├── tailwind.config.ts    # darkMode 走 .dark 类；颜色映射 hsl(var(--x)) token
-├── ui.config.json        # solidui-cli 配置（别名 ~/components/ui、~/lib/utils）
-├── .oxfmtrc.json         # oxfmt 配置（忽略 dist/build）
+├── tsconfig.json         # strict；jsx react-jsx；paths ~/* → src
 ├── public/icon.png       # 网页 favicon；resources/icon.png 是桌面包图标的 mygo 约定
 ├── resources/icon.png    # 桌面 app bundle 图标（mygo build 约定路径）
 ├── src/                  # ⭐ 前端源码
-│   ├── index.tsx         # render(App)；import index.css
-│   ├── App.tsx           # 路由外壳：TOOL_VIEWS 注册表 + hash 路由（#/ 网格、#/<id> 工具页）+ 页头页脚
+│   ├── index.tsx         # createRoot 挂载 App；import bootstrap.min.css + index.css
+│   ├── App.tsx           # 路由外壳：TOOL_VIEWS 注册表 + createHashRouter（#/ 网格、#/<id> 工具页）+ 页头页脚
 │   ├── env.d.ts          # __BUILD_DATE__ 声明
 │   ├── tools/            # 各工具页面（Mp4Gif.tsx / ImageConv.tsx / ImageResize.tsx /
 │   │                     #   ImageOptimize.tsx / SubConv.tsx / Telegraph.tsx / GhRaw.tsx）
-│   ├── components/       # ThemeToggle / TrimTimeline / InfoTip / motion；ui/ 是 registry 复制件
+│   ├── components/       # ThemeToggle / TrimTimeline / InfoTip / motion；ui/ 是 Bootstrap
+│   │                     #   类的 React 受控组件（button/card/label/progress/select/
+│   │                     #   text-field/toggle-group/tooltip）
 │   ├── lib/
 │   │   ├── files.ts      # 共享：pickFiles（选文件）/ saveBlob（保存；返回实际文件名，取消返回 null）
-│   │   ├── theme.ts      # 主题唯一来源（light|dark|system，localStorage + matchMedia）
+│   │   ├── theme.ts      # 主题唯一来源（light|dark|system，外部 store + useSyncExternalStore）
 │   │   ├── img.ts        # 图片工具页共享表（格式/画质标签、probeAll、行状态）
-│   │   ├── utils.ts      # cn()
 │   │   ├── subconv/      # ⭐ 订阅转换（自研 TS 移植）：node 中间表示 + parse-uri/clash/singbox
 │   │   │                 #   + emit 同三向 + detect + convert + fetch（CORS 引导）+ base64/url 工具
 │   │   ├── telegraph/    # ⭐ Telegraph 存图：parse（正则提取 article 内 img/video，接受 /file/ 与
@@ -92,7 +92,7 @@ m-tools/
 │   │                     #   thumbnails（胶片帧）/gif（convert/preview 主管线）/palette（全局调色板
 │   │                     #   + image-q sierra2_4a 抖动）/task（单任务互斥 + AbortController）/types
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
-│   └── index.css         # 唯一 CSS：@tailwind 指令 + HSL token + body 基础
+│   └── index.css         # 唯一 CSS：项目级自定义（字体栈/动效/工具卡网格/trim 时间轴/tip 气泡）
 ├── .github/workflows/
 │   ├── ci.yml            # test（版本一致性/gofmt/go vet+build+test/mygo vet/worker tsc/前端
 │   │                     #   format/lint/typecheck/test）→ build（darwin universal / windows amd64
@@ -131,41 +131,53 @@ m-tools/
 ### 前端（src/）
 
 - 组件文件 PascalCase（`Foo.tsx`），入口/工具文件小写；纯逻辑模块按域目录拆文件。
-- **路由**（`App.tsx`，hash 路由）：`#/` 工具网格、`#/<toolId>` 工具页，未知路径重定向回
-  网格。新工具注册改四处：`ToolId` 联合类型、`TOOLS` 卡片列表、`TOOL_VIEWS` 视图映射、
-  组件 import——路由表由 `TOOLS.map` 程序化生成，不需要单独写。导航一律 `useNavigate`；
-  router 2 是 data-router 风格，没有 `<A>`/`<Navigate>` 组件。
-- SolidJS 响应式红线：不要解构 props、不要用对象展开丢失响应性、粒度用 signal/memo。
-  **Solid 2 staged writes**：信号写入在下一个微任务才提交，写后立刻读同一信号拿到旧值——
-  需要立即观察新值的地方（如 `theme.ts` 的 applyTheme）把值作参数显式传递，或用 `flush()`。
-- 样式一律 Tailwind 工具类；语义色是 HSL token（`index.css` 的 `:root`/`.dark` 两套变量 +
-  `tailwind.config.ts` 映射）。新增语义色：index.css 加变量（浅/深两套）→ 组件直接用类名。
-- Kobalte 表单注意：`TextField` 的 `value`/`onChange` 挂在 **Root** 上（onChange 收字符串）；
-  `Select` 要传 `itemComponent` 且 `<SelectContent />` 必须渲染；`ToggleGroup` 单选 value 是
-  字符串；`Select` 的 options/value/onChange 必须同域且选项字符串与 value **逐字相等**（任何
-  展示性修饰都会让 Kobalte 匹配失败）——需要额外信息用 InfoTip 或页面文案。
-- 组件来自 solid-ui registry：`bunx solidui-cli add <name>`（Windows/bun 下 CLI 有 bug，绕过
-  方式：抓 `https://www.solid-ui.com/registry/ui/<name>.json`，把 `files[].content` 落盘到
-  `src/components/ui/` 并把 `~/registry/ui` 改写为 `~/components/ui`）。
-- **主题机制**：`lib/theme.ts` 唯一来源，`light|dark|system` 持久化 localStorage(`mtools-theme`)，
-  默认跟随系统，`.dark` 类挂 `<html>`。桌面窗口背景色是 `desktop/main.go` 里的 CSS
-  `light-dark()` 常量（自动跟系统），不再有 IPC 同步。
+- **路由**（`App.tsx`，`createHashRouter`）：`#/` 工具网格、`#/<toolId>` 工具页，未知路径
+  `<Navigate to="/" replace>` 回网格。新工具注册改四处：`ToolId` 联合类型、`TOOLS` 卡片列表、
+  `TOOL_VIEWS` 视图映射、组件 import——路由表由 `TOOLS.map` 程序化生成，不需要单独写。
+  导航一律 `useNavigate`；工具页是 `lazy()` chunk，`Suspense` 兜加载。
+- **React 惯例**：状态放页面（useState/useRef），派生值直接在渲染期算，不为"性能"上
+  useMemo；卸载清理走 `useEffect(() => () => …, [])`（中止在途 fetch/任务、revoke
+  objectURL、清 timer）。**注意 effect 闭包陷阱**：unmount 清理要读"最新值"时（如全部
+  preview URL、当前 File），用 ref 镜像（见 ImageConv 的 `rowsRef`、Mp4Gif 的
+  `resultUrlRef`）；异步回调里判断"还是不是当前那份"同样比对 ref（如胶片缩略图回调比对
+  `videoFileRef`）。外部可变单例（theme store、telegraph queue）用 `useSyncExternalStore`
+  或渲染期 ref 初始化。
+- **样式一律 Bootstrap 类**；语义色用 Bootstrap token（`text-body-secondary` /
+  `text-primary` / `text-danger` / `bg-body-tertiary` 等），自动适配深浅色。项目自定义类
+  只进 `index.css`：`tool-grid`/`tool-card`（工具网格）、`dropzone`（虚线选文件卡）、
+  `card-enter`/`view-enter` + `--stagger-index`（入场动画）、`btn-ghost`/`btn-press`、
+  `trim-*`（裁剪时间轴）、`tip`（自研气泡）、`minw-0`/`tnum`。新增自定义类先看能不能用
+  Bootstrap 既有类或其 CSS 变量（`--bs-*`）组合出来。
+- **组件库 = `src/components/ui` 的 React 受控组件**（Bootstrap 类 + 原生控件）：
+  `Button`（variant→btn-*）、`Select`（原生 form-select，options 是展示串数组，
+  value/onValueChange 与 options 同域）、`TextFieldInput`/`TextFieldTextArea`
+  （form-control）、`ToggleGroup`（单选 btn-group，value 匹配 item 的 value）、
+  `Progress`、`Tooltip`（自研 portal 气泡，hover/focus 触发，滚动/Escape 关闭）、
+  `Card` 系列。**不引 bootstrap.js**，不做"选项逐字相等"之外的匹配魔法——需要展示与
+  值不同域时页面自己维护 label↔id 表（见 ImageConv 的 `LABEL_BY_FORMAT`）。
+- **主题机制**：`lib/theme.ts` 唯一来源（模块级外部 store），`light|dark|system` 持久化
+  localStorage(`mtools-theme`)，默认跟随系统，解析结果写成 `<html data-bs-theme>`（
+  Bootstrap 的暗色调色板挂这个属性）。组件用 `useSyncExternalStore(subscribeTheme,
+  getThemeMode)` 读。桌面窗口背景色是 `desktop/main.go` 里的 CSS `light-dark()` 常量
+  （跟系统外观，与应用内主题切换相互独立），无 IPC 同步。
 - **文件交互统一走 `lib/files.ts`**：选文件 `pickFiles({ mimeTypes, extensions, multiple })`
   （取消抛 AbortError，页面静默）；保存 `saveBlob(blob, defaultName)`（Chromium 真对话框返回
   用户实际输入的文件名，其他浏览器落下载目录；取消返回 null——页面不要把 null 当失败）。
   打开文件夹没有 Web 等价物，不做。
-- **预览图用 objectURL**（`URL.createObjectURL`），替换/清理时必须 `revokeObjectURL`；dataURL
-  只用于小体积固定产物（如胶片缩略图 dataURL 喂 TrimTimeline）。
+- **预览图用 objectURL**（`URL.createObjectURL`），替换/清理时必须 `revokeObjectURL`（当前
+  URL 放 ref 再 revoke，防闭包旧值）；dataURL 只用于小体积固定产物（如胶片缩略图 dataURL
+  喂 TrimTimeline）。
 - 批量处理 = 页面逐行串行循环（失败不阻塞、取消即停止发起下一张），行状态六态见
-  `lib/img.ts` 的 `RowState`。
-- 必须同时适配浅色/深色。
+  `lib/img.ts` 的 `RowState`（`STATE_COLORS` 已是 Bootstrap 类名）。
+- 必须同时适配浅色/深色（Bootstrap `data-bs-theme` 两套 + `--bs-*` 变量，自定义类用变量
+  而非写死色值）。
 
 ### Go 壳（desktop/）
 
 - 只做窗口装配（`mygo.App.WhenReady` + `mygo.NewWindow`）；**不新增任何 `BindAs`/业务逻辑**——
   业务一律写前端。
-- 窗口 `BackgroundColor` 用 CSS `light-dark(#ffffff, #09090b)`（与 `index.css` 的
-  `--background` 一致），由系统外观自动选择，防启动闪白/闪黑。
+- 窗口 `BackgroundColor` 用 CSS `light-dark(#ffffff, #09090b)`，由系统外观自动选择，防启动
+  闪白/闪黑（应用内主题切换不改变窗口底色，属已知行为）。
 - 服务方法/doc comment/json tag 等旧约定随 IPC 层一起移除。
 
 ### 代码风格
@@ -180,7 +192,8 @@ m-tools/
 ## 功能实现边界（前端能力决策）
 
 1. **浏览器原生优先**：解码 PNG/JPEG/GIF/WebP/BMP 用 `createImageBitmap`，编码 jpg/png/webp
-   （有损）用 `canvas.toBlob`，缩放 pica——零新依赖。
+   （有损）用 `canvas.toBlob`，缩放 pica——零新依赖；表单交互用原生控件（select/input）+
+   Bootstrap 样式，无障碍行为来自平台。
 2. **纯 TS 字节操作**：格式嗅探、JPEG 剥段、PNG chunk 组装、BMP/TIFF 编码器、订阅解析——
    全部自研 TS（对照历史 Go 实现移植，测试做 oracle）。
 3. **WASM 只补纯 JS 无解的缺口**（现成 npm 包优先，不自建 Rust 工具链）：无损 WebP 编码
@@ -190,6 +203,8 @@ m-tools/
    没有等价物，UI 上隐藏相应控件。
 5. **浏览器能力探测优于 UA 嗅探**：视频编码支持用 `VideoDecoder.isConfigSupported`，保存能力
    用 browser-fs-access 的特性检测。
+6. **UI 框架 JS 不引入**：Bootstrap 的交互插件是命令式 DOM 操作，与 React 冲突；只取其
+   CSS，交互行为（tooltip、下拉、裁剪手柄）全部 React 实现。
 
 ## MP4 → GIF 工具要点（lib/media + tools/Mp4Gif.tsx）
 
@@ -207,9 +222,10 @@ m-tools/
   `cancelMediaTask()` 中止当前任务（AbortController → 关 decoder → 释放帧）；取消异常是
   `DOMException name === "AbortError"`，页面据此静默。
 - **片段预览**：`previewClip`（前 3 秒、宽 ≤320、fps ≤15、质量沿用所选）出 blob，页面转
-  objectURL 展示；裁剪或参数变化后旧预览失效。
-- **胶片时间轴**：`components/TrimTimeline.tsx` 不变（props 仍吃 string[] 图像 URL）；
-  `videoThumbnails(file, 12, 160)` 出 JPEG dataURL，失败帧给空串占位。
+  objectURL 展示；裁剪或参数变化后旧预览失效（页面用 effect 监听这些输入，armed flag 跳过
+  首次运行，seq 计数器保证旧请求不覆盖新预览）。
+- **胶片时间轴**：`components/TrimTimeline.tsx` 受控组件（props 吃 string[] 图像 URL +
+  start/end/onChange）；`videoThumbnails(file, 12, 160)` 出 JPEG dataURL，失败帧给空串占位。
 - **已知边界**：AVI/WebM/MKV 不支持；HEVC/AV1 逐浏览器（探测后明确中文报错）；node 测试只
   覆盖纯逻辑（钳制/进度映射/采样选择），浏览器集成靠 `bun run dev` 人工验证。
 
@@ -273,7 +289,8 @@ m-tools/
   下载；pump 循环严格串行（任何时刻只有一个请求在途，测试锁定），一篇结束自动接下一篇。
   `skipCurrent` 跳过当前篇继续队列；`cancelAll` 清空队列并中止当前（done/failed 行保留为
   历史）；失败不阻塞队列；活动条目（queued/downloading）按 URL 去重；条目带自增 `id`
-  （快照浅拷贝间稳定，自动保存记账与同 URL 重入队都靠它）。
+  （快照浅拷贝间稳定，自动保存记账与同 URL 重入队都靠它）。页面侧队列对象在渲染期 ref
+  初始化（整生命周期一份），卸载时 `cancelAll`。
 - **自动保存**：条目转 `done` 后页面自动 `downloadBlob`（`lib/files.ts`，`a[download]`
   直落下载目录）再 `markSaved`（转 `saved` 并释放 blob）。不走 File System Access 另存
   对话框——`showSaveFilePicker` 需要即时 user activation，下载完成时早已过期，必然
@@ -351,10 +368,10 @@ m-tools/
 
 - 原创代码以 **0BSD** 发布（`LICENSE`，版权行 `Copyright (C) 2026 sdttttt`）。
 - 前端 bundle 与 WASM 模块里的第三方组件**不是** 0BSD：完整清单、版权行与许可全文在
-  `THIRD-PARTY-NOTICES.md`（Go 壳侧 mygo/purego/x/net/x/text + 标准库；前端含 @jsquash 内嵌的
-  libwebp（BSD-3 + PATENTS）与 image-rs png crate（MIT OR Apache-2.0））。
-- `src/components/ui/` 与 `src/lib/utils.ts` 是复制的 solid-ui / shadcn 代码，
-  保留 MIT 与原作者版权；新增 registry 组件时同样处理。
+  `THIRD-PARTY-NOTICES.md`（Go 壳侧 mygo/purego/x/net/x/text + 标准库；前端含
+  React/React Router/Bootstrap（均 MIT）与 @jsquash 内嵌的 libwebp（BSD-3 + PATENTS）、
+  image-rs png crate（MIT OR Apache-2.0））。
+- `src/components/ui/` 等组件是本项目原创（0BSD），不再包含 registry 复制件。
 - 进产物的新依赖：先过无 copyleft 红线，再把版权行补进 `THIRD-PARTY-NOTICES.md`；
   `lightningcss`（MPL-2.0）仅构建期、不进产物，沿用既有声明方式。
 - 桌面壳的 `THIRD-PARTY-NOTICES.md` 经 `mygo.config.ts` 的 `resources` 复制到可执行文件旁
