@@ -16,7 +16,7 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
 | 构建器        | vite（+ `@solidjs/vite-plugin`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
 | 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                   | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
-| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Primer CSS 样式层** | Kobalte 只管行为/a11y，视觉全部走 Primer 类（`@primer/css@22.3.4`，锁精确版本，只取编译产物 CSS）              |
+| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Primer CSS 样式层**  | Kobalte 只管行为/a11y，视觉全部走 Primer 类（`@primer/css@22.3.4`，锁精确版本，只取编译产物 CSS）            |
 | Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
 | 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
 | 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
@@ -142,7 +142,7 @@ m-tools/
   `color-fg-danger`、弱表面 `color-bg-subtle`、浮层走 `--overlay-bgColor` token（暗色自动分层）；
   按钮 = `.btn` + 变体（`btn-primary`/`btn-danger`/`btn-invisible`/`btn-link`，裸 `.btn` 即中性
   灰描边）；标题 `f3`/`f4` + `text-semibold`，小字 `text-small`。布局 flex 工具是 Primer 命名：
-  `flex-items-*`/`flex-justify-*`（不是 align-items-*/justify-content-*）。间距刻度 4/8/16/24/32
+  `flex-items-*`/`flex-justify-*`（不是 align-items-_/justify-content-_）。间距刻度 4/8/16/24/32
   （p-3=16px）；页面里保留的 `gap-*` 是 index.css 按旧节奏（4/6/8/12/16/20）补的 shim。
   Primer 没有的少数场景落在 `index.css` 小清单里：`gap-*/gap-x-*/gap-y-*`、`.opacity-50`、
   `.text-truncate`、`.select-none`、`.hover-lift`、`.btn-icon`、`.menu`（select 浮层）、

@@ -33,6 +33,18 @@
   background-color: color-mix(in srgb, var(--fgColor-accent) 32%, transparent);
 }
 
+/* Primer only maps color-scheme for its "auto" color mode (via media
+   queries); explicit light/dark modes get no value, so native controls
+   (radios, checkboxes, scrollbars) would stay light-styled in dark
+   mode. Mirror the applied mode here. */
+:root[data-color-mode="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-mode="dark"] {
+  color-scheme: dark;
+}
+
 /* Belt-and-suspenders for reduced motion: the keyframes below and any
    custom transitions die (delays included, or the "both" fill would
    hold staggered cards invisible until their delay). */

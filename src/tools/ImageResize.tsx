@@ -284,7 +284,6 @@ export default function ImageResizeTool() {
                     <input
                       type="radio"
                       name="resize-mode"
-                      class="form-radio"
                       checked={mode() === "percent"}
                       onChange={() => setMode("percent")}
                     />
@@ -294,7 +293,6 @@ export default function ImageResizeTool() {
                     <input
                       type="radio"
                       name="resize-mode"
-                      class="form-radio"
                       checked={mode() === "exact"}
                       onChange={() => setMode("exact")}
                     />
@@ -333,7 +331,6 @@ export default function ImageResizeTool() {
                     <label class="d-flex cursor-pointer flex-items-center gap-1 pb-1 f5">
                       <input
                         type="checkbox"
-                        class="form-checkbox"
                         checked={lock()}
                         onChange={(e) => setLock(e.currentTarget.checked)}
                       />
