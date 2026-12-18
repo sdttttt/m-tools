@@ -9,7 +9,11 @@ const Card: Component<ComponentProps<"div">> = (props) => {
   const others = omit(props, "class");
   return (
     <div
-      class={props.class ? `border rounded-2 color-bg-default ${props.class}` : "border rounded-2 color-bg-default"}
+      class={
+        props.class
+          ? `border rounded-2 color-bg-default ${props.class}`
+          : "border rounded-2 color-bg-default"
+      }
       {...others}
     />
   );
@@ -17,16 +21,18 @@ const Card: Component<ComponentProps<"div">> = (props) => {
 
 const CardHeader: Component<ComponentProps<"div">> = (props) => {
   const others = omit(props, "class");
-  return <div class={props.class ? `p-3 border-bottom ${props.class}` : "p-3 border-bottom"} {...others} />;
+  return (
+    <div
+      class={props.class ? `p-3 border-bottom ${props.class}` : "p-3 border-bottom"}
+      {...others}
+    />
+  );
 };
 
 const CardTitle: Component<ComponentProps<"h3">> = (props) => {
   const others = omit(props, "class");
   return (
-    <h3
-      class={props.class ? `f4 text-semibold ${props.class}` : "f4 text-semibold"}
-      {...others}
-    />
+    <h3 class={props.class ? `f4 text-semibold ${props.class}` : "f4 text-semibold"} {...others} />
   );
 };
 
@@ -47,7 +53,9 @@ const CardContent: Component<ComponentProps<"div">> = (props) => {
 
 const CardFooter: Component<ComponentProps<"div">> = (props) => {
   const others = omit(props, "class");
-  return <div class={props.class ? `p-3 border-top ${props.class}` : "p-3 border-top"} {...others} />;
+  return (
+    <div class={props.class ? `p-3 border-top ${props.class}` : "p-3 border-top"} {...others} />
+  );
 };
 
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };
