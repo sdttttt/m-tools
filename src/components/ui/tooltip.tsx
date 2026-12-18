@@ -30,7 +30,10 @@ export function Tooltip({ content, placement = "top", className, children }: Too
   const show = () => {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    setAnchor({ centerX: rect.left + rect.width / 2, edgeY: placement === "top" ? rect.top : rect.bottom });
+    setAnchor({
+      centerX: rect.left + rect.width / 2,
+      edgeY: placement === "top" ? rect.top : rect.bottom,
+    });
     setOpen(true);
   };
   const hide = () => setOpen(false);

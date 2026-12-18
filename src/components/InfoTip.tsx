@@ -13,7 +13,11 @@ export function InfoTip({ className, label, children }: InfoTipProps) {
   return (
     <Tooltip
       className={className ?? "cursor-help select-none text-body-secondary"}
-      content={<span className="d-block" style={{ maxWidth: "14rem" }}>{children}</span>}
+      content={
+        <span className="d-block" style={{ maxWidth: "14rem" }}>
+          {children}
+        </span>
+      }
     >
       <span tabIndex={0} aria-label={label} role="button">
         <svg

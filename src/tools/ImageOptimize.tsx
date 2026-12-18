@@ -152,7 +152,10 @@ export default function ImageOptimizeTool() {
         <Card>
           <CardContent className="d-flex flex-column gap-2 px-4 py-4">
             {rows.map((r, i) => (
-              <div key={i} className="d-flex align-items-center justify-content-between gap-3 rounded border px-3 py-2">
+              <div
+                key={i}
+                className="d-flex align-items-center justify-content-between gap-3 rounded border px-3 py-2"
+              >
                 <div className="minw-0">
                   <p className="m-0 text-truncate">
                     {fileName(r.info.file.name)}
@@ -173,13 +176,10 @@ export default function ImageOptimizeTool() {
                     <p className="m-0 small text-body-secondary">已是最优，无需优化</p>
                   ) : (
                     <p className="m-0 small text-primary">
-                      → {fmtSize(r.result.originalBytes)} →{" "}
-                      {fmtSize(r.result.optimizedBytes)}（省
+                      → {fmtSize(r.result.originalBytes)} → {fmtSize(r.result.optimizedBytes)}（省
                       {Math.max(
                         1,
-                        Math.round(
-                          (1 - r.result.optimizedBytes / r.result.originalBytes) * 100,
-                        ),
+                        Math.round((1 - r.result.optimizedBytes / r.result.originalBytes) * 100),
                       )}
                       %）
                     </p>

@@ -275,8 +275,8 @@ export default function Mp4GifTool() {
           <p className="m-0">{videoFile?.name || "点击选择视频文件（MP4 / MOV / M4V）"}</p>
           {info && (
             <p className="m-0 small text-body-secondary">
-              {info.width}×{info.height} · {info.fps.toFixed(1)} fps · {codecLabel(info.videoCodec)} ·{" "}
-              {fmtSec(info.durationSec)} · {fmtSize(videoFile?.size ?? 0)}
+              {info.width}×{info.height} · {info.fps.toFixed(1)} fps · {codecLabel(info.videoCodec)}{" "}
+              · {fmtSec(info.durationSec)} · {fmtSize(videoFile?.size ?? 0)}
             </p>
           )}
         </CardContent>
@@ -433,8 +433,8 @@ export default function Mp4GifTool() {
               />
             )}
             <p className="m-0">
-              {result.width}×{result.height} · {result.frames} 帧 · {fmtSize(result.blob.size)} · 耗时{" "}
-              {(result.durationMs / 1000).toFixed(1)} 秒
+              {result.width}×{result.height} · {result.frames} 帧 · {fmtSize(result.blob.size)} ·
+              耗时 {(result.durationMs / 1000).toFixed(1)} 秒
             </p>
             <div className="d-flex align-items-center gap-3">
               <MotionButton onClick={save}>保存 GIF</MotionButton>

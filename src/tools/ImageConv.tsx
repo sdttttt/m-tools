@@ -184,11 +184,7 @@ export default function ImageConvTool() {
   return (
     <div className="mx-auto d-flex w-100 flex-column gap-4" style={{ maxWidth: "42rem" }}>
       {/* 文件选择 */}
-      <Card
-        className="dropzone"
-        onClick={() => !running && pick()}
-        role="button"
-      >
+      <Card className="dropzone" onClick={() => !running && pick()} role="button">
         <CardContent className="d-flex flex-column gap-1 px-4 py-4">
           <p className="m-0">
             {rows.length > 0
@@ -210,7 +206,7 @@ export default function ImageConvTool() {
                 <Label className="small text-body-secondary">目标格式</Label>
                 <Select
                   options={targetOptions}
-                  value={FORMAT_LABELS[target]}
+                  value={FORMAT_LABELS[target] ?? ""}
                   ariaLabel="目标格式"
                   onValueChange={(label) => {
                     const id = LABEL_BY_FORMAT[label];
@@ -230,7 +226,7 @@ export default function ImageConvTool() {
                 </div>
                 <Select
                   options={QUALITY_LABELS}
-                  value={LABEL_BY_QUALITY[quality]}
+                  value={LABEL_BY_QUALITY[quality] ?? ""}
                   ariaLabel="画质"
                   disabled={target !== "jpg" && target !== "webp"}
                   onValueChange={(label) => {

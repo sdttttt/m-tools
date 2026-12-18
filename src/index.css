@@ -4,8 +4,8 @@
    WKWebView selection fix and the card entrance animation. */
 
 :root {
-  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
-    "Microsoft YaHei", sans-serif;
+  --bs-body-font-family:
+    system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 /* WKWebView can skip painting the native selection highlight entirely;

@@ -232,7 +232,11 @@ export default function SubConvTool() {
                 onChange={(e) => setUrl(e.currentTarget.value)}
               />
             </div>
-            <MotionButton variant="outline-secondary" onClick={fetchSub} disabled={busy || !url.trim()}>
+            <MotionButton
+              variant="outline-secondary"
+              onClick={fetchSub}
+              disabled={busy || !url.trim()}
+            >
               拉取
             </MotionButton>
           </div>
@@ -310,9 +314,7 @@ export default function SubConvTool() {
               spellCheck={false}
             />
             <div className="d-flex flex-column gap-1">
-              <Label className="small text-body-secondary">
-                节点名称（{namesLabel(result)}）
-              </Label>
+              <Label className="small text-body-secondary">节点名称（{namesLabel(result)}）</Label>
               <div className="d-flex align-items-start gap-2">
                 <textarea
                   className="form-control font-monospace"
@@ -321,7 +323,12 @@ export default function SubConvTool() {
                   value={namesText(result)}
                   spellCheck={false}
                 />
-                <MotionButton variant="outline-secondary" size="sm" className="flex-shrink-0" onClick={copyNames}>
+                <MotionButton
+                  variant="outline-secondary"
+                  size="sm"
+                  className="flex-shrink-0"
+                  onClick={copyNames}
+                >
                   复制
                 </MotionButton>
               </div>

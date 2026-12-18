@@ -2,12 +2,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 
 import { Tooltip } from "~/components/ui/tooltip";
 import { Button } from "~/components/ui/button";
-import {
-  getThemeMode,
-  setThemeMode,
-  subscribeTheme,
-  type ThemeMode,
-} from "~/lib/theme";
+import { getThemeMode, setThemeMode, subscribeTheme, type ThemeMode } from "~/lib/theme";
 
 // Inline lucide-style icons (stroke inherits currentColor), matching the
 // InfoTip icon approach — no icon library in this project.
@@ -82,10 +77,7 @@ export function ThemeToggle() {
   // useSyncExternalStore so re-renders track mode changes.
   const mode = useSyncExternalStore(subscribeTheme, getThemeMode);
   return (
-    <Tooltip
-      placement="bottom"
-      content={`${LABELS[mode]}（点击切换到${LABELS[NEXT[mode]]}）`}
-    >
+    <Tooltip placement="bottom" content={`${LABELS[mode]}（点击切换到${LABELS[NEXT[mode]]}）`}>
       <Button
         variant="outline-secondary"
         onClick={() => setThemeMode(NEXT[mode])}

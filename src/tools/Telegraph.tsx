@@ -85,9 +85,8 @@ export default function TelegraphTool() {
 
   const pct = () => {
     if (!current || !progress || progress.total === 0) return 0;
-    const fileFrac = progress.currentTotal > 0
-      ? Math.min(1, progress.currentBytes / progress.currentTotal)
-      : 0.5;
+    const fileFrac =
+      progress.currentTotal > 0 ? Math.min(1, progress.currentBytes / progress.currentTotal) : 0.5;
     return Math.min(100, ((progress.done + fileFrac) / progress.total) * 100);
   };
 
@@ -133,7 +132,11 @@ export default function TelegraphTool() {
                 <div className="d-flex align-items-center justify-content-between gap-3">
                   <span className={`text-truncate ${rowTone(entry.status)}`}>{entry.slug}</span>
                   {entry.status === "downloading" ? (
-                    <MotionButton size="sm" variant="outline-secondary" onClick={() => queue.skipCurrent()}>
+                    <MotionButton
+                      size="sm"
+                      variant="outline-secondary"
+                      onClick={() => queue.skipCurrent()}
+                    >
                       跳过
                     </MotionButton>
                   ) : (

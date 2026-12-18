@@ -236,7 +236,7 @@ export default function ImageResizeTool() {
                 <Label className="small text-body-secondary">输出格式</Label>
                 <Select
                   options={Object.values(FORMAT_LABELS)}
-                  value={FORMAT_LABELS[format]}
+                  value={FORMAT_LABELS[format] ?? ""}
                   ariaLabel="输出格式"
                   onValueChange={(label) => {
                     if (LABEL_BY_FORMAT[label]) setFormat(LABEL_BY_FORMAT[label] as ImgFormat);
@@ -253,7 +253,7 @@ export default function ImageResizeTool() {
                 </div>
                 <Select
                   options={QUALITY_LABELS}
-                  value={LABEL_BY_QUALITY[quality]}
+                  value={LABEL_BY_QUALITY[quality] ?? ""}
                   ariaLabel="画质"
                   disabled={qualityDisabled}
                   onValueChange={(label) => {
@@ -328,9 +328,7 @@ export default function ImageResizeTool() {
                       min={0}
                       step={10}
                       value={String(width)}
-                      onChange={(e) =>
-                        setWidth(Math.max(0, parseInt(e.currentTarget.value) || 0))
-                      }
+                      onChange={(e) => setWidth(Math.max(0, parseInt(e.currentTarget.value) || 0))}
                     />
                   </div>
                   <div className="d-flex flex-column gap-1">
@@ -342,9 +340,7 @@ export default function ImageResizeTool() {
                       min={0}
                       step={10}
                       value={String(height)}
-                      onChange={(e) =>
-                        setHeight(Math.max(0, parseInt(e.currentTarget.value) || 0))
-                      }
+                      onChange={(e) => setHeight(Math.max(0, parseInt(e.currentTarget.value) || 0))}
                     />
                   </div>
                   <div className="form-check mb-1">

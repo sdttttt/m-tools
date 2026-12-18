@@ -26,7 +26,10 @@ export function MotionButton({ className, ...rest }: ButtonProps) {
 export function FadeSwap(props: { when: unknown; className?: string; children: ReactNode }) {
   if (!props.when) return null;
   return (
-    <div key={String(props.when)} className={`view-enter${props.className ? ` ${props.className}` : ""}`}>
+    <div
+      key={String(props.when)}
+      className={`view-enter${props.className ? ` ${props.className}` : ""}`}
+    >
       {props.children}
     </div>
   );

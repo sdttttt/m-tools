@@ -1,4 +1,8 @@
-import { useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 
 /** Shortest selectable clip, in seconds. */
 export const MIN_TRIM_SPAN = 0.1;
@@ -118,10 +122,7 @@ export function TrimTimeline(props: TrimTimelineProps) {
           {formatTimecode(props.start)} – {formatTimecode(props.end)} · 共 {formatTimecode(span)}
         </span>
       </div>
-      <div
-        ref={trackRef}
-        className={`trim-track ${props.disabled ? "trim-dim" : ""}`}
-      >
+      <div ref={trackRef} className={`trim-track ${props.disabled ? "trim-dim" : ""}`}>
         <div className="position-absolute top-0 bottom-0 start-0 end-0 d-flex">
           {props.frames.length > 0 ? (
             props.frames.map((src, i) => (

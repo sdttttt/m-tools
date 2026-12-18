@@ -163,9 +163,10 @@ export default function GhRawTool() {
   };
 
   // Unknown size: sit at half so the bar still shows motion.
-  const pct = progress.currentTotal > 0
-    ? Math.min(100, (progress.currentBytes / progress.currentTotal) * 100)
-    : 50;
+  const pct =
+    progress.currentTotal > 0
+      ? Math.min(100, (progress.currentBytes / progress.currentTotal) * 100)
+      : 50;
 
   return (
     <div className="mx-auto d-flex w-100 flex-column gap-3" style={{ maxWidth: "36rem" }}>

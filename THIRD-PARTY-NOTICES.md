@@ -27,19 +27,19 @@ BSD-3-Clause 要求的声明保留。
 
 ### MIT
 
-| 包                                                                                                                                                                                                                                      | 版本                                                                                                                                                                          | 版权声明                                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `react`、`react-dom`（前端框架）                                                                                                                                                                                                        | 19.3.1 / 19.3.1                                                                                                                                                               | Copyright (c) Meta Platforms, Inc. and affiliates                   |
-| `react-router`（hash 路由）                                                                                                                                                                                                             | 8.5.5                                                                                                                                                                         | Copyright (c) React Training LLC 2015-2019 / Remix Software Inc. 2020-2021 / Shopify Inc. 2022-2023 |
-| `bootstrap`（CSS 框架，仅样式表进产物）                                                                                                                                                                                                 | 6.0.0-alpha.2                                                                                                                                                                 | Copyright (c) 2011-2026 The Bootstrap Authors                       |
-| `gifenc`（GIF 编码）                                                                                                                                                                                                                    | 1.0.3                                                                                                                                                                         | Copyright (c) 2021 Matt DesLauriers                                 |
-| `image-q`（调色板量化与抖动）                                                                                                                                                                                                           | 4.0.0                                                                                                                                                                         | Copyright (c) 2015 Igor Bezkrovny                                   |
-| `gifuct-js`（GIF 解码）                                                                                                                                                                                                                 | 2.1.2                                                                                                                                                                         | Copyright (c) 2015 Matt Way                                         |
-| `js-yaml`（Clash 订阅解析）                                                                                                                                                                                                             | 5.6.0                                                                                                                                                                         | Copyright (C) 2011-2015 Vitaly Puzrin                               |
-| `utif`（TIFF 解码）                                                                                                                                                                                                                     | 3.1.0                                                                                                                                                                         | Copyright (c) 2017 Photopea                                         |
-| `fflate`（deflate 压缩）                                                                                                                                                                                                                | 0.8.4                                                                                                                                                                         | Copyright (c) 2026 Arjun Barrett                                    |
-| `fast-png`（16-bit PNG 解码）                                                                                                                                                                                                           | 8.0.0                                                                                                                                                                         | Copyright (c) 2015 Michaël Zasso                                    |
-| `pica`（图像高质量缩放，Lanczos3）                                                                                                                                                                                                      | 10.0.3                                                                                                                                                                        | Copyright (C) 2014-2017 Vitaly Puzrin                               |
+| 包                                      | 版本            | 版权声明                                                                                            |
+| --------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------- |
+| `react`、`react-dom`（前端框架）        | 19.3.1 / 19.3.1 | Copyright (c) Meta Platforms, Inc. and affiliates                                                   |
+| `react-router`（hash 路由）             | 8.5.5           | Copyright (c) React Training LLC 2015-2019 / Remix Software Inc. 2020-2021 / Shopify Inc. 2022-2023 |
+| `bootstrap`（CSS 框架，仅样式表进产物） | 6.0.0-alpha.2   | Copyright (c) 2011-2026 The Bootstrap Authors                                                       |
+| `gifenc`（GIF 编码）                    | 1.0.3           | Copyright (c) 2021 Matt DesLauriers                                                                 |
+| `image-q`（调色板量化与抖动）           | 4.0.0           | Copyright (c) 2015 Igor Bezkrovny                                                                   |
+| `gifuct-js`（GIF 解码）                 | 2.1.2           | Copyright (c) 2015 Matt Way                                                                         |
+| `js-yaml`（Clash 订阅解析）             | 5.6.0           | Copyright (C) 2011-2015 Vitaly Puzrin                                                               |
+| `utif`（TIFF 解码）                     | 3.1.0           | Copyright (c) 2017 Photopea                                                                         |
+| `fflate`（deflate 压缩）                | 0.8.4           | Copyright (c) 2026 Arjun Barrett                                                                    |
+| `fast-png`（16-bit PNG 解码）           | 8.0.0           | Copyright (c) 2015 Michaël Zasso                                                                    |
+| `pica`（图像高质量缩放，Lanczos3）      | 10.0.3          | Copyright (C) 2014-2017 Vitaly Puzrin                                                               |
 
 ### Apache-2.0
 
@@ -66,16 +66,16 @@ libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..."
 
 ## 3. 仅构建期使用（不随产物分发）
 
-| 包                                                                                                                                                                   | 许可       |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `typescript`                                                                                                                                                         | Apache-2.0 |
-| `mygo-cli`（含各平台二进制）                                                                                                                                         | MIT        |
-| `vite`、`rolldown`、`@vitejs/plugin-react`、`oxlint`、`oxfmt`、`postcss`、`@babel/*`、`react-refresh`                                                                | MIT        |
-| `vitest`                                                                                                                                                             | MIT        |
-| `lightningcss`                                                                                                                                                       | MPL-2.0    |
-| `caniuse-lite`                                                                                                                                                       | CC-BY-4.0  |
-| `baseline-browser-mapping`                                                                                                                                           | Apache-2.0 |
-| `@types/node`、`@types/react`、`@types/react-dom`、`@types/pica`                                                                                                     | MIT        |
+| 包                                                                                                    | 许可       |
+| ----------------------------------------------------------------------------------------------------- | ---------- |
+| `typescript`                                                                                          | Apache-2.0 |
+| `mygo-cli`（含各平台二进制）                                                                          | MIT        |
+| `vite`、`rolldown`、`@vitejs/plugin-react`、`oxlint`、`oxfmt`、`postcss`、`@babel/*`、`react-refresh` | MIT        |
+| `vitest`                                                                                              | MIT        |
+| `lightningcss`                                                                                        | MPL-2.0    |
+| `caniuse-lite`                                                                                        | CC-BY-4.0  |
+| `baseline-browser-mapping`                                                                            | Apache-2.0 |
+| `@types/node`、`@types/react`、`@types/react-dom`、`@types/pica`                                      | MIT        |
 
 `lightningcss`（MPL-2.0）仅作为 vite 的构建期 CSS 工具使用，未修改其源码；MPL 的文件级
 互惠义务不及于本项目自身代码与其构建产出（`dist`）。`caniuse-lite`（CC-BY-4.0）
