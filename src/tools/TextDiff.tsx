@@ -4,6 +4,8 @@ import { EditorState } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
+  highlightActiveLine,
+  highlightActiveLineGutter,
   highlightSpecialChars,
   keymap,
   lineNumbers,
@@ -12,7 +14,6 @@ import {
 import { diffText, toPatchText, type TextDiffResult } from "~/lib/textdiff";
 import { MotionButton } from "~/components/motion";
 import { Card, CardContent } from "~/components/ui/card";
-import { Label } from "~/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 
 type DiffView = "split" | "unified";
@@ -166,9 +167,11 @@ const cmTheme = EditorView.theme({
     backgroundColor: "var(--bgColor-muted)",
     border: "none",
   },
+  ".cm-activeLine": { backgroundColor: "var(--bgColor-neutral-muted)" },
+  ".cm-activeLineGutter": { backgroundColor: "var(--bgColor-neutral-muted)" },
   "&.cm-focused": { outline: "none" },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "var(--bgColor-neutral-muted)",
+    backgroundColor: "var(--bgColor-accent-muted)",
   },
   ".cm-placeholder": { color: "var(--fgColor-subtle)" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--fgColor-accent)" },
@@ -199,6 +202,8 @@ function DiffInput(props: {
             history(),
             drawSelection(),
             lineNumbers(),
+            highlightActiveLine(),
+            highlightActiveLineGutter(),
             EditorView.lineWrapping,
             placeholder(props.placeholder),
             keymap.of([...defaultKeymap, ...historyKeymap]),
@@ -213,14 +218,21 @@ function DiffInput(props: {
     },
   );
   return (
-    <div class="d-flex flex-1 minw-0 flex-column gap-1" style={{ "min-width": "16rem" }}>
-      <Label for={props.id}>{props.label}</Label>
-      <div
-        ref={host}
-        id={props.id}
-        class="cm-host form-control width-full"
-        style={{ height: "12rem" }}
-      ></div>
+    <div class="d-flex flex-1 minw-0 flex-column" style={{ "min-width": "16rem" }}>
+      <div class="editor-shell">
+        {/* Chrome mirrors GitHub's own file editor: a tab strip (the
+            preview side is decorative — no functionality here), a muted
+            breadcrumb header, then the CodeMirror surface. */}
+        <div class="editor-tabnav" aria-label={props.label}>
+          <span class="editor-tab editor-tab-active">编辑文件</span>
+          <span class="editor-tab">预览</span>
+        </div>
+        <div class="editor-header">
+          <span class="editor-crumb">文本对比 /</span>
+          <span class="editor-crumb-current">{props.label}</span>
+        </div>
+        <div ref={host} id={props.id} class="cm-host" style={{ height: "16rem" }}></div>
+      </div>
     </div>
   );
 }
