@@ -1,5 +1,3 @@
-import { createSignal } from "solid-js";
-
 export type ThemeMode = "light" | "dark" | "system";
 
 const STORAGE_KEY = "mtools-theme";
@@ -15,30 +13,52 @@ function resolveDark(m: ThemeMode): boolean {
   return m === "system" ? systemDark.matches : m === "dark";
 }
 
-function applyTheme(m: ThemeMode) {
-  // Take the mode as a parameter, not from the signal: Solid 2 stages
-  // writes and commits on the next microtask, so reading mode() right
-  // after setMode() would still return the previous value.
-  const dark = resolveDark(m);
-  setIsDark(dark);
-  document.documentElement.classList.toggle("dark", dark);
+// Plain module state with a tiny pub-sub: React reads it through
+// useSyncExternalStore (ThemeToggle, header badges), so components
+// re-render on changes without owning the state themselves.
+let mode: ThemeMode = loadMode();
+let isDark = resolveDark(mode);
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const l of listeners) l();
 }
 
-const [mode, setMode] = createSignal<ThemeMode>(loadMode());
-const [isDark, setIsDark] = createSignal(resolveDark(mode()));
+function applyTheme() {
+  isDark = resolveDark(mode);
+  // Bootstrap 6 drives its dark palette off this attribute on <html>
+  // (replaces the old .dark class toggle).
+  document.documentElement.dataset.bsTheme = isDark ? "dark" : "light";
+  emit();
+}
 
-systemDark.addEventListener("change", () => applyTheme(mode()));
-applyTheme(loadMode());
+systemDark.addEventListener("change", () => {
+  // Only matters while following the OS scheme; a no-op otherwise.
+  if (mode === "system") applyTheme();
+});
+applyTheme();
+
+/** Subscribe to theme changes; returns the unsubscribe function. */
+export function subscribeTheme(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 /** Current theme mode as stored ("system" follows the OS scheme). */
-export const themeMode = mode;
+export function getThemeMode(): ThemeMode {
+  return mode;
+}
 
 /** Whether the resolved (applied) theme is dark. */
-export const themeIsDark = isDark;
+export function getThemeIsDark(): boolean {
+  return isDark;
+}
 
 /** Set the theme mode; persists across launches. */
 export function setThemeMode(m: ThemeMode) {
-  setMode(m);
+  mode = m;
   localStorage.setItem(STORAGE_KEY, m);
-  applyTheme(m);
+  applyTheme();
 }
