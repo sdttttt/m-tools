@@ -16,7 +16,7 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
 | 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
 | 构建器        | vite（+ `@solidjs/vite-plugin`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
 | 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                   | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
-| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Bootstrap 6 样式层** | Kobalte 只管行为/a11y，视觉全部走 BS6 类（`bootstrap@6.0.0-alpha.2`，锁精确版本）                            |
+| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Primer CSS 样式层** | Kobalte 只管行为/a11y，视觉全部走 Primer 类（`@primer/css@22.3.4`，锁精确版本，只取编译产物 CSS）              |
 | Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
 | 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
 | 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
@@ -91,7 +91,7 @@ m-tools/
 │   │                     #   thumbnails（胶片帧）/gif（convert/preview 主管线）/palette（全局调色板
 │   │                     #   + image-q sierra2_4a 抖动）/task（单任务互斥 + AbortController）/types
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
-│   └── index.css         # 唯一 CSS：bootstrap 引入 + 字体/selection/动效 + Kobalte 桥接 + trim 时间轴
+│   └── index.css         # 唯一 CSS：primer 引入 + 字体/selection/动效 + Kobalte 桥接 + 补缺工具类 + trim 时间轴
 ├── .github/workflows/
 │   ├── ci.yml            # test（版本一致性/gofmt/go vet+build+test/mygo vet/worker tsc/前端
 │   │                     #   format/lint/typecheck/test）→ build（darwin universal / windows amd64
@@ -137,23 +137,31 @@ m-tools/
 - SolidJS 响应式红线：不要解构 props、不要用对象展开丢失响应性、粒度用 signal/memo。
   **Solid 2 staged writes**：信号写入在下一个微任务才提交，写后立刻读同一信号拿到旧值——
   需要立即观察新值的地方（如 `theme.ts` 的 applyTheme）把值作参数显式传递，或用 `flush()`。
-- **样式一律 Bootstrap 6 类**（`bootstrap@6.0.0-alpha.2`，只取 CSS，不引 bootstrap.js）。语义
-  色用 v6 token 类：正文弱化 `fg-2`、主色/危险 `fg-primary`/`fg-danger`、弱表面 `bg-1`；按钮
-  是变体+主题组合（`btn-solid theme-primary`、`btn-outline theme-secondary`、`btn-icon`）。
-  布局用 d-flex/align-items-_/justify-content-_/gap-*，v6 响应式前缀是 `md:` 风格（如
-  `md:col-6`）。间距刻度与旧 Tailwind 不同（p-4=0.75rem），按 v6 节奏走，不要按旧数值对表。
-  Tailwind 没有对应物的少数场景落在 `index.css` 小清单里：`.tool-grid`（auto-fill 网格）、
-  `.dropzone`（虚线选文件卡）、`.cursor-help/.cursor-pointer`、`.minw-0`/`.tnum`、入场动画
-  `enter-card/enter-view`、`.btn-press`、Kobalte 桥接规则、`.trim-*` 裁剪时间轴。
+- **样式一律 Primer CSS 类**（`@primer/css@22.3.4`，只取编译产物 `dist/primer.css`，无 JS）。
+  视觉基准是 GitHub 官方风格：正文 14px、控件 32px。语义色 `color-fg-muted`/`color-fg-accent`/
+  `color-fg-danger`、弱表面 `color-bg-subtle`、浮层走 `--overlay-bgColor` token（暗色自动分层）；
+  按钮 = `.btn` + 变体（`btn-primary`/`btn-danger`/`btn-invisible`/`btn-link`，裸 `.btn` 即中性
+  灰描边）；标题 `f3`/`f4` + `text-semibold`，小字 `text-small`。布局 flex 工具是 Primer 命名：
+  `flex-items-*`/`flex-justify-*`（不是 align-items-*/justify-content-*）。间距刻度 4/8/16/24/32
+  （p-3=16px）；页面里保留的 `gap-*` 是 index.css 按旧节奏（4/6/8/12/16/20）补的 shim。
+  Primer 没有的少数场景落在 `index.css` 小清单里：`gap-*/gap-x-*/gap-y-*`、`.opacity-50`、
+  `.text-truncate`、`.select-none`、`.hover-lift`、`.btn-icon`、`.menu`（select 浮层）、
+  `.tool-grid`（auto-fill 网格）、`.dropzone`（虚线选文件卡）、`.cursor-help/.cursor-pointer`、
+  `.minw-0`/`.tnum`、入场动画 `enter-card/enter-view`、`.btn-press`、Kobalte 桥接规则、
+  `.trim-*` 裁剪时间轴。
 - Kobalte 表单注意：`TextField` 的 `value`/`onChange` 挂在 **Root** 上（onChange 收字符串）；
   `Select` 要传 `itemComponent` 且 `<SelectContent />` 必须渲染；`ToggleGroup` 单选 value 是
   字符串；`Select` 的 options/value/onChange 必须同域且选项字符串与 value **逐字相等**（任何
   展示性修饰都会让 Kobalte 匹配失败）——需要额外信息用 InfoTip 或页面文案。
+- **Tooltip 是 CSS-only**：Primer `.tooltipped`（方向类 + 内容写在 `aria-label` 里），气泡是
+  触发元素自己的 ::after，没有浮层可偏移；边角用 `tooltipped-align-*` 防裁切。`InfoTip` 收
+  `text` prop（同一串给 aria-label 与气泡），长文案加 `tooltipped-multiline`。
 - 组件来自 solid-ui registry：`bunx solidui-cli add <name>`（Windows/bun 下 CLI 有 bug，绕过
   方式：抓 `https://www.solid-ui.com/registry/ui/<name>.json`，把 `files[].content` 落盘到
   `src/components/ui/` 并把 `~/registry/ui` 改写为 `~/components/ui`）。
 - **主题机制**：`lib/theme.ts` 唯一来源，`light|dark|system` 持久化 localStorage(`mtools-theme`)，
-  默认跟随系统，解析结果写成 `<html data-bs-theme>`（Bootstrap 的暗色调色板挂这个属性）。
+  默认跟随系统，解析结果写成 `<html data-color-mode>` + `data-light-theme="light"` /
+  `data-dark-theme="dark"`（Primer 的调色板挂这套属性）。
   桌面窗口背景色是 `desktop/main.go` 里的 CSS `light-dark()` 常量（自动跟系统），不再有 IPC
   同步。
 - **文件交互统一走 `lib/files.ts`**：选文件 `pickFiles({ mimeTypes, extensions, multiple })`
@@ -170,8 +178,8 @@ m-tools/
 
 - 只做窗口装配（`mygo.App.WhenReady` + `mygo.NewWindow`）；**不新增任何 `BindAs`/业务逻辑**——
   业务一律写前端。
-- 窗口 `BackgroundColor` 用 CSS `light-dark(#ffffff, #09090b)`（与 `index.css` 的
-  `--background` 一致），由系统外观自动选择，防启动闪白/闪黑。
+- 窗口 `BackgroundColor` 用 CSS `light-dark(#ffffff, #0d1117)`（与 Primer 的画布色对齐），由
+  系统外观自动选择，防启动闪白/闪黑。
 - 服务方法/doc comment/json tag 等旧约定随 IPC 层一起移除。
 
 ### 代码风格
