@@ -1,35 +1,25 @@
-import type { Component } from "solid-js";
-import type { JSX, ValidComponent } from "@solidjs/web";
-import { omit } from "solid-js";
+export interface ProgressProps {
+  /** Current progress in the same unit as `max`. */
+  value: number;
+  max?: number;
+  className?: string;
+  ariaLabel?: string;
+}
 
-import type { PolymorphicProps } from "@kobalte/core/polymorphic";
-import * as ProgressPrimitive from "@kobalte/core/progress";
-
-import { Label } from "~/components/ui/label";
-
-type ProgressRootProps<T extends ValidComponent = "div"> =
-  ProgressPrimitive.ProgressRootProps<T> & { children?: JSX.Element };
-
-const Progress = <T extends ValidComponent = "div">(
-  props: PolymorphicProps<T, ProgressRootProps<T>>,
-) => {
-  const others = omit(props as ProgressRootProps, "children");
+/** Bootstrap progress bar; the percentage is derived, no extra state. */
+export function Progress({ value, max = 100, className, ariaLabel }: ProgressProps) {
+  const ratio = max > 0 ? value / max : 0;
+  const pct = Math.round(Math.min(100, Math.max(0, ratio)) * 1000) / 10;
   return (
-    <ProgressPrimitive.Root {...others}>
-      {(props as ProgressRootProps).children}
-      <ProgressPrimitive.Track class="relative h-2 w-full overflow-hidden rounded-full bg-secondary">
-        <ProgressPrimitive.Fill class="h-full w-[var(--kb-progress-fill-width)] flex-1 bg-primary transition-all" />
-      </ProgressPrimitive.Track>
-    </ProgressPrimitive.Root>
+    <div
+      className={`progress${className ? ` ${className}` : ""}`}
+      role="progressbar"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-label={ariaLabel}
+    >
+      <div className="progress-bar" style={{ width: `${pct}%` }} />
+    </div>
   );
-};
-
-const ProgressLabel: Component<ProgressPrimitive.ProgressLabelProps> = (props) => {
-  return <ProgressPrimitive.Label as={Label} {...props} />;
-};
-
-const ProgressValueLabel: Component<ProgressPrimitive.ProgressValueLabelProps> = (props) => {
-  return <ProgressPrimitive.ValueLabel as={Label} {...props} />;
-};
-
-export { Progress, ProgressLabel, ProgressValueLabel };
+}

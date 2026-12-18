@@ -1,70 +1,61 @@
-import type { JSX, ValidComponent } from "@solidjs/web";
-import { createContext, omit, useContext } from "solid-js";
+import { createContext, useContext, type ReactNode } from "react";
 
-import type { PolymorphicProps } from "@kobalte/core/polymorphic";
-import * as ToggleGroupPrimitive from "@kobalte/core/toggle-group";
-import type { VariantProps } from "class-variance-authority";
+interface GroupContext {
+  value: string;
+  onValueChange: (v: string) => void;
+}
 
-import { cn } from "~/lib/utils";
-import { toggleVariants } from "~/components/ui/toggle";
+const GroupContext = createContext<GroupContext | null>(null);
 
-const ToggleGroupContext = createContext<VariantProps<typeof toggleVariants>>({
-  size: "default",
-  variant: "default",
-});
+export interface ToggleGroupProps {
+  /** The selected item's value (single selection). */
+  value: string;
+  onValueChange: (v: string) => void;
+  className?: string;
+  ariaLabel?: string;
+  children: ReactNode;
+}
 
-type ToggleGroupRootProps<T extends ValidComponent = "div"> =
-  ToggleGroupPrimitive.ToggleGroupRootProps<T> &
-    VariantProps<typeof toggleVariants> & { class?: string | undefined; children?: JSX.Element };
-
-const ToggleGroup = <T extends ValidComponent = "div">(
-  props: PolymorphicProps<T, ToggleGroupRootProps<T>>,
-) => {
-  const others = omit(props as ToggleGroupRootProps, "class", "children", "size", "variant");
-
+/** Single-select segmented control on Bootstrap's btn-group: the selected
+ * item gets .active (filled) while the rest stay outline buttons. */
+export function ToggleGroup({
+  value,
+  onValueChange,
+  className,
+  ariaLabel,
+  children,
+}: ToggleGroupProps) {
   return (
-    <ToggleGroupPrimitive.Root
-      class={cn("flex items-center justify-center gap-1", (props as ToggleGroupRootProps).class)}
-      {...others}
+    <div
+      className={`btn-group${className ? ` ${className}` : ""}`}
+      role="group"
+      aria-label={ariaLabel}
     >
-      <ToggleGroupContext
-        value={{
-          get size() {
-            return (props as ToggleGroupRootProps).size;
-          },
-          get variant() {
-            return (props as ToggleGroupRootProps).variant;
-          },
-        }}
-      >
-        {(props as ToggleGroupRootProps).children}
-      </ToggleGroupContext>
-    </ToggleGroupPrimitive.Root>
+      <GroupContext.Provider value={{ value, onValueChange }}>{children}</GroupContext.Provider>
+    </div>
   );
-};
+}
 
-type ToggleGroupItemProps<T extends ValidComponent = "button"> =
-  ToggleGroupPrimitive.ToggleGroupItemProps<T> &
-    VariantProps<typeof toggleVariants> & { class?: string | undefined };
+export interface ToggleGroupItemProps {
+  value: string;
+  className?: string;
+  children: ReactNode;
+}
 
-const ToggleGroupItem = <T extends ValidComponent = "button">(
-  props: PolymorphicProps<T, ToggleGroupItemProps<T>>,
-) => {
-  const others = omit(props as ToggleGroupItemProps, "class", "size", "variant");
-  const context = useContext(ToggleGroupContext);
+export function ToggleGroupItem({ value, className, children }: ToggleGroupItemProps) {
+  const ctx = useContext(GroupContext);
+  if (!ctx) throw new Error("ToggleGroupItem must be rendered inside ToggleGroup");
+  const active = ctx.value === value;
   return (
-    <ToggleGroupPrimitive.Item
-      class={cn(
-        toggleVariants({
-          size: context.size || (props as ToggleGroupItemProps).size,
-          variant: context.variant || (props as ToggleGroupItemProps).variant,
-        }),
-        "hover:bg-muted hover:text-muted-foreground data-[pressed]:bg-accent data-[pressed]:text-accent-foreground",
-        (props as ToggleGroupItemProps).class,
-      )}
-      {...others}
-    />
+    <button
+      type="button"
+      className={`btn btn-outline-secondary${active ? " active" : ""}${
+        className ? ` ${className}` : ""
+      }`}
+      aria-pressed={active}
+      onClick={() => ctx.onValueChange(value)}
+    >
+      {children}
+    </button>
   );
-};
-
-export { ToggleGroup, ToggleGroupItem };
+}

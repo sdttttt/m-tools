@@ -33,6 +33,48 @@
   animation-delay: calc(var(--stagger-index, 0) * 40ms);
 }
 
+.view-enter {
+  animation: card-in 0.25s ease-out both;
+}
+
+/* Button press feedback (MotionButton): shrink while held. */
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Ghost button: transparent until hovered (Bootstrap has no equivalent;
+   the btn-* classes are CSS-var driven, so overriding the vars is the
+   idiomatic way to add one). */
+.btn-ghost {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: var(--bs-tertiary-bg);
+  --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-active-bg: var(--bs-secondary-bg);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--bs-secondary-color);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+
+/* Custom tooltip box (rendered by components/ui/tooltip.tsx through a
+   portal; Bootstrap's own tooltip classes assume its JS positions them).
+   Uses the same emphasis-on-body-bg inversion as Bootstrap's tooltip. */
+.tip {
+  position: fixed;
+  z-index: 1080;
+  max-width: 14rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--bs-emphasis-color);
+  color: var(--bs-body-bg);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
 /* Belt-and-suspenders for reduced motion: Bootstrap already gates its own
    animations, this kills anything custom that slips in (delays included,
    or the "both" fill would hold cards invisible until their delay). */
