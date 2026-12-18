@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, Show } from "solid-js";
+import { useEffect, useRef, useState } from "react";
 import { fetchGitHubRaw, type GitHubRawResult } from "~/lib/ghraw";
 import { downloadBlob, saveBlob } from "~/lib/files";
 import { fmtSize } from "~/lib/img";
@@ -6,7 +6,7 @@ import { MotionButton } from "~/components/motion";
 import { Card, CardContent } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Progress } from "~/components/ui/progress";
-import { TextField, TextFieldInput } from "~/components/ui/text-field";
+import { TextFieldInput } from "~/components/ui/text-field";
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -90,28 +90,33 @@ const isTextual = (r: GitHubRawResult) => {
 };
 
 export default function GhRawTool() {
-  const [url, setUrl] = createSignal("");
-  const [error, setError] = createSignal("");
-  const [fetching, setFetching] = createSignal(false);
-  const [progress, setProgress] = createSignal({ currentBytes: 0, currentTotal: 0 });
-  const [result, setResult] = createSignal<GitHubRawResult | null>(null);
-  const [copied, setCopied] = createSignal(false);
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [fetching, setFetching] = useState(false);
+  const [progress, setProgress] = useState({ currentBytes: 0, currentTotal: 0 });
+  const [result, setResult] = useState<GitHubRawResult | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  let controller: AbortController | null = null;
-  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => {
-    controller?.abort();
-    clearTimeout(copiedTimer);
-  });
+  const controllerRef = useRef<AbortController | null>(null);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Leaving the page aborts an in-flight fetch (Solid's onCleanup
+  // equivalent).
+  useEffect(() => {
+    return () => {
+      controllerRef.current?.abort();
+      clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
 
   const submit = async () => {
-    const target = url().trim();
+    const target = url.trim();
     if (!target) return;
     setError("");
     setResult(null);
     setFetching(true);
     setProgress({ currentBytes: 0, currentTotal: 0 });
-    controller = new AbortController();
+    const controller = new AbortController();
+    controllerRef.current = controller;
     try {
       const r = await fetchGitHubRaw(
         target,
@@ -132,69 +137,70 @@ export default function GhRawTool() {
       }
     } finally {
       setFetching(false);
-      controller = null;
+      controllerRef.current = null;
     }
   };
 
-  const cancel = () => controller?.abort();
+  const cancel = () => controllerRef.current?.abort();
 
   const save = async () => {
-    const r = result();
+    const r = result;
     if (!r) return;
     await saveBlob(r.blob, r.filename);
   };
 
   const copy = async () => {
-    const r = result();
+    const r = result;
     if (!r) return;
     try {
       await navigator.clipboard.writeText(await r.blob.text());
       setCopied(true);
-      clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (e) {
       setError(`复制失败：${errMsg(e)}`);
     }
   };
 
-  const pct = () => {
-    const p = progress();
-    // Unknown size: sit at half so the bar still shows motion.
-    return p.currentTotal > 0 ? Math.min(100, (p.currentBytes / p.currentTotal) * 100) : 50;
-  };
+  // Unknown size: sit at half so the bar still shows motion.
+  const pct = progress.currentTotal > 0
+    ? Math.min(100, (progress.currentBytes / progress.currentTotal) * 100)
+    : 50;
 
   return (
-    <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <div className="mx-auto d-flex w-100 flex-column gap-3" style={{ maxWidth: "36rem" }}>
       <Card>
-        <CardContent class="flex flex-col gap-3 p-4">
-          <Label for="gh-url">GitHub 文件直链</Label>
-          <div class="flex gap-2">
-            <TextField value={url()} onChange={setUrl} class="flex-1">
-              <TextFieldInput
-                id="gh-url"
-                type="text"
-                placeholder="https://raw.githubusercontent.com/…"
-                onKeyDown={(e: KeyboardEvent) => e.key === "Enter" && !fetching() && submit()}
-              />
-            </TextField>
-            <Show when={fetching()} fallback={<MotionButton onClick={submit}>拉取</MotionButton>}>
-              <MotionButton variant="outline" onClick={cancel}>
+        <CardContent className="d-flex flex-column gap-3 p-4">
+          <Label htmlFor="gh-url">GitHub 文件直链</Label>
+          <div className="d-flex gap-2">
+            <TextFieldInput
+              id="gh-url"
+              type="text"
+              className="flex-grow-1"
+              placeholder="https://raw.githubusercontent.com/…"
+              value={url}
+              onChange={(e) => setUrl(e.currentTarget.value)}
+              onKeyDown={(e) => e.key === "Enter" && !fetching && submit()}
+            />
+            {fetching ? (
+              <MotionButton variant="outline-secondary" onClick={cancel}>
                 取消
               </MotionButton>
-            </Show>
+            ) : (
+              <MotionButton onClick={submit}>拉取</MotionButton>
+            )}
           </div>
-          <Show when={fetching()}>
-            <Progress value={pct()} />
-            <p class="m-0 text-xs text-muted-foreground">
-              <Show
-                when={progress().currentTotal > 0}
-                fallback={<span>正在下载…（已接收 {fmtSize(progress().currentBytes)}）</span>}
-              >
-                正在下载：{fmtSize(progress().currentBytes)} / {fmtSize(progress().currentTotal)}
-              </Show>
-            </p>
-          </Show>
-          <p class="m-0 text-xs text-muted-foreground">
+          {fetching && (
+            <>
+              <Progress value={pct} ariaLabel="下载进度" />
+              <p className="m-0 small text-body-secondary">
+                {progress.currentTotal > 0
+                  ? `正在下载：${fmtSize(progress.currentBytes)} / ${fmtSize(progress.currentTotal)}`
+                  : `正在下载…（已接收 ${fmtSize(progress.currentBytes)}）`}
+              </p>
+            </>
+          )}
+          <p className="m-0 small text-body-secondary">
             支持 raw.githubusercontent.com、gist 与 releases/download 直链，单文件不超过 16
             MB。直连失败时自动经本站代理拉取，内容不经任何第三方；完成后自动保存到浏览器的
             下载目录，需要选择位置时用结果卡上的「另存」。文本文件（≤1 MB）可一键复制内容。
@@ -202,39 +208,35 @@ export default function GhRawTool() {
         </CardContent>
       </Card>
 
-      <Show when={result()}>
-        {(r) => (
-          <Card>
-            <CardContent class="flex flex-col gap-2 p-4">
-              <span class="truncate text-sm text-primary">{r().filename}</span>
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-xs text-muted-foreground">
-                  {KIND_LABELS[r().kind]} · {VIA_LABELS[r().via]} · {fmtSize(r().size)} ·
-                  已自动保存到下载目录
-                </span>
-                <div class="flex shrink-0 gap-2">
-                  <Show when={isTextual(r())}>
-                    <MotionButton size="sm" variant="outline" onClick={copy}>
-                      {copied() ? "已复制" : "复制内容"}
-                    </MotionButton>
-                  </Show>
-                  <MotionButton size="sm" variant="outline" onClick={save}>
-                    另存…
+      {result && (
+        <Card>
+          <CardContent className="d-flex flex-column gap-2 p-4">
+            <span className="text-primary text-truncate">{result.filename}</span>
+            <div className="d-flex align-items-center justify-content-between gap-3">
+              <span className="small text-body-secondary">
+                {KIND_LABELS[result.kind]} · {VIA_LABELS[result.via]} · {fmtSize(result.size)} ·
+                已自动保存到下载目录
+              </span>
+              <div className="d-flex flex-shrink-0 gap-2">
+                {isTextual(result) && (
+                  <MotionButton size="sm" variant="outline-secondary" onClick={copy}>
+                    {copied ? "已复制" : "复制内容"}
                   </MotionButton>
-                </div>
+                )}
+                <MotionButton size="sm" variant="outline-secondary" onClick={save}>
+                  另存…
+                </MotionButton>
               </div>
-            </CardContent>
-          </Card>
-        )}
-      </Show>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-      <Show when={error()}>
-        {(msg) => (
-          <p class="m-0 text-sm text-destructive" role="alert">
-            {msg()}
-          </p>
-        )}
-      </Show>
+      {error && (
+        <p className="m-0 text-danger small" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
