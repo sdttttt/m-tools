@@ -40,7 +40,7 @@ bun run build    # 打包桌面应用到 build/
 bun run test     # 前端单元测试（vitest）
 ```
 
-技术栈：React + TypeScript + Bootstrap 6；视频解码 WebCodecs + mp4box.js，GIF 编码
+技术栈：SolidJS + TypeScript + Tailwind CSS；视频解码 WebCodecs + mp4box.js，GIF 编码
 gifenc + image-q，图像缩放 pica，无损 WebP / PNG 走 WASM（@jsquash，libwebp / png crate）。
 架构与约定见 [`AGENTS.md`](AGENTS.md)。
 

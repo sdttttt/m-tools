@@ -1,34 +1,41 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { Component } from "solid-js";
+import type { ComponentProps } from "@solidjs/web";
+import { omit } from "solid-js";
 
-interface DivProps extends HTMLAttributes<HTMLDivElement> {}
+import { cn } from "~/lib/utils";
 
-/** Thin wrappers around Bootstrap's card classes, keeping the old
- * Card/CardHeader/... API so page layouts port mechanically. */
-export function Card({ className, ...rest }: DivProps) {
-  return <div className={`card${className ? ` ${className}` : ""}`} {...rest} />;
-}
-
-export function CardHeader({ className, ...rest }: DivProps) {
-  return <div className={`card-header${className ? ` ${className}` : ""}`} {...rest} />;
-}
-
-export function CardTitle({ className, children }: { className?: string; children: ReactNode }) {
-  return <h6 className={`card-title mb-0${className ? ` ${className}` : ""}`}>{children}</h6>;
-}
-
-export function CardDescription({ className, ...rest }: DivProps) {
+const Card: Component<ComponentProps<"div">> = (props) => {
+  const others = omit(props, "class");
   return (
-    <div
-      className={`card-text text-body-secondary small${className ? ` ${className}` : ""}`}
-      {...rest}
-    />
+    <div class={cn("rounded-lg border bg-card text-card-foreground", props.class)} {...others} />
   );
-}
+};
 
-export function CardContent({ className, ...rest }: DivProps) {
-  return <div className={`card-body${className ? ` ${className}` : ""}`} {...rest} />;
-}
+const CardHeader: Component<ComponentProps<"div">> = (props) => {
+  const others = omit(props, "class");
+  return <div class={cn("flex flex-col space-y-1.5 p-6", props.class)} {...others} />;
+};
 
-export function CardFooter({ className, ...rest }: DivProps) {
-  return <div className={`card-footer${className ? ` ${className}` : ""}`} {...rest} />;
-}
+const CardTitle: Component<ComponentProps<"h3">> = (props) => {
+  const others = omit(props, "class");
+  return (
+    <h3 class={cn("text-lg font-semibold leading-none tracking-tight", props.class)} {...others} />
+  );
+};
+
+const CardDescription: Component<ComponentProps<"p">> = (props) => {
+  const others = omit(props, "class");
+  return <p class={cn("text-sm text-muted-foreground", props.class)} {...others} />;
+};
+
+const CardContent: Component<ComponentProps<"div">> = (props) => {
+  const others = omit(props, "class");
+  return <div class={cn("p-6 pt-0", props.class)} {...others} />;
+};
+
+const CardFooter: Component<ComponentProps<"div">> = (props) => {
+  const others = omit(props, "class");
+  return <div class={cn("flex items-center p-6 pt-0", props.class)} {...others} />;
+};
+
+export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };

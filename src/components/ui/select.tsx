@@ -1,40 +1,183 @@
-import type { ChangeEvent } from "react";
+import type { JSX, ValidComponent } from "@solidjs/web";
+import { omit } from "solid-js";
 
-export interface SelectProps {
-  value: string;
-  onValueChange: (value: string) => void;
-  options: readonly string[];
-  className?: string;
-  disabled?: boolean;
-  id?: string;
-  ariaLabel?: string;
-}
+import type { PolymorphicProps } from "@kobalte/core/polymorphic";
+import * as SelectPrimitive from "@kobalte/core/select";
+import { cva } from "class-variance-authority";
 
-/** Native select styled by Bootstrap's form-select; keyboard navigation,
- * focus and screen-reader behavior come for free from the platform. */
-export function Select({
-  value,
-  onValueChange,
-  options,
-  className,
-  disabled,
-  id,
-  ariaLabel,
-}: SelectProps) {
+import { cn } from "~/lib/utils";
+
+const Select = SelectPrimitive.Root;
+const SelectValue = SelectPrimitive.Value;
+const SelectHiddenSelect = SelectPrimitive.HiddenSelect;
+
+type SelectTriggerProps<T extends ValidComponent = "button"> =
+  SelectPrimitive.SelectTriggerProps<T> & {
+    class?: string | undefined;
+    children?: JSX.Element;
+  };
+
+const SelectTrigger = <T extends ValidComponent = "button">(
+  props: PolymorphicProps<T, SelectTriggerProps<T>>,
+) => {
+  const others = omit(props as SelectTriggerProps, "class", "children");
   return (
-    <select
-      id={id}
-      className={`form-select${className ? ` ${className}` : ""}`}
-      value={value}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onChange={(e: ChangeEvent<HTMLSelectElement>) => onValueChange(e.currentTarget.value)}
+    <SelectPrimitive.Trigger
+      class={cn(
+        "flex h-10 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus: disabled:cursor-not-allowed disabled:opacity-50",
+        (props as SelectTriggerProps).class,
+      )}
+      {...others}
     >
-      {options.map((o) => (
-        <option key={o} value={o}>
-          {o}
-        </option>
-      ))}
-    </select>
+      {(props as SelectTriggerProps).children}
+      <SelectPrimitive.Icon
+        as="svg"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-4 opacity-50"
+      >
+        <path d="M8 9l4 -4l4 4" />
+        <path d="M16 15l-4 4l-4 -4" />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
   );
-}
+};
+
+type SelectContentProps<T extends ValidComponent = "div"> =
+  SelectPrimitive.SelectContentProps<T> & { class?: string | undefined };
+
+const SelectContent = <T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, SelectContentProps<T>>,
+) => {
+  const others = omit(props as SelectContentProps, "class");
+  return (
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Content
+        class={cn(
+          "relative z-50 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground animate-in fade-in-80",
+          (props as SelectContentProps).class,
+        )}
+        {...others}
+      >
+        <SelectPrimitive.Listbox class="m-0 p-1" />
+      </SelectPrimitive.Content>
+    </SelectPrimitive.Portal>
+  );
+};
+
+type SelectItemProps<T extends ValidComponent = "li"> = SelectPrimitive.SelectItemProps<T> & {
+  class?: string | undefined;
+  children?: JSX.Element;
+};
+
+const SelectItem = <T extends ValidComponent = "li">(
+  props: PolymorphicProps<T, SelectItemProps<T>>,
+) => {
+  const others = omit(props as SelectItemProps, "class", "children");
+  return (
+    <SelectPrimitive.Item
+      class={cn(
+        "relative mt-0 flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        (props as SelectItemProps).class,
+      )}
+      {...others}
+    >
+      <SelectPrimitive.ItemIndicator class="absolute right-2 flex size-3.5 items-center justify-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-4"
+        >
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path d="M5 12l5 5l10 -10" />
+        </svg>
+      </SelectPrimitive.ItemIndicator>
+      <SelectPrimitive.ItemLabel>{(props as SelectItemProps).children}</SelectPrimitive.ItemLabel>
+    </SelectPrimitive.Item>
+  );
+};
+
+const labelVariants = cva(
+  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+  {
+    variants: {
+      variant: {
+        label: "data-[invalid]:text-destructive",
+        description: "font-normal text-muted-foreground",
+        error: "text-xs text-destructive",
+      },
+    },
+    defaultVariants: {
+      variant: "label",
+    },
+  },
+);
+
+type SelectLabelProps<T extends ValidComponent = "label"> = SelectPrimitive.SelectLabelProps<T> & {
+  class?: string | undefined;
+};
+
+const SelectLabel = <T extends ValidComponent = "label">(
+  props: PolymorphicProps<T, SelectLabelProps<T>>,
+) => {
+  const others = omit(props as SelectLabelProps, "class");
+  return (
+    <SelectPrimitive.Label
+      class={cn(labelVariants(), (props as SelectLabelProps).class)}
+      {...others}
+    />
+  );
+};
+
+type SelectDescriptionProps = SelectPrimitive.SelectDescriptionProps & {
+  class?: string | undefined;
+};
+
+const SelectDescription = (props: PolymorphicProps<"div", SelectDescriptionProps>) => {
+  const others = omit(props as SelectDescriptionProps, "class");
+  return (
+    <SelectPrimitive.Description
+      class={cn(labelVariants({ variant: "description" }), (props as SelectDescriptionProps).class)}
+      {...others}
+    />
+  );
+};
+
+type SelectErrorMessageProps<T extends ValidComponent = "div"> =
+  SelectPrimitive.SelectErrorMessageProps<T> & {
+    class?: string | undefined;
+  };
+
+const SelectErrorMessage = <T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, SelectErrorMessageProps<T>>,
+) => {
+  const others = omit(props as SelectErrorMessageProps, "class");
+  return (
+    <SelectPrimitive.ErrorMessage
+      class={cn(labelVariants({ variant: "error" }), (props as SelectErrorMessageProps).class)}
+      {...others}
+    />
+  );
+};
+
+export {
+  Select,
+  SelectValue,
+  SelectHiddenSelect,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectDescription,
+  SelectErrorMessage,
+};

@@ -1,23 +1,21 @@
-import { useSyncExternalStore, type ReactNode } from "react";
-
-import { Tooltip } from "~/components/ui/tooltip";
+import type { JSX } from "@solidjs/web";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { Button } from "~/components/ui/button";
-import { getThemeMode, setThemeMode, subscribeTheme, type ThemeMode } from "~/lib/theme";
+import { setThemeMode, themeMode, type ThemeMode } from "~/lib/theme";
 
 // Inline lucide-style icons (stroke inherits currentColor), matching the
 // InfoTip icon approach — no icon library in this project.
-function Icon(props: { children: ReactNode }) {
+function Icon(props: { children: JSX.Element }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      width="16"
-      height="16"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="size-4"
     >
       {props.children}
     </svg>
@@ -59,10 +57,10 @@ const NEXT: Record<ThemeMode, ThemeMode> = {
   system: "light",
 };
 
-const ICONS: Record<ThemeMode, ReactNode> = {
-  light: <SunIcon />,
-  dark: <MoonIcon />,
-  system: <MonitorIcon />,
+const ICONS: Record<ThemeMode, () => JSX.Element> = {
+  light: SunIcon,
+  dark: MoonIcon,
+  system: MonitorIcon,
 };
 
 const LABELS: Record<ThemeMode, string> = {
@@ -73,19 +71,21 @@ const LABELS: Record<ThemeMode, string> = {
 
 /** One button that cycles light -> dark -> system, showing the current mode. */
 export function ThemeToggle() {
-  // Theme state lives in lib/theme.ts (external store), read via
-  // useSyncExternalStore so re-renders track mode changes.
-  const mode = useSyncExternalStore(subscribeTheme, getThemeMode);
+  const next = () => setThemeMode(NEXT[themeMode()]);
   return (
-    <Tooltip placement="bottom" content={`${LABELS[mode]}（点击切换到${LABELS[NEXT[mode]]}）`}>
-      <Button
-        variant="outline-secondary"
-        onClick={() => setThemeMode(NEXT[mode])}
+    <Tooltip placement="bottom">
+      <TooltipTrigger
+        as={Button}
+        variant="outline"
+        size="icon"
+        onClick={next}
         aria-label="切换主题"
-        className="p-2 lh-1"
       >
-        {ICONS[mode]}
-      </Button>
+        {ICONS[themeMode()]()}
+      </TooltipTrigger>
+      <TooltipContent class="text-xs">
+        {LABELS[themeMode()]}（点击切换到{LABELS[NEXT[themeMode()]]}）
+      </TooltipContent>
     </Tooltip>
   );
 }

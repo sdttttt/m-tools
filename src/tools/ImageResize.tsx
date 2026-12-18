@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { createSignal, For, onCleanup, Show } from "solid-js";
 import { MotionButton } from "~/components/motion";
 import { Card, CardContent } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { InfoTip } from "~/components/InfoTip";
-import { Select } from "~/components/ui/select";
-import { TextFieldInput } from "~/components/ui/text-field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { TextField, TextFieldInput } from "~/components/ui/text-field";
 import { pickFiles, saveBlob } from "~/lib/files";
 import {
   errText,
@@ -41,51 +47,47 @@ interface Row {
 
 type Mode = "percent" | "exact";
 
-// The Select shows display labels while the page state keeps format ids.
+// Options/value/onChange all live in label-land: Kobalte matches the
+// trigger text against the options array, so handing it ids while
+// displaying labels breaks the trigger (it would show nothing).
 const LABEL_BY_FORMAT: Record<string, string> = Object.fromEntries(
   Object.entries(FORMAT_LABELS).map(([id, label]) => [label, id]),
 );
 
 export default function ImageResizeTool() {
-  const [rows, setRows] = useState<Row[]>([]);
-  const [format, setFormat] = useState<ImgFormat>("png");
-  const [quality, setQuality] = useState<"high" | "balanced" | "compact">("balanced");
-  const [mode, setMode] = useState<Mode>("percent");
-  const [percent, setPercent] = useState(100);
-  const [width, setWidth] = useState(0);
-  const [height, setHeight] = useState(0);
-  const [lock, setLock] = useState(true);
-  const [running, setRunning] = useState(false);
-  const [notice, setNotice] = useState("");
-  const stopRef = useRef(false);
-  const activeRef = useRef<AbortController | null>(null);
-  // Mirror for the unmount cleanup (the [] effect would otherwise capture
-  // the initial empty list and leak the previews).
-  const rowsRef = useRef<Row[]>([]);
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
+  const [rows, setRows] = createSignal<Row[]>([]);
+  const [format, setFormat] = createSignal<ImgFormat>("png");
+  const [quality, setQuality] = createSignal<"high" | "balanced" | "compact">("balanced");
+  const [mode, setMode] = createSignal<Mode>("percent");
+  const [percent, setPercent] = createSignal(100);
+  const [width, setWidth] = createSignal(0);
+  const [height, setHeight] = createSignal(0);
+  const [lock, setLock] = createSignal(true);
+  const [running, setRunning] = createSignal(false);
+  const [notice, setNotice] = createSignal("");
+  let stopRequested = false;
+  let active: AbortController | null = null;
 
   // Quality only affects lossy targets (JPEG/WebP); disable the control
   // for lossless ones so the form state matches what resizeImage actually
   // does.
-  const qualityDisabled = format !== "jpg" && format !== "webp";
+  const qualityDisabled = () => format() !== "jpg" && format() !== "webp";
 
   const firstSupported = (): ProbeRow | undefined =>
-    rows.find((r) => r.info.supported && r.info.width > 0)?.info;
+    rows().find((r) => r.info.supported && r.info.width > 0)?.info;
 
   // Output size the current inputs resolve to for the reference image.
   function previewSize(): string {
     const src = firstSupported();
     if (!src) return "—";
-    if (mode === "percent") {
-      const p = Math.min(Math.max(percent, 1), 400);
+    if (mode() === "percent") {
+      const p = Math.min(Math.max(percent(), 1), 400);
       return `${Math.max(1, Math.round((src.width * p) / 100))}×${Math.max(1, Math.round((src.height * p) / 100))}`;
     }
-    const w = width;
-    const h = height;
+    const w = width();
+    const h = height();
     if (w <= 0 && h <= 0) return `${src.width}×${src.height}`;
-    if (lock && w <= 0 !== h <= 0) {
+    if (lock() && w <= 0 !== h <= 0) {
       if (w > 0) return `${w}×${Math.max(1, Math.round((src.height * w) / src.width))}`;
       return `${Math.max(1, Math.round((src.width * h) / src.height))}×${h}`;
     }
@@ -96,20 +98,18 @@ export default function ImageResizeTool() {
   // Preview object URLs must be released or the blobs leak for the
   // lifetime of the page.
   function revokeAll() {
-    for (const r of rowsRef.current) {
+    for (const r of rows()) {
       if (r.preview) URL.revokeObjectURL(r.preview);
     }
   }
-  useEffect(() => {
-    return () => revokeAll();
-  }, []);
+  onCleanup(revokeAll);
 
   function updateRow(file: File, patch: (row: Row) => Row) {
     setRows((prev) => prev.map((r) => (r.info.file === file ? patch(r) : r)));
   }
 
   async function pick() {
-    if (running) return;
+    if (running()) return;
     let files: File[];
     try {
       files = await pickFiles({
@@ -147,28 +147,28 @@ export default function ImageResizeTool() {
   }
 
   async function run() {
-    if (running) return;
+    if (running()) return;
     setRunning(true);
     setNotice("");
-    stopRef.current = false;
+    stopRequested = false;
     const controller = new AbortController();
-    activeRef.current = controller;
+    active = controller;
     let anyDone = false;
-    for (const r of rows) {
-      if (stopRef.current) break;
+    for (const r of rows()) {
+      if (stopRequested) break;
       if (r.state !== "pending") continue;
       updateRow(r.info.file, (row) => ({ ...row, state: "converting" }));
       try {
         const res = await resizeImage(
           r.info.file,
           {
-            targetFormat: format,
-            quality,
-            mode,
-            percent,
-            width,
-            height,
-            lock,
+            targetFormat: format(),
+            quality: quality(),
+            mode: mode(),
+            percent: percent(),
+            width: width(),
+            height: height(),
+            lock: lock(),
           },
           controller.signal,
         );
@@ -179,9 +179,9 @@ export default function ImageResizeTool() {
         });
         anyDone = true;
       } catch (e) {
-        if (isCancelError(e) || stopRef.current) {
+        if (isCancelError(e) || stopRequested) {
           // Canceled mid-image: the row goes back to pending so a rerun
-          // picks it up; the loop already stops before the rest.
+          // picks it up; the loop below already stops before the rest.
           updateRow(r.info.file, (row) => ({ ...row, state: "pending" }));
           break;
         }
@@ -192,9 +192,9 @@ export default function ImageResizeTool() {
         }));
       }
     }
-    activeRef.current = null;
+    active = null;
     setRunning(false);
-    if (stopRef.current) setNotice("已取消，剩余图片保持待处理");
+    if (stopRequested) setNotice("已取消，剩余图片保持待处理");
     else if (anyDone) setNotice("全部完成，点击各行「保存到…」另存结果");
   }
 
@@ -209,234 +209,240 @@ export default function ImageResizeTool() {
     }
   }
 
-  const hasPending = rows.some((r) => r.state === "pending");
+  const hasPending = () => rows().some((r) => r.state === "pending");
 
   return (
-    <div className="mx-auto d-flex w-100 flex-column gap-4" style={{ maxWidth: "42rem" }}>
+    <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
       {/* 文件选择 */}
-      <Card className="dropzone" onClick={() => !running && pick()} role="button">
-        <CardContent className="d-flex flex-column gap-1 px-4 py-4">
-          <p className="m-0">
-            {rows.length > 0
-              ? `已选择 ${rows.length} 张图片，点击可重新选择`
+      <Card
+        class="cursor-pointer border-dashed transition-colors hover:border-primary"
+        onClick={() => !running() && pick()}
+      >
+        <CardContent class="flex flex-col gap-1 px-6 py-5">
+          <p class="m-0 text-sm">
+            {rows().length > 0
+              ? `已选择 ${rows().length} 张图片，点击可重新选择`
               : "点击选择图片（PNG / JPEG / GIF / WebP / BMP / TIFF，可多选）"}
           </p>
-          <p className="m-0 small text-body-secondary">
+          <p class="m-0 text-xs text-muted-foreground">
             按设定尺寸输出，完成后逐张另存；只转格式不改尺寸请用「图片格式转换」工具
           </p>
         </CardContent>
       </Card>
 
       {/* 参数 */}
-      {rows.length > 0 && (
+      <Show when={rows().length > 0}>
         <Card>
-          <CardContent className="d-flex flex-column gap-4 px-4 py-4">
-            <div className="d-flex flex-wrap align-items-end column-gap-5 row-gap-3">
-              <div className="d-flex flex-column gap-1">
-                <Label className="small text-body-secondary">输出格式</Label>
+          <CardContent class="flex flex-col gap-4 px-5 py-4">
+            <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
+              <div class="flex flex-col gap-1">
+                <Label class="text-xs text-muted-foreground">输出格式</Label>
                 <Select
                   options={Object.values(FORMAT_LABELS)}
-                  value={FORMAT_LABELS[format] ?? ""}
-                  ariaLabel="输出格式"
-                  onValueChange={(label) => {
-                    if (LABEL_BY_FORMAT[label]) setFormat(LABEL_BY_FORMAT[label] as ImgFormat);
+                  value={FORMAT_LABELS[format()]}
+                  onChange={(label) => {
+                    if (label && LABEL_BY_FORMAT[label])
+                      setFormat(LABEL_BY_FORMAT[label] as ImgFormat);
                   }}
-                />
+                  itemComponent={(props) => (
+                    <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
+                  )}
+                >
+                  <SelectTrigger class="w-44" aria-label="输出格式">
+                    <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent />
+                </Select>
               </div>
-              <div className="d-flex flex-column gap-1">
-                <div className="d-flex align-items-center gap-1">
-                  <Label className="small text-body-secondary">画质</Label>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-1">
+                  <Label class="text-xs text-muted-foreground">画质</Label>
                   <InfoTip label="画质说明">
                     画质仅影响 JPEG / WebP 这类有损格式；PNG / GIF / BMP / TIFF
                     是无损格式，画质框不可用。高画质≈92、均衡≈82、紧凑≈62（0-100）
                   </InfoTip>
                 </div>
                 <Select
-                  options={QUALITY_LABELS}
-                  value={LABEL_BY_QUALITY[quality] ?? ""}
-                  ariaLabel="画质"
-                  disabled={qualityDisabled}
-                  onValueChange={(label) => {
-                    setQuality(QUALITY_BY_LABEL[label] ?? "balanced");
+                  options={[...QUALITY_LABELS]}
+                  value={LABEL_BY_QUALITY[quality()]}
+                  disabled={qualityDisabled()}
+                  onChange={(label) => {
+                    if (label) setQuality(QUALITY_BY_LABEL[label] ?? "balanced");
                   }}
-                />
+                  itemComponent={(props) => (
+                    <SelectItem item={props.item}>{props.item.rawValue}</SelectItem>
+                  )}
+                >
+                  <SelectTrigger class="w-40" aria-label="画质">
+                    <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent />
+                </Select>
               </div>
             </div>
 
             {/* 尺寸 */}
-            <div className="d-flex flex-column gap-3 border-top pt-3">
-              <div className="d-flex flex-wrap align-items-center column-gap-4 row-gap-2">
-                <Label className="small text-body-secondary">调整方式</Label>
-                <div className="d-flex align-items-center gap-3">
-                  <div className="form-check mb-0">
+            <div class="flex flex-col gap-3 border-t pt-3">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Label class="text-xs text-muted-foreground">调整方式</Label>
+                <div class="flex items-center gap-3 text-sm">
+                  <label class="flex cursor-pointer items-center gap-1">
                     <input
-                      className="form-check-input"
                       type="radio"
                       name="resize-mode"
-                      id="resize-mode-percent"
-                      checked={mode === "percent"}
+                      checked={mode() === "percent"}
                       onChange={() => setMode("percent")}
                     />
-                    <label className="form-check-label" htmlFor="resize-mode-percent">
-                      按比例
-                    </label>
-                  </div>
-                  <div className="form-check mb-0">
+                    按比例
+                  </label>
+                  <label class="flex cursor-pointer items-center gap-1">
                     <input
-                      className="form-check-input"
                       type="radio"
                       name="resize-mode"
-                      id="resize-mode-exact"
-                      checked={mode === "exact"}
+                      checked={mode() === "exact"}
                       onChange={() => setMode("exact")}
                     />
-                    <label className="form-check-label" htmlFor="resize-mode-exact">
-                      按尺寸
-                    </label>
-                  </div>
+                    按尺寸
+                  </label>
                 </div>
-                <span className="small text-body-secondary">
+                <span class="text-xs text-muted-foreground">
                   参考第 1 张{" "}
                   {firstSupported() ? `${firstSupported()!.width}×${firstSupported()!.height}` : ""}
                   → 输出 {previewSize()}
                 </span>
               </div>
 
-              {mode === "percent" ? (
-                <div className="d-flex flex-wrap align-items-center gap-3">
-                  <TextFieldInput
-                    className="w-auto"
-                    style={{ width: "6rem" }}
-                    type="number"
-                    min={1}
-                    max={400}
-                    value={String(percent)}
-                    onChange={(e) =>
-                      setPercent(Math.min(400, Math.max(1, parseInt(e.currentTarget.value) || 1)))
-                    }
-                  />
-                  <span className="text-body-secondary">%（1–400，可放大）</span>
-                </div>
-              ) : (
-                <div className="d-flex flex-wrap align-items-end column-gap-5 row-gap-3">
-                  <div className="d-flex flex-column gap-1">
-                    <Label className="small text-body-secondary">宽度（px）</Label>
-                    <TextFieldInput
-                      className="w-auto"
-                      style={{ width: "7rem" }}
-                      type="number"
-                      min={0}
-                      step={10}
-                      value={String(width)}
-                      onChange={(e) => setWidth(Math.max(0, parseInt(e.currentTarget.value) || 0))}
-                    />
-                  </div>
-                  <div className="d-flex flex-column gap-1">
-                    <Label className="small text-body-secondary">高度（px）</Label>
-                    <TextFieldInput
-                      className="w-auto"
-                      style={{ width: "7rem" }}
-                      type="number"
-                      min={0}
-                      step={10}
-                      value={String(height)}
-                      onChange={(e) => setHeight(Math.max(0, parseInt(e.currentTarget.value) || 0))}
-                    />
-                  </div>
-                  <div className="form-check mb-1">
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      id="resize-lock"
-                      checked={lock}
-                      onChange={(e) => setLock(e.currentTarget.checked)}
-                    />
-                    <label className="form-check-label" htmlFor="resize-lock">
+              <Show
+                when={mode() === "percent"}
+                fallback={
+                  <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
+                    <div class="flex flex-col gap-1">
+                      <Label class="text-xs text-muted-foreground">宽度（px）</Label>
+                      <TextField
+                        value={String(width())}
+                        onChange={(v: string) => setWidth(Math.max(0, parseInt(v) || 0))}
+                      >
+                        <TextFieldInput class="w-28" type="number" min={0} step={10} />
+                      </TextField>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <Label class="text-xs text-muted-foreground">高度（px）</Label>
+                      <TextField
+                        value={String(height())}
+                        onChange={(v: string) => setHeight(Math.max(0, parseInt(v) || 0))}
+                      >
+                        <TextFieldInput class="w-28" type="number" min={0} step={10} />
+                      </TextField>
+                    </div>
+                    <label class="flex cursor-pointer items-center gap-1 pb-1 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={lock()}
+                        onChange={(e) => setLock(e.currentTarget.checked)}
+                      />
                       锁定比例
                       <InfoTip label="锁定比例说明">
                         勾选时只填宽或高，另一边按原图比例自动算出（支持放大）；两边都填则完全按输入尺寸输出
                       </InfoTip>
                     </label>
                   </div>
+                }
+              >
+                <div class="flex flex-wrap items-center gap-3">
+                  <TextField
+                    value={String(percent())}
+                    onChange={(v: string) =>
+                      setPercent(Math.min(400, Math.max(1, parseInt(v) || 1)))
+                    }
+                  >
+                    <TextFieldInput class="w-24" type="number" min={1} max={400} />
+                  </TextField>
+                  <span class="text-sm text-muted-foreground">%（1–400，可放大）</span>
                 </div>
-              )}
+              </Show>
             </div>
 
             {/* 任务列表 */}
-            <div className="d-flex flex-column gap-2 border-top pt-3">
-              {rows.map((r, i) => (
-                <div key={i} className="d-flex flex-column gap-1 rounded border px-3 py-2">
-                  <div className="d-flex align-items-center justify-content-between gap-3">
-                    <div className="minw-0">
-                      <p className="m-0 text-truncate">
-                        {fileName(r.info.file.name)}
-                        {r.info.supported && (
-                          <span className="ms-2 small text-body-secondary">
-                            {r.info.width}×{r.info.height} · {fmtSize(r.info.sizeBytes)}
-                            {r.info.hasAlpha ? " · 含透明通道" : ""}
-                          </span>
-                        )}
-                      </p>
-                      {r.state === "failed" || r.state === "skipped" ? (
-                        <p className="m-0 small text-danger">
-                          {r.state === "skipped" ? r.info.skipReason : r.error}
+            <div class="flex flex-col gap-2 border-t pt-3">
+              <For each={rows()}>
+                {(r) => (
+                  <div class="flex flex-col gap-1 rounded-md border px-3 py-2">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <p class="m-0 truncate text-sm">
+                          {fileName(r.info.file.name)}
+                          {r.info.supported && (
+                            <span class="ml-2 text-xs text-muted-foreground">
+                              {r.info.width}×{r.info.height} · {fmtSize(r.info.sizeBytes)}
+                              {r.info.hasAlpha ? " · 含透明通道" : ""}
+                            </span>
+                          )}
                         </p>
-                      ) : (
-                        r.state === "done" &&
-                        r.result && (
-                          <p className="m-0 small text-body-secondary">
-                            → {r.result.format.toUpperCase()} · {r.result.width}×{r.result.height} ·{" "}
-                            {fmtSize(r.result.sizeBytes)} ·{" "}
-                            {(r.result.durationMs / 1000).toFixed(1)} 秒
+                        <Show
+                          when={r.state === "failed" || r.state === "skipped"}
+                          fallback={
+                            <Show when={r.state === "done" && r.result}>
+                              {(res) => (
+                                <p class="m-0 text-xs text-muted-foreground">
+                                  → {res().format.toUpperCase()} · {res().width}×{res().height} ·{" "}
+                                  {fmtSize(res().sizeBytes)} ·{" "}
+                                  {(res().durationMs / 1000).toFixed(1)} 秒
+                                </p>
+                              )}
+                            </Show>
+                          }
+                        >
+                          <p class="m-0 text-xs text-destructive">
+                            {r.state === "skipped" ? r.info.skipReason : r.error}
                           </p>
-                        )
-                      )}
+                        </Show>
+                      </div>
+                      <div class="flex shrink-0 items-center gap-2">
+                        <span class={`text-xs ${STATE_COLORS[r.state]}`}>
+                          {STATE_LABELS[r.state]}
+                        </span>
+                        <Show when={r.state === "done" && r.result}>
+                          <MotionButton variant="outline" size="sm" onClick={() => save(r)}>
+                            保存到…
+                          </MotionButton>
+                        </Show>
+                      </div>
                     </div>
-                    <div className="d-flex flex-shrink-0 align-items-center gap-2">
-                      <span className={`small ${STATE_COLORS[r.state]}`}>
-                        {STATE_LABELS[r.state]}
-                      </span>
-                      {r.state === "done" && r.result && (
-                        <MotionButton variant="outline-secondary" size="sm" onClick={() => save(r)}>
-                          保存到…
-                        </MotionButton>
-                      )}
-                    </div>
+                    <Show when={r.state === "done" && r.preview}>
+                      <img class="max-h-40 self-start rounded-md" src={r.preview} alt="调整预览" />
+                    </Show>
                   </div>
-                  {r.state === "done" && r.preview && (
-                    <img
-                      className="align-self-start rounded"
-                      style={{ maxHeight: "10rem" }}
-                      src={r.preview}
-                      alt="调整预览"
-                    />
-                  )}
-                </div>
-              ))}
+                )}
+              </For>
             </div>
 
             {/* 操作 */}
-            <div className="d-flex align-items-center gap-3">
-              {running ? (
-                <MotionButton
-                  variant="outline-secondary"
-                  onClick={() => {
-                    stopRef.current = true;
-                    activeRef.current?.abort();
-                  }}
-                >
-                  取消
-                </MotionButton>
-              ) : (
-                <MotionButton onClick={run} disabled={!hasPending}>
+            <div class="flex items-center gap-3">
+              <Show
+                when={!running()}
+                fallback={
+                  <MotionButton
+                    variant="outline"
+                    onClick={() => {
+                      stopRequested = true;
+                      active?.abort();
+                    }}
+                  >
+                    取消
+                  </MotionButton>
+                }
+              >
+                <MotionButton onClick={run} disabled={!hasPending()}>
                   开始调整
                 </MotionButton>
-              )}
-              {notice && <span className="text-truncate small text-body-secondary">{notice}</span>}
+              </Show>
+              <Show when={notice()}>
+                <span class="truncate text-sm text-muted-foreground">{notice()}</span>
+              </Show>
             </div>
           </CardContent>
         </Card>
-      )}
+      </Show>
     </div>
   );
 }

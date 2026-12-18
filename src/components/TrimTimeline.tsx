@@ -1,8 +1,4 @@
-import {
-  useRef,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { createMemo, createSignal, For, Show } from "solid-js";
 
 /** Shortest selectable clip, in seconds. */
 export const MIN_TRIM_SPAN = 0.1;
@@ -41,20 +37,18 @@ export type TrimTimelineProps = {
  * Trim bar shaped like a video editor's timeline: a filmstrip of the clip
  * with draggable handles that pick the preserved range. Handles and the
  * selection respond to the mouse, touch and arrow keys (shift = 1s).
- * Controlled by the parent: start/end flow in via props and edits flow
- * back through onChange.
  */
 export function TrimTimeline(props: TrimTimelineProps) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [track, setTrack] = createSignal<HTMLDivElement>();
 
   const percent = (sec: number) =>
     props.duration > 0 ? clamp(sec / props.duration, 0, 1) * 100 : 0;
-  const startPct = percent(props.start);
-  const endPct = percent(props.end);
-  const span = Math.max(0, props.end - props.start);
+  const startPct = createMemo(() => percent(props.start));
+  const endPct = createMemo(() => percent(props.end));
+  const span = () => Math.max(0, props.end - props.start);
 
-  function beginDrag(mode: DragMode, event: ReactPointerEvent<HTMLElement>) {
-    const el = trackRef.current;
+  function beginDrag(mode: DragMode, event: PointerEvent) {
+    const el = track();
     if (props.disabled || !el || props.duration <= 0) return;
     event.preventDefault();
     if (mode !== "move") (event.currentTarget as HTMLElement).focus();
@@ -103,7 +97,7 @@ export function TrimTimeline(props: TrimTimelineProps) {
     }
   }
 
-  const onHandleKeyDown = (edge: "start" | "end") => (event: ReactKeyboardEvent<HTMLElement>) => {
+  const onHandleKeyDown = (edge: "start" | "end") => (event: KeyboardEvent) => {
     const step = event.shiftKey ? 1 : 0.1;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
@@ -115,41 +109,58 @@ export function TrimTimeline(props: TrimTimelineProps) {
   };
 
   return (
-    <div className="d-flex flex-column gap-2">
-      <div className="d-flex align-items-baseline justify-content-between gap-3 small">
-        <span className="text-body-secondary">拖动两端手柄截取片段</span>
-        <span className="tnum text-body-secondary">
-          {formatTimecode(props.start)} – {formatTimecode(props.end)} · 共 {formatTimecode(span)}
+    <div class="flex flex-col gap-2">
+      <div class="flex items-baseline justify-between gap-3 text-xs">
+        <span class="text-muted-foreground">拖动两端手柄截取片段</span>
+        <span class="tabular-nums text-muted-foreground">
+          {formatTimecode(props.start)} – {formatTimecode(props.end)} · 共 {formatTimecode(span())}
         </span>
       </div>
-      <div ref={trackRef} className={`trim-track ${props.disabled ? "trim-dim" : ""}`}>
-        <div className="position-absolute top-0 bottom-0 start-0 end-0 d-flex">
-          {props.frames.length > 0 ? (
-            props.frames.map((src, i) => (
-              <img key={i} src={src} alt="" draggable={false} className="trim-frame" />
-            ))
-          ) : (
-            <div className="flex-grow-1" />
-          )}
+      <div
+        ref={setTrack}
+        class={{
+          "relative h-14 touch-none select-none overflow-hidden rounded-md border bg-muted": true,
+          "opacity-60": !!props.disabled,
+        }}
+      >
+        <div class="pointer-events-none absolute inset-0 flex">
+          <Show when={props.frames.length > 0} fallback={<div class="flex-1" />}>
+            <For each={props.frames}>
+              {(src) => (
+                <img
+                  src={src}
+                  alt=""
+                  draggable={false}
+                  class="h-full min-w-0 flex-1 object-cover"
+                />
+              )}
+            </For>
+          </Show>
         </div>
 
-        {props.loading && props.frames.length === 0 && (
-          <span className="position-absolute top-50 start-50 translate-middle small text-body-secondary">
+        <Show when={props.loading && props.frames.length === 0}>
+          <span class="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
             生成缩略图…
           </span>
-        )}
-
-        <div className="trim-shade start-0" style={{ width: `${startPct}%` }} />
-        <div className="trim-shade end-0" style={{ width: `${100 - endPct}%` }} />
+        </Show>
 
         <div
-          className="trim-sel"
-          style={{ left: `${startPct}%`, width: `${endPct - startPct}%` }}
+          class="pointer-events-none absolute inset-y-0 left-0 bg-background/70"
+          style={{ width: `${startPct()}%` }}
+        />
+        <div
+          class="pointer-events-none absolute inset-y-0 right-0 bg-background/70"
+          style={{ width: `${100 - endPct()}%` }}
+        />
+
+        <div
+          class="absolute inset-y-0 cursor-grab active:cursor-grabbing"
+          style={{ left: `${startPct()}%`, width: `${endPct() - startPct()}%` }}
           onPointerDown={(event) => beginDrag("move", event)}
         >
-          <div className="trim-sel-border" />
-          <div className="trim-sel-line start-0" />
-          <div className="trim-sel-line end-0" />
+          <div class="pointer-events-none absolute inset-0 border-y-2 border-primary" />
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-px bg-primary" />
+          <div class="pointer-events-none absolute inset-y-0 right-0 w-px bg-primary" />
         </div>
 
         <button
@@ -160,8 +171,8 @@ export function TrimTimeline(props: TrimTimelineProps) {
           aria-valuemax={props.duration}
           aria-valuenow={props.start}
           aria-valuetext={formatTimecode(props.start)}
-          className="trim-handle"
-          style={{ left: `${startPct}%` }}
+          class="absolute inset-y-0 z-10 w-1.5 cursor-ew-resize border-0 bg-primary p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{ left: `${startPct()}%` }}
           onPointerDown={(event) => beginDrag("start", event)}
           onKeyDown={onHandleKeyDown("start")}
         />
@@ -173,8 +184,8 @@ export function TrimTimeline(props: TrimTimelineProps) {
           aria-valuemax={props.duration}
           aria-valuenow={props.end}
           aria-valuetext={formatTimecode(props.end)}
-          className="trim-handle"
-          style={{ right: `${100 - endPct}%` }}
+          class="absolute inset-y-0 z-10 w-1.5 cursor-ew-resize border-0 bg-primary p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{ right: `${100 - endPct()}%` }}
           onPointerDown={(event) => beginDrag("end", event)}
           onKeyDown={onHandleKeyDown("end")}
         />
