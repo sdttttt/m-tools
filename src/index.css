@@ -77,6 +77,16 @@
   border-color: var(--bs-btn-active-border-color);
 }
 
+/* Bootstrap's own overlays share the page surface (menu/popover/dialog
+   all sit on --bs-bg-body); in dark mode the border+shadow alone don't
+   separate the box, so the menu reads as floating text with its edges
+   invisible. Lift menus onto Bootstrap's elevation ladder and keep the
+   item highlight one step above the surface. */
+.menu {
+  --bs-menu-bg: var(--bs-bg-1);
+  --bs-menu-item-hover-bg: var(--bs-bg-2);
+}
+
 /* Kobalte select options carry their state in data attributes; Bootstrap
    menu styles key off classes. The chosen option gets Bootstrap's own
    "selected" look (semibold — the check indicator marks it too); the
