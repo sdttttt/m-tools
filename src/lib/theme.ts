@@ -21,7 +21,9 @@ function applyTheme(m: ThemeMode) {
   // after setMode() would still return the previous value.
   const dark = resolveDark(m);
   setIsDark(dark);
-  document.documentElement.classList.toggle("dark", dark);
+  // Bootstrap 6 drives its dark palette off this attribute on <html>
+  // (replaces the old .dark class toggle).
+  document.documentElement.dataset.bsTheme = dark ? "dark" : "light";
 }
 
 const [mode, setMode] = createSignal<ThemeMode>(loadMode());
