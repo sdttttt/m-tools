@@ -54,6 +54,23 @@
   border-color: var(--bs-primary);
 }
 
+/* File-picker dropzone cards: dashed border that lights up on hover
+   (Bootstrap has no border-style utility). */
+.card.dropzone {
+  cursor: pointer;
+  border-style: dashed;
+  transition: border-color 0.2s ease-out;
+}
+
+.card.dropzone:hover {
+  border-color: var(--bs-primary);
+}
+
+/* Truncation inside flex children needs min-width: 0. */
+.minw-0 {
+  min-width: 0;
+}
+
 /* Button press feedback (MotionButton): shrink while held. */
 .btn-press:active {
   transform: scale(0.97);

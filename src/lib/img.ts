@@ -131,12 +131,12 @@ export const STATE_LABELS: Record<RowState, string> = {
 };
 
 export const STATE_COLORS: Record<RowState, string> = {
-  pending: "text-muted-foreground",
-  converting: "text-muted-foreground",
-  optimizing: "text-muted-foreground",
+  pending: "text-body-secondary",
+  converting: "text-body-secondary",
+  optimizing: "text-body-secondary",
   done: "text-primary",
-  failed: "text-destructive",
-  skipped: "text-destructive",
+  failed: "text-danger",
+  skipped: "text-danger",
 };
 
 // Web image pipeline (the Go image services, ported): probe/convert/
