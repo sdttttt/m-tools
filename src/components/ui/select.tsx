@@ -88,7 +88,7 @@ const SelectItem = <T extends ValidComponent = "li">(
       class={props.class ? `menu-item ${props.class}` : "menu-item"}
       {...others}
     >
-      <SelectPrimitive.ItemIndicator class="ms-auto">
+      <SelectPrimitive.ItemIndicator class="d-inline-flex">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"

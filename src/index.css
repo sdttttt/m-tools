@@ -77,12 +77,20 @@
   border-color: var(--bs-btn-active-border-color);
 }
 
-/* Kobalte highlights select options with data attributes; Bootstrap's
-   menu styles key off classes. Mirror the focus look. */
-.menu-item[data-focused],
+/* Kobalte select options carry their state in data attributes; Bootstrap
+   menu styles key off classes. The chosen option gets Bootstrap's own
+   "selected" look (semibold — the check indicator marks it too); the
+   highlighted option (keyboard or mouse) maps to the menu hover look.
+   Kobalte also gives the highlighted option real DOM focus, so this must
+   out-cascade Bootstrap's :focus-visible pill (unlayered wins here). */
+.menu-item[data-selected] {
+  font-weight: var(--bs-font-weight-semibold);
+}
+
+.menu-item[data-highlighted],
 .menu-item[data-hovered] {
-  color: var(--bs-menu-item-focus-color);
-  background-color: var(--bs-menu-item-focus-bg);
+  color: var(--bs-menu-item-hover-color);
+  background-color: var(--bs-menu-item-hover-bg);
 }
 
 /* Kobalte TextField propagates validation with data-invalid; Bootstrap
