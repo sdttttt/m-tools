@@ -294,6 +294,16 @@
   cursor: help;
 }
 
+/* Header GitHub link: muted octicon that lights up on hover. */
+.github-link {
+  display: inline-flex;
+  color: var(--fgColor-muted);
+}
+
+.github-link:hover {
+  color: var(--fgColor-accent);
+}
+
 .cursor-pointer {
   cursor: pointer;
 }

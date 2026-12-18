@@ -8,6 +8,7 @@ import {
 } from "@solidjs/router";
 import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/card";
 import { ThemeToggle } from "~/components/ThemeToggle";
+import { GitHubIcon } from "~/components/GitHubIcon";
 import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
 
 // Tool pages are code-split: each lazy() call becomes its own chunk that
@@ -106,7 +107,8 @@ function ToolPage(props: { id: ToolId }) {
     <FadeSwap when={props.id}>
       <Loading
         fallback={
-          <div class="d-flex flex-justify-center p-6">
+          <div class="d-flex flex-column flex-items-center gap-3 p-6">
+            <GitHubIcon size={32} class="anim-pulse color-fg-muted" />
             <span class="f5 color-fg-muted">
               加载中<span class="AnimatedEllipsis"></span>
             </span>
@@ -145,6 +147,15 @@ const AppShell: Component<RouteSectionProps> = (props) => {
               </>
             )}
           </Show>
+          <a
+            class="github-link"
+            href="https://github.com/sdttttt/m-tools"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub 仓库"
+          >
+            <GitHubIcon size={16} />
+          </a>
           <p class="m-0 mt-1 f5 color-fg-muted">个人工具箱</p>
         </div>
         <ThemeToggle />
