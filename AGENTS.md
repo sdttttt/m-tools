@@ -147,8 +147,10 @@ m-tools/
   Primer 没有的少数场景落在 `index.css` 小清单里：`gap-*/gap-x-*/gap-y-*`、`.opacity-50`、
   `.text-truncate`、`.select-none`、`.hover-lift`、`.btn-icon`、`.menu`（select 浮层）、
   `.tool-grid`（auto-fill 网格）、`.dropzone`（虚线选文件卡）、`.cursor-help/.cursor-pointer`、
-  `.minw-0`/`.tnum`、入场动画 `enter-card/enter-view`、`.btn-press`、Kobalte 桥接规则、
-  `.trim-*` 裁剪时间轴。
+  `.minw-0`/`.tnum`、入场动画 `enter-card/enter-view`、`.btn-press`、Kobalte 桥接规则、原生
+  控件 `color-scheme` 映射（Primer 只为 auto 模式映射，显式模式要自己挂）、`.trim-*` 裁剪时间轴。
+  单选/复选框用原生控件（v22 删了 `.form-radio`，`.form-checkbox` 是挂 label 的类），靠
+  `color-scheme` 跟主题。
 - Kobalte 表单注意：`TextField` 的 `value`/`onChange` 挂在 **Root** 上（onChange 收字符串）；
   `Select` 要传 `itemComponent` 且 `<SelectContent />` 必须渲染；`ToggleGroup` 单选 value 是
   字符串；`Select` 的 options/value/onChange 必须同域且选项字符串与 value **逐字相等**（任何
