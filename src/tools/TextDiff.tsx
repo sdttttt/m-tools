@@ -184,6 +184,8 @@ function DiffInput(props: {
   value: string;
   onChange: (value: string) => void;
 }) {
+  // Assigned via the JSX `ref={host}` below; invisible to no-unassigned-vars.
+  // oxlint-disable-next-line no-unassigned-vars
   let host!: HTMLDivElement;
   let view: EditorView | undefined;
   onCleanup(() => view?.destroy());
