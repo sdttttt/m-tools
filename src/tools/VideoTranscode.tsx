@@ -213,6 +213,7 @@ export default function VideoTranscodeTool() {
           <div class="d-flex flex-wrap flex-items-center gap-3">
             <ToggleGroup
               value={target()}
+              variant="outline"
               onChange={(v) => {
                 // Kobalte 在点击已选中项时会取消选择并发 null —— 保持原选项。
                 if (v != null) setTarget(v as EncodeTarget);
