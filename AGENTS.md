@@ -80,9 +80,11 @@ m-tools/
 │   │   ├── img/          # ⭐ 图片管线：probe（魔数+头解析）/decode/pipeline（convert/resize）/
 │   │   │                 #   optimize（各格式无损策略）/resize（pica）/pixel/encoders/
 │   │   │                 #   （png-palette/bmp/tiff/gif/jpeg）+ jpegmeta（JPEG 剥段）
-│   │   └── media/        # ⭐ 视频→GIF：demux（mp4box 抽样本）/probe（WebCodecs 能力探测）/
-│   │                     #   thumbnails（胶片帧）/gif（convert/preview 主管线）/palette（全局调色板
-│   │                     #   + image-q sierra2_4a 抖动）/task（单任务互斥 + AbortController）/types
+│   │   ├── media/        # ⭐ 视频→GIF：demux（mp4box 抽样本）/probe（WebCodecs 能力探测）/
+│   │   │                 #   thumbnails（胶片帧）/gif（convert/preview 主管线）/palette（全局调色板
+│   │   │                 #   + image-q sierra2_4a 抖动）/task（单任务互斥 + AbortController）/types
+│   │   └── oss/          # 第三方依赖页数据：解析 THIRD-PARTY-NOTICES.md（vite ?raw 构建期内嵌，
+│   │                     #   仓库 md 是唯一数据源）→ 分组条目 + 许可全文
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
 │   └── index.css         # 唯一 CSS：primer 引入 + 字体/selection/动效 + Kobalte 桥接 + 补缺工具类 + trim 时间轴
 ├── .github/workflows/
@@ -337,7 +339,8 @@ resources/）已整体移除，不要再引入。
   保留 MIT 与原作者版权；新增 registry 组件时同样处理。
 - 进产物的新依赖：先过无 copyleft 红线，再把版权行补进 `THIRD-PARTY-NOTICES.md`；
   `lightningcss`（MPL-2.0）仅构建期、不进产物，沿用既有声明方式。
-- 网页版未内嵌 `THIRD-PARTY-NOTICES.md`，仓库链接即可。
+- 网页在第三方依赖页（`#/deps`）构建期内嵌并解析 `THIRD-PARTY-NOTICES.md`（vite `?raw`，
+  解析器在 `src/lib/oss/`、有测试锁结构）；仓库 md 仍是唯一数据源，新增依赖时只改它。
 
 ## Git
 

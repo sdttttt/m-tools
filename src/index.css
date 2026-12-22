@@ -318,6 +318,36 @@
   border-top: 1px solid var(--borderColor-muted, var(--color-border-muted));
 }
 
+/* License badges (deps page): @primer/css 22 only ships the uncolored
+   .IssueLabel shape, so rebuild the label pill on theme tokens. The base
+   keeps Primer's metrics (padding/2em radius); variants tint border and
+   text only, so dark mode follows the same tokens automatically. */
+.license-label {
+  display: inline-block;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: var(--base-text-weight-medium, 500);
+  line-height: 18px;
+  white-space: nowrap;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 2em;
+}
+
+.license-label-accent {
+  color: var(--fgColor-accent);
+  border-color: var(--borderColor-accent-emphasis);
+}
+
+.license-label-success {
+  color: var(--fgColor-success);
+  border-color: var(--borderColor-success-emphasis);
+}
+
+.license-label-attention {
+  color: var(--fgColor-attention);
+  border-color: var(--borderColor-attention-emphasis);
+}
+
 .cursor-pointer {
   cursor: pointer;
 }
