@@ -86,10 +86,11 @@
   transform: scale(0.97);
 }
 
-/* Kobalte ToggleButton marks its pressed state with data-pressed; Primer
-   buttons key their selected look off .selected / [aria-selected]. Give
-   pressed toggles the same depressed surface. */
-.btn[data-pressed="true"] {
+/* Kobalte ToggleButton marks its pressed state with data-pressed (empty
+   string when pressed in current versions); Primer buttons key their
+   selected look off .selected / [aria-selected]. Give pressed toggles the
+   same depressed surface — presence selector, both "" and "true" match. */
+.btn[data-pressed] {
   background-color: var(--button-default-bgColor-selected, var(--color-btn-selected-bg));
   box-shadow: var(--shadow-inset, var(--color-primer-shadow-inset));
 }

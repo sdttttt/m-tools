@@ -22,6 +22,7 @@ const TelegraphTool = lazy(() => import("~/tools/Telegraph"));
 const GhRawTool = lazy(() => import("~/tools/GhRaw"));
 const TextDiffTool = lazy(() => import("~/tools/TextDiff"));
 const DependenciesPage = lazy(() => import("~/tools/Dependencies"));
+const VideoTranscodeTool = lazy(() => import("~/tools/VideoTranscode"));
 
 type ToolId =
   | "mp4gif"
@@ -31,7 +32,8 @@ type ToolId =
   | "subconv"
   | "telegraph"
   | "ghraw"
-  | "textdiff";
+  | "textdiff"
+  | "transcode";
 
 const TOOLS: { id: ToolId; name: string; desc: string }[] = [
   { id: "mp4gif", name: "MP4 → GIF", desc: "视频转 GIF 动图，可裁剪、调帧率与画质" },
@@ -70,6 +72,11 @@ const TOOLS: { id: ToolId; name: string; desc: string }[] = [
     name: "文本对比",
     desc: "对比两份文本，GitHub 风格 diff，分屏/统一视图与中文按字高亮",
   },
+  {
+    id: "transcode",
+    name: "视频转码",
+    desc: "偏门视频转通用 MP4（H.264 / H.265 / AV1），本地处理不上传",
+  },
 ];
 
 /** Tool id → page component. Registering a tool touches exactly three
@@ -83,6 +90,7 @@ const TOOL_VIEWS: Record<ToolId, Component> = {
   telegraph: TelegraphTool,
   ghraw: GhRawTool,
   textdiff: TextDiffTool,
+  transcode: VideoTranscodeTool,
 };
 
 function HomeGrid() {
