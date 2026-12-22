@@ -2,28 +2,14 @@
 
 本仓库的原创代码以 Zero-Clause BSD（0BSD）发布，全文见 [`LICENSE`](LICENSE)。
 
-分发的桌面应用是一个 MyGo 壳二进制，内嵌打包后的前端 bundle（第 2 节）与从 registry 复制的
-源码（第 3 节）；网页部署（GitHub Pages）分发同一个前端 bundle。所有工具逻辑都在前端运行，
-其中的第三方组件各自保留原有许可，0BSD 不适用于它们；本文件即为 MIT / Apache-2.0 /
-BSD-3-Clause 要求的声明保留。
+网页部署（GitHub Pages）分发打包后的前端 bundle（第 1 节）与仓库内复制的源码（第 2 节）。
+所有工具逻辑都在前端运行，其中的第三方组件各自保留原有许可，0BSD 不适用于它们；本文件
+即为 MIT / Apache-2.0 / BSD-3-Clause 要求的声明保留。
 
 新增任何会进入产物 bundle 的依赖时，请先确认无 copyleft（GPL / AGPL / MPL / EPL），再同步
 更新本文件。
 
-## 1. 桌面壳二进制中静态链接的模块
-
-| 模块                                                               | 版本     | 许可         | 版权声明                             |
-| ------------------------------------------------------------------ | -------- | ------------ | ------------------------------------ |
-| `github.com/egoist/mygo`                                           | v0.10.0  | MIT          | Copyright (c) 2026 MyGo contributors |
-| `github.com/ebitengine/purego`                                     | v0.11.3  | Apache-2.0   | 见下文 Apache License 2.0            |
-| `golang.org/x/net`                                                 | v0.59.0  | BSD-3-Clause | Copyright 2009 The Go Authors        |
-| `golang.org/x/text`                                                | v0.43.0  | BSD-3-Clause | Copyright 2009 The Go Authors        |
-| Go 标准库（含 vendored `golang.org/x/crypto`、`golang.org/x/sys`） | go1.27.3 | BSD-3-Clause | Copyright 2009 The Go Authors        |
-
-（`x/net` 与 `x/text` 是 mygo 的间接依赖，随模块图进入壳二进制。模块图中存在但未被链接进
-本应用的依赖，例如 MyGo 原生 GoUI 渲染器与音频解码库，不在此列。）
-
-## 2. 前端 bundle（`dist`，网页部署与桌面壳共用）
+## 1. 前端 bundle（`dist`）
 
 ### MIT
 
@@ -34,7 +20,6 @@ BSD-3-Clause 要求的声明保留。
 | `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                                                                                                                                                                           | 1.8.1 / 1.8.1 / 0.2.13                                                                                                                                                        | Copyright (c) 2021-present Floating UI contributors                              |
 | `@solid-primitives/*`（a11y、controlled-signal、event-listener、focus、form、i18n、interaction、keyboard、keyed、map、media、platform、presence、props、refs、resize-observer、rootless、scroll、static-store、trigger、upload、utils） | 1.0.1 / 1.0.0 / 3.0.0 / 1.1.1 / 1.0.2 / 3.0.1 / 1.2.2 / 2.1.0 / 3.0.0 / 1.0.0 / 4.0.0 / 1.0.0 / 1.1.1 / 4.0.0 / 3.0.0 / 4.1.2 / 2.0.1 / 3.1.1 / 1.0.1 / 3.0.0 / 1.0.0 / 7.1.1 | Copyright (c) 2021 Solid Primitives Working Group                                |
 | `@primer/css`（CSS 框架，仅编译样式表进产物）                                                                                                                                                                                           | 22.3.5                                                                                                                                                                        | Copyright (c) 2021 GitHub Inc.                                                   |
-| `mygo-runtime`                                                                                                                                                                                                                          | 0.10.0                                                                                                                                                                        | Copyright (c) 2026 MyGo contributors                                             |
 | `gifenc`（GIF 编码）                                                                                                                                                                                                                    | 1.0.3                                                                                                                                                                         | Copyright (c) 2021 Matt DesLauriers                                              |
 | `image-q`（调色板量化与抖动）                                                                                                                                                                                                           | 4.0.0                                                                                                                                                                         | Copyright (c) 2015 Igor Bezkrovny                                                |
 | `gifuct-js`（GIF 解码）                                                                                                                                                                                                                 | 2.1.2                                                                                                                                                                         | Copyright (c) 2015 Matt Way                                                      |
@@ -71,19 +56,18 @@ BSD-3-Clause 要求的声明保留。
 
 libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..." 条款指 Google）。
 
-## 3. 仓库内复制的第三方源码（保留 MIT 许可）
+## 2. 仓库内复制的第三方源码（保留 MIT 许可）
 
 - `src/components/ui/*.tsx` —— 从 [solid-ui](https://www.solid-ui.com) registry 复制的组件，
   MIT License，版权归 solid-ui / shadcn 各自作者。
 
 这些文件的版权与许可归原作者，不因本仓库采用 0BSD 而变更。
 
-## 4. 仅构建期使用（不随产物分发）
+## 3. 仅构建期使用（不随产物分发）
 
 | 包                                                                                                                                             | 许可       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `typescript`                                                                                                                                   | Apache-2.0 |
-| `mygo-cli`（含各平台二进制）                                                                                                                   | MIT        |
 | `vite`、`rolldown`、`@solidjs/vite-plugin`、`oxlint`、`oxfmt`、`postcss`、`@babel/*`、`babel-preset-solid`、`babel-plugin-jsx-dom-expressions` | MIT        |
 | `vitest`                                                                                                                                       | MIT        |
 | `lightningcss`                                                                                                                                 | MPL-2.0    |
@@ -95,13 +79,10 @@ libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..."
 互惠义务不及于本项目自身代码与其构建产出（`dist`）。`caniuse-lite`（CC-BY-4.0）
 是 browserslist 的构建期数据，不进入产物。
 
-## 5. 运行时外部依赖（未捆绑分发）
+## 4. 运行时外部依赖（未捆绑分发）
 
-- **Windows WebView2 Runtime / macOS WKWebView**：操作系统或 OEM 组件，由
-  Microsoft / Apple 分发，本项目不再分发它们。
-
-（工具逻辑全部在浏览器内运行，无外部进程依赖：视频解码走浏览器 WebCodecs，
-图像编解码走浏览器能力 + 随 bundle 分发的 WASM 模块，见第 2 节。）
+- 无外部进程依赖：工具逻辑全部在浏览器内运行，视频解码走浏览器 WebCodecs，
+  图像编解码走浏览器能力 + 随 bundle 分发的 WASM 模块（见第 1 节）。
 
 ## 许可全文
 

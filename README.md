@@ -1,6 +1,6 @@
 # M-Tools
 
-一个跑在浏览器里的个人工具箱（macOS / Windows 也有桌面版），为了方便网上冲浪做的。
+一个跑在浏览器里的个人工具箱，为了方便网上冲浪做的。
 所有工具逻辑都在本地浏览器中运行，不上传任何文件。
 
 <img width="908" height="320" alt="图片" src="https://github.com/user-attachments/assets/7e648bc9-aaf1-4768-a4f8-0f0a7efd417d" />
@@ -19,25 +19,20 @@
 
 **网页版**：<https://gh.sdttttt.online/m-tools/>（master 分支自动部署），数据全在本地处理。
 
-**桌面版**：从 [Releases](https://github.com/sdttttt/m-tools/releases) 下载安装包
-（macOS universal / Windows x64）。桌面版与网页版共用同一套前端实现，MyGo 仅作
-窗口壳打包，无后端逻辑。
-
 各工具的浏览器边界：保存文件在 Chromium 系浏览器有完整的"另存为"对话框，其他浏览器
 落到下载目录；订阅 URL 直接拉取可能被目标站的跨域策略拦截（此时先下载再粘贴/上传即可）；
 超大图片受浏览器 canvas 尺寸上限约束。
 
 ## 开发
 
-需要 [Go](https://go.dev)（仅桌面壳）与 [Bun](https://bun.sh)。
+需要 [Bun](https://bun.sh)。
 
 ```bash
 bun install
 
-bun run dev:web  # 纯前端开发（浏览器打开 http://localhost:5173）
-bun run dev      # 桌面开发窗口（MyGo 壳 + 前端热更新）
-bun run build    # 打包桌面应用到 build/
-bun run test     # 前端单元测试（vitest）
+bun run dev        # 前端开发（浏览器打开 http://localhost:5173）
+bun run build:web  # 前端产物 dist/（GitHub Pages 部署）
+bun run test       # 前端单元测试（vitest）
 ```
 
 技术栈：SolidJS + TypeScript + Tailwind CSS；视频解码 WebCodecs + mp4box.js，GIF 编码

@@ -4,9 +4,7 @@
   "license": "0BSD",
   "type": "module",
   "scripts": {
-    "dev": "mygo dev",
-    "dev:web": "vite",
-    "build": "mygo build",
+    "dev": "vite",
     "build:web": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint .",
@@ -42,7 +40,6 @@
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "^26.6.12",
     "@types/pica": "^9.0.5",
-    "mygo-cli": "^0.10.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "postcss": "^8.5.35",

@@ -1,6 +1,4 @@
-# Deploy the web build to GitHub Pages on every master push. The same
-# dist/ is embedded into the desktop shell by `mygo build` (CI), so the
-# two deployments share one artifact source.
+# Deploy the web build to GitHub Pages on every master push.
 #
 # Build and deploy are separate jobs: re-running a failed deploy then
 # never re-uploads the artifact (two same-name artifacts make the

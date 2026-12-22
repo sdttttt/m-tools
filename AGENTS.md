@@ -3,32 +3,31 @@
 ## 项目定位
 
 个人工具箱，**纯 Web 应用**：全部工具逻辑在浏览器本地运行（不上传任何数据），网页版部署在
-GitHub Pages（master push 自动部署）。同一份前端产物由 **MyGo 壳**（webview 模式）打包成
-macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业务逻辑**，不做 IPC 服务。
-功能以"日常高频小工具"为单位逐步增加（功能清单由用户安排，不要擅自增加业务功能）。
+GitHub Pages（master push 自动部署）。曾用 MyGo 打包桌面端，现桌面支持已整体移除，
+不再支持桌面打包。
+功能以“日常高频小工具”为单位逐步增加（功能清单由用户安排，不要擅自增加业务功能）。
 
 ## 技术栈（不要替换）
 
-| 层            | 选型                                                                                    | 说明                                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 桌面壳        | [MyGO](https://github.com/egoist/mygo)（`github.com/egoist/mygo`）**只用 webview 模式** | 仅窗口装配（`desktop/main.go`），无 `BindAs`、无 IPC                                                         |
-| 前端框架      | SolidJS 2 + TypeScript（`@solidjs/web` 2 承载 DOM JSX/渲染）                            | 网页与桌面 webview 共用同一份 `dist`                                                                         |
-| 包管理        | bun                                                                                     | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
-| 构建器        | vite（+ `@solidjs/vite-plugin`）                                                        | `base: "./"`（Pages 子路径与内嵌 dist 双兼容）                                                               |
-| 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                   | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
-| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Primer CSS 样式层**  | Kobalte 只管行为/a11y，视觉全部走 Primer 类（`@primer/css@22.3.4`，锁精确版本，只取编译产物 CSS）            |
-| Lint / 格式化 | oxlint / oxfmt                                                                          | 不引入 eslint / prettier / biome                                                                             |
-| 单元测试      | vitest（`bun run test`，environment node）                                              | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
-| 视频 demux    | `mp4box`（BSD-3-Clause）                                                                | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
-| 视频解码      | 浏览器 WebCodecs（`VideoDecoder` 硬解）                                                 | 不用 ffmpeg.wasm（体积与 GPL 问题；Pages 也无 COOP/COEP）                                                    |
-| GIF 编码      | `gifenc` + `image-q`（量化 + sierra2_4a 抖动）                                          | image-q 的 sierra2_4a 与原 ffmpeg 桌面版抖动同款                                                             |
-| 图像缩放      | `pica`（Lanczos3）                                                                      | 质量 ≥ 原桌面版的 CatmullRom                                                                                 |
-| 无损 WebP/PNG | `@jsquash/webp`、`@jsquash/png`（现成 WASM：libwebp / Rust png crate）                  | 只在纯 JS 无解处用 WASM（见决策规则）；不自研 Rust 工具链                                                    |
+| 层            | 选型                                                                                   | 说明                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 前端框架      | SolidJS 2 + TypeScript（`@solidjs/web` 2 承载 DOM JSX/渲染）                           | 同一份 `dist` 部署在 GitHub Pages                                                                            |
+| 包管理        | bun                                                                                    | 前端依赖一律 `bun add`，不用 npm/pnpm/yarn                                                                   |
+| 构建器        | vite（+ `@solidjs/vite-plugin`）                                                       | `base: "./"`（Pages 项目子路径兼容）                                                                         |
+| 路由          | `@solidjs/router` 2（`createRouter` + `hashHistory`）                                  | hash 路由：`#/`=网格、`#/<toolId>`=工具页；无 `<A>`/`<Navigate>` 组件，导航走 `useNavigate`                  |
+| 组件库        | [solid-ui](https://www.solid-ui.com)（Kobalte 2 headless 行为）+ **Primer CSS 样式层** | Kobalte 只管行为/a11y，视觉全部走 Primer 类（`@primer/css@22.3.4`，锁精确版本，只取编译产物 CSS）            |
+| Lint / 格式化 | oxlint / oxfmt                                                                         | 不引入 eslint / prettier / biome                                                                             |
+| 单元测试      | vitest（`bun run test`，environment node）                                             | 只测纯逻辑（解析器/编码器/字节操作）；浏览器 API 靠 dev 人工验证                                             |
+| 视频 demux    | `mp4box`（BSD-3-Clause）                                                               | MP4/MOV/M4V 容器；**选库红线：进产物的依赖无 copyleft（禁 GPL/AGPL/MPL/EPL），mediabunny 因 MPL-2.0 被排除** |
+| 视频解码      | 浏览器 WebCodecs（`VideoDecoder` 硬解）                                                | 不用 ffmpeg.wasm（体积与 GPL 问题；Pages 也无 COOP/COEP）                                                    |
+| GIF 编码      | `gifenc` + `image-q`（量化 + sierra2_4a 抖动）                                         | image-q 的 sierra2_4a 与原 ffmpeg 桌面版抖动同款                                                             |
+| 图像缩放      | `pica`（Lanczos3）                                                                     | 质量 ≥ 原桌面版的 CatmullRom                                                                                 |
+| 无损 WebP/PNG | `@jsquash/webp`、`@jsquash/png`（现成 WASM：libwebp / Rust png crate）                 | 只在纯 JS 无解处用 WASM（见决策规则）；不自研 Rust 工具链                                                    |
 
 ## 架构与数据流
 
 ```
-┌─ 浏览器（GitHub Pages）或 webview（桌面壳）────────────────┐
+┌─ 浏览器（GitHub Pages / 任意静态托管）─────────────┐
 │ SolidJS (src/)                                             │
 │  tools/*.tsx ──▶ lib/<工具域名>/ 纯 TS 实现                 │
 │  lib/files.ts ── browser-fs-access（选文件/保存/下载降级）   │
@@ -39,22 +38,16 @@ macOS / Windows 桌面应用——**Go 侧只有窗口装配，没有任何业�
    保存用 saveBlob（Chromium 对话框 / 其他浏览器下载）
 ```
 
-- 前端不 import `mygo-runtime`（桌面壳只在 mygo build 时内嵌 dist；`mygo-runtime` 仍在依赖里
-  仅因历史遗留，新代码禁止引入）。
-- 版本号唯一来源 `mygo.config.ts` 的 `version`；`app.go` 的 `Version` 常量与之同步（CI 检查
-  一致性）。网页页脚显示构建日期：vite 构建时注入 `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
+- 无应用版本号（随桌面打包一起移除）；网页页脚显示构建日期：vite 构建时注入
+  `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
 
 ## 目录结构
 
-前端直接住在仓库根（无 webview/ 包装）；Go 壳在 desktop/。
+前端直接住在仓库根。
 
 ```
 m-tools/
-├── desktop/main.go       # MyGo 桌面壳：窗口装配（title/尺寸/背景色/StateKey），保持薄
-├── app.go                # 根包 mtools：AppName/Version 元数据（版本与 mygo.config.ts 同步）
-├── go.mod                # 仅 mygo + 间接依赖；业务 Go 模块已全部移除
-├── mygo.config.ts        # MyGo 唯一配置（main=desktop/devUrl/devCommand/buildCommand/frontendDist=dist）
-├── package.json          # 前端 manifest：mygo 编排脚本 + 前端依赖（worker/ 部署工具链单独一份）
+├── package.json          # 前端 manifest：脚本 + 前端依赖（worker/ 部署工具链单独一份）
 ├── bun.lock              # 前端单一 lock（worker/ 部署工具链有自己的 package.json + lock）
 ├── index.html            # 前端入口 HTML
 ├── vite.config.ts        # base "./" + __BUILD_DATE__ define + solid 插件 + ~ 别名
@@ -62,8 +55,7 @@ m-tools/
 ├── tsconfig.json         # strict；jsx preserve；paths ~/* → src
 ├── ui.config.json        # solidui-cli 配置（别名 ~/components/ui、~/lib/utils）
 ├── .oxfmtrc.json         # oxfmt 配置（忽略 dist/build）
-├── public/icon.png       # 网页 favicon；resources/icon.png 是桌面包图标的 mygo 约定
-├── resources/icon.png    # 桌面 app bundle 图标（mygo build 约定路径）
+├── public/icon.png       # 网页 favicon
 ├── src/                  # ⭐ 前端源码
 │   ├── index.tsx         # render(App)；import index.css
 │   ├── App.tsx           # 路由外壳：TOOL_VIEWS 注册表 + hash 路由（#/ 网格、#/<id> 工具页）+ 页头页脚
@@ -94,9 +86,7 @@ m-tools/
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
 │   └── index.css         # 唯一 CSS：primer 引入 + 字体/selection/动效 + Kobalte 桥接 + 补缺工具类 + trim 时间轴
 ├── .github/workflows/
-│   ├── ci.yml            # test（版本一致性/gofmt/go vet+build+test/mygo vet/worker tsc/前端
-│   │                     #   format/lint/typecheck/test）→ build（darwin universal / windows amd64
-│   │                     #   安装包）→ release（tag 触发）
+│   ├── ci.yml            # test（前端 format/lint/typecheck/test + worker tsc）
 │   └── pages.yml         # master push → build:web → deploy GitHub Pages
 ├── worker/               # ⭐ 订阅 / Telegraph / GitHub Raw 拉取代理（Cloudflare Worker，自选部署）：
 │                         #   worker.ts（TS 入口，workers-types 类型）+ cloudflare.config.ts（仅路由
@@ -107,24 +97,20 @@ m-tools/
 └── THIRD-PARTY-NOTICES.md
 ```
 
-布局规则：前端源码只进 `src/`（配置文件在根）；Go 只剩 `desktop/main.go` + 根 `app.go`；
-新增工具的实现放 `src/lib/<工具域名>/`，页面放 `src/tools/`。历史包袱：`webview/src/mygo.ts`
-生成物已删除，禁止再生成或引入。
+布局规则：前端源码只进 `src/`（配置文件在根）；新增工具的实现放 `src/lib/<工具域名>/`，
+页面放 `src/tools/`。历史包袱：MyGo 桌面壳（desktop/、app.go、go.mod、mygo.config.ts、
+resources/）已整体移除，不要再引入。
 
 ## 常用命令
 
-| 命令                                                | 作用                                                     |
-| --------------------------------------------------- | -------------------------------------------------------- |
-| `bun run dev`                                       | 桌面开发：vite dev server + MyGo 应用窗口（热更新）      |
-| `bun run dev:web`                                   | 纯前端 dev server（浏览器调试，`http://localhost:5173`） |
-| `bun run test`                                      | vitest 单元测试（纯逻辑）                                |
-| `bun run build:web`                                 | 前端产物 `dist/`（Pages 与桌面共用）                     |
-| `bun run typecheck` / `lint` / `format`             | 前端检查（tsc / oxlint / oxfmt，作用于 src/ 与配置）     |
-| `go vet ./...` / `go build ./...` / `go test ./...` | Go 壳检查（只剩 desktop/ 与根包）                        |
-| `bunx mygo vet .`                                   | MyGo 静态检查（窗口 goroutine 捕获等）                   |
-| `cd worker && bun run typecheck`                    | Worker TS 类型检查（tsc + workers-types）                |
-| `cd worker && bunx cf deploy`                       | 部署拉取代理 Worker（首次先 `bunx cf auth login`）       |
-| `bun run build`                                     | `mygo build` 打包桌面应用到 `build/`                     |
+| 命令                                    | 作用                                                   |
+| --------------------------------------- | ------------------------------------------------------ |
+| `bun run dev`                           | 前端 dev server（浏览器调试，`http://localhost:5173`） |
+| `bun run test`                          | vitest 单元测试（纯逻辑）                              |
+| `bun run build:web`                     | 前端产物 `dist/`（Pages 部署）                         |
+| `bun run typecheck` / `lint` / `format` | 前端检查（tsc / oxlint / oxfmt，作用于 src/ 与配置）   |
+| `cd worker && bun run typecheck`        | Worker TS 类型检查（tsc + workers-types）              |
+| `cd worker && bunx cf deploy`           | 部署拉取代理 Worker（首次先 `bunx cf auth login`）     |
 
 ## 开发约定
 
@@ -165,8 +151,6 @@ m-tools/
 - **主题机制**：`lib/theme.ts` 唯一来源，`light|dark|system` 持久化 localStorage(`mtools-theme`)，
   默认跟随系统，解析结果写成 `<html data-color-mode>` + `data-light-theme="light"` /
   `data-dark-theme="dark"`（Primer 的调色板挂这套属性）。
-  桌面窗口背景色是 `desktop/main.go` 里的 CSS `light-dark()` 常量（自动跟系统），不再有 IPC
-  同步。
 - **文件交互统一走 `lib/files.ts`**：选文件 `pickFiles({ mimeTypes, extensions, multiple })`
   （取消抛 AbortError，页面静默）；保存 `saveBlob(blob, defaultName)`（Chromium 真对话框返回
   用户实际输入的文件名，其他浏览器落下载目录；取消返回 null——页面不要把 null 当失败）。
@@ -177,19 +161,10 @@ m-tools/
   `lib/img.ts` 的 `RowState`。
 - 必须同时适配浅色/深色。
 
-### Go 壳（desktop/）
-
-- 只做窗口装配（`mygo.App.WhenReady` + `mygo.NewWindow`）；**不新增任何 `BindAs`/业务逻辑**——
-  业务一律写前端。
-- 窗口 `BackgroundColor` 用 CSS `light-dark(#ffffff, #0d1117)`（与 Primer 的画布色对齐），由
-  系统外观自动选择，防启动闪白/闪黑。
-- 服务方法/doc comment/json tag 等旧约定随 IPC 层一起移除。
-
 ### 代码风格
 
-- 提交前：`bun run format` + `bun run lint` + `bun run typecheck` + `bun run test`；
-  Go 用 gofmt（`gofmt -w`）。
-- 生成物：根 `bun.lock` 正常提交；`dist/`、`build/` 进 .gitignore。
+- 提交前：`bun run format` + `bun run lint` + `bun run typecheck` + `bun run test`。
+- 生成物：根 `bun.lock` 正常提交；`dist/` 进 .gitignore。
 - 依赖纪律：新增进 bundle 的依赖必须无 copyleft（GPL / AGPL / MPL / EPL 一律排除），确认后把
   版权行补进 `THIRD-PARTY-NOTICES.md`（构建期依赖单独小节）。缺类型的包在 `src/types/*.d.ts`
   写最小声明。
@@ -328,54 +303,41 @@ m-tools/
   `Content-Length`，代理路径进度只有字节数（与旧版一致）。整包进浏览器内存，更大文件受
   设备内存约束。GitHub 对代理出口 IP 限速时报错文案引导稍后再试。
 
-## 版本与构建
+## 构建与部署
 
-- 版本号同步三处同一值：`mygo.config.ts` 的 `version`（唯一来源）、根包 `app.go` 的 `Version`
-  常量、网页页脚（vite define 注入）。格式 `YYYY.MM.DD`（CalVer），发版时一并改。
-- `mygo build` 内嵌 `frontendDist`（`dist/`）进壳二进制；`build/` 下按平台输出
-  （macOS app bundle / Windows exe）。
+- 无应用版本号（随桌面打包一起移除）；页脚构建日期由 vite define 注入
+  `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
 - 网页部署走 `.github/workflows/pages.yml`：master push → `bun run build:web` →
   `actions/deploy-pages`；产物 base 是相对路径，Pages 项目子路径直接可用。
 
-## CI 与发布（.github/workflows/ci.yml）
+## CI（.github/workflows/ci.yml）
 
-- 路径过滤：PR 级 `paths-ignore`（.md/LICENSE/THIRD-PARTY-NOTICES.md/.gitignore）
-  直接跳过；master push 由 `changes` job（`dorny/paths-filter@v3`，白名单在 ci.yml 的
-  `changes` job 里维护）判定，纯文档改动跳过 `test`/`build`；tag push 无条件全跑（不要给
-  push 加触发级 `paths`/`paths-ignore`，会误杀 release）。
-- `test`：版本一致性、gofmt、`go vet/build/test ./...`（壳）、`bunx mygo vet .`、前端
-  `format:check`/`lint`/`typecheck`/**`test`**——普通 push/PR 只跑这个 job。
-- `build` **仅 tag push（vX.Y.Z）运行**：test 通过后在 macos-15 构建 `darwin/universal`、
-  windows-latest 构建 `windows/amd64` 安装包（桌面安装包是发布产物，日常 push 不构建；
-  网页部署走独立的 pages.yml）。
-- 打 tag `vX.Y.Z`：`release` 用 `gh release` 发布 dmg/exe（tag 必须与版本一致，否则 `test`
-  失败）。
-- 已移除的旧检查（不要再加回）：`bun run generate` 生成物漂移（mygo.ts 已删）、webp/ffmpeg
-  构建变体测试（模块已删）。
+- 触发：master push 与 PR；PR 级 `paths-ignore`（.md/LICENSE/THIRD-PARTY-NOTICES.md/
+  .gitignore）直接跳过纯文档改动。
+- `test` 单 job：前端 `format:check`/`lint`/`typecheck`/**`test`** + worker `typecheck`。
+- 已移除的旧检查（不要再加回）：版本一致性/gofmt/go 检查/`mygo vet`（桌面壳已删）、
+  tag 触发的 build/release 安装包 job（桌面发布已停）、`changes` paths-filter job、
+  `bun run generate` 生成物漂移、webp/ffmpeg 构建变体测试。
 
 ## 验证清单（提交前 / 大改后）
 
 1. `bun run format` → `bun run lint` → `bun run typecheck` → `bun run test`
-2. `go vet ./...` && `go build ./...` && `gofmt -l .`（壳）
-3. `bun run build:web`（确认 dist 可构建、相对路径产物）
-4. UI 改动：`bun run dev`（桌面）或 `bun run dev:web`（浏览器）实际跑一次，确认窗口、深浅色、
-   文件选择/保存正常
-5. MyGo 壳改动：`bunx mygo vet .`
-6. 改过 subconv/img/media 的移植逻辑：对应 vitest 必须全绿；动过编码器要补/改字节级用例
-7. Worker 改动：`cd worker && bun run typecheck`；本地冒烟 `bunx cf dev`；部署 `bunx cf deploy`
+2. `bun run build:web`（确认 dist 可构建、相对路径产物）
+3. UI 改动：`bun run dev` 实际跑一次，确认深浅色、文件选择/保存正常
+4. 改过 subconv/img/media 的移植逻辑：对应 vitest 必须全绿；动过编码器要补/改字节级用例
+5. Worker 改动：`cd worker && bun run typecheck`；本地冒烟 `bunx cf dev`；部署 `bunx cf deploy`
 
 ## 许可
 
 - 原创代码以 **0BSD** 发布（`LICENSE`，版权行 `Copyright (C) 2026 sdttttt`）。
 - 前端 bundle 与 WASM 模块里的第三方组件**不是** 0BSD：完整清单、版权行与许可全文在
-  `THIRD-PARTY-NOTICES.md`（Go 壳侧 mygo/purego/x/net/x/text + 标准库；前端含 @jsquash 内嵌的
-  libwebp（BSD-3 + PATENTS）与 image-rs png crate（MIT OR Apache-2.0））。
+  `THIRD-PARTY-NOTICES.md`（前端含 @jsquash 内嵌的 libwebp（BSD-3 + PATENTS）与
+  image-rs png crate（MIT OR Apache-2.0））。
 - `src/components/ui/` 与 `src/lib/utils.ts` 是复制的 solid-ui / shadcn 代码，
   保留 MIT 与原作者版权；新增 registry 组件时同样处理。
 - 进产物的新依赖：先过无 copyleft 红线，再把版权行补进 `THIRD-PARTY-NOTICES.md`；
   `lightningcss`（MPL-2.0）仅构建期、不进产物，沿用既有声明方式。
-- 桌面壳的 `THIRD-PARTY-NOTICES.md` 经 `mygo.config.ts` 的 `resources` 复制到可执行文件旁
-  （macOS 为 `Contents/Resources`），网页版随 dist 发布（页面未内嵌该文档，仓库链接即可）。
+- 网页版未内嵌 `THIRD-PARTY-NOTICES.md`，仓库链接即可。
 
 ## Git
 

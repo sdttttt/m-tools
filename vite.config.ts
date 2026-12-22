@@ -6,8 +6,8 @@ import path from "node:path";
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  // Relative asset URLs so the same dist works embedded in the desktop
-  // shell and deployed under the GitHub Pages project subpath.
+  // Relative asset URLs so the site deploys under the GitHub Pages
+  // project subpath.
   base: "./",
   define: {
     // Build date (UTC) shown in the page footer; stamped at build time.
@@ -19,10 +19,7 @@ export default defineConfig({
     alias: { "~": path.resolve(rootDir, "src") },
   },
   server: {
-    // The app loads this address during `mygo dev` (devUrl in mygo.config.ts).
     port: 5173,
     strictPort: true,
-    // The development app and the packaged builds are not the page's.
-    watch: { ignored: ["**/.mygo/**", "**/build/**"] },
   },
 });
