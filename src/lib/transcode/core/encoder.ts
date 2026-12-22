@@ -14,6 +14,9 @@ export interface EncodeParams {
   quality: QualityTier;
   /** Height cap in pixels; undefined keeps the source size. */
   maxHeight?: number;
+  /** Display rotation to bake into the pixels (0/90/180/270). The pick's
+   * width/height are the post-rotation (upright) output dimensions. */
+  rotationDeg?: number;
 }
 
 export interface EncoderPick {
@@ -25,6 +28,8 @@ export interface EncoderPick {
   height: number;
   /** Keyframe interval in frames (from the adapter's GOP policy). */
   gopFrames: number;
+  /** Display rotation this pick bakes in (degrees; 0 = upright). */
+  rotationDeg?: number;
   /** Expected frame count, for progress mapping (0 = unknown). */
   expectedFrames: number;
   /** Nominal frame duration in µs, for decode-order DTS reconstruction

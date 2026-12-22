@@ -13,12 +13,14 @@ export interface VideoDecoderAdapter {
   /** True when this browser can decode the given configuration. */
   probe(config: DecoderConfigData): Promise<boolean>;
   /** Decodes the whole stream, pushing frames to `out` in presentation
-   * order. Rejects with a Chinese error on decoder failure; resolves after
-   * flushing the tail. Rejects with the signal's abort reason. */
+   * order. `out` may return a promise (frame-queue backpressure); the
+   * decoder awaits it before producing the next frame. Rejects with a
+   * Chinese error on decoder failure; resolves after flushing the tail.
+   * Rejects with the signal's abort reason. */
   decode(
     chunks: AsyncIterable<EncodedSample>,
     config: DecoderConfigData,
-    out: (frame: DecodedFrame) => void,
+    out: (frame: DecodedFrame) => void | Promise<void>,
     signal: AbortSignal,
   ): Promise<void>;
 }

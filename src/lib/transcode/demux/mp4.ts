@@ -16,8 +16,8 @@ import type {
   Source,
   VideoTrackInfo,
 } from "../core/types";
-import { extensionMatches } from "../core/strategy";
-import { extractAacAsc } from "./esds";
+import { extensionMatches, rotationFromMatrix } from "../core/strategy";
+import { esdsAudioObjectType, extractAacAsc } from "./esds";
 
 const ISO_TOP_TYPES = new Set(["ftyp", "moov", "mdat", "styp", "free", "skip", "wide", "pnot"]);
 
@@ -380,6 +380,7 @@ export const MP4_DEMUXER: DemuxerAdapter = {
       description,
       width,
       height,
+      rotationDeg: rotationFromMatrix(vTrack.matrix),
       fps: fps > 0 ? fps : 0,
       frameCount: rawSamples.length,
       durationUs: Math.round(durationSec * 1e6),
@@ -391,17 +392,24 @@ export const MP4_DEMUXER: DemuxerAdapter = {
     let audioAsc: Uint8Array | undefined;
     let audioTrackId: number | null = null;
     if (aTrack) {
-      const aKind = audioKindOf(aTrack.codec ?? "");
+      const aBase = audioKindOf(aTrack.codec ?? "");
+      // mp4a sample entries ride both AAC (esds object type 0x40) and MP3
+      // (0x69/0x6B). The object type decides: muxing MP3 bytes as AAC
+      // corrupts the passthrough track, so reclassify those as mp3 — the
+      // reencode/fallback pipes handle them properly.
+      const aEntry = mp4.getTrackById(aTrack.id)?.mdia.minf.stbl?.stsd?.entries[0];
+      const esds =
+        aBase === "aac" && aEntry
+          ? await readEntryBox(source, aEntry, "esds", AUDIO_ENTRY_HEADER)
+          : undefined;
+      const oti = esds ? esdsAudioObjectType(esds) : null;
+      const aKind: AudioCodecKind = aBase === "aac" && oti != null && oti !== 0x40 ? "mp3" : aBase;
       const aRaw = (aTrack as unknown as { audio?: Mp4AudioInfo }).audio;
       const sampleRate = aRaw?.sample_rate ?? 0;
       const channels = aRaw?.channel_count ?? 0;
       if (aKind !== "other" && sampleRate > 0 && channels > 0) {
-        if (aKind === "aac") {
-          const aEntry = mp4.getTrackById(aTrack.id)?.mdia.minf.stbl?.stsd?.entries[0];
-          if (aEntry) {
-            const esds = await readEntryBox(source, aEntry, "esds", AUDIO_ENTRY_HEADER);
-            audioAsc = esds ? extractAacAsc(esds) : undefined;
-          }
+        if (aKind === "aac" && esds) {
+          audioAsc = extractAacAsc(esds);
         }
         audioInfo = {
           track: aTrack.id,

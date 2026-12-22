@@ -4,6 +4,7 @@ import {
   extensionMatches,
   planTranscode,
   resolveDimensions,
+  rotationFromMatrix,
   selectAudio,
   type AudioCaps,
   type TranscodeCaps,
@@ -97,6 +98,19 @@ describe("detectContainer", () => {
     const junk = HEAD([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(detectContainer("home-video.m4v", junk)).toBe("mp4");
     expect(detectContainer("home-video.avi", junk)).toBe("avi");
+  });
+
+  it("sniffs MPEG-TS within the 256-byte head window callers pass", () => {
+    // The old third-sync check read index 376 — past the head callers
+    // actually provide, so magic detection could never fire.
+    const ts = new Uint8Array(256);
+    ts[0] = 0x47;
+    ts[188] = 0x47;
+    expect(detectContainer("a.ts", ts)).toBe("mpegts");
+    const short = new Uint8Array(64);
+    short[0] = 0x47;
+    // Too short for the sync pitch; an unknown extension gets no fallback.
+    expect(detectContainer("a.dat", short)).toBeNull();
   });
 
   it("returns null for unknown files", () => {
@@ -214,5 +228,22 @@ describe("planTranscode", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.plan.audioTrack).toBeNull();
+  });
+});
+
+describe("rotationFromMatrix", () => {
+  it("reads the standard mp4 rotation matrices", () => {
+    // [a b u c d v tx ty w] — the linear part decides the display rotation.
+    expect(rotationFromMatrix([1, 0, 0, 0, 1, 0, 0, 0, 1])).toBe(0);
+    expect(rotationFromMatrix([0, 1, 0, -1, 0, 0, 1080, 0, 1])).toBe(90);
+    expect(rotationFromMatrix([-1, 0, 0, 0, -1, 0, 1920, 1080, 1])).toBe(180);
+    expect(rotationFromMatrix([0, -1, 0, 1, 0, 0, 0, 1920, 1])).toBe(270);
+  });
+
+  it("treats missing, truncated and degenerate matrices as upright", () => {
+    expect(rotationFromMatrix(undefined)).toBe(0);
+    expect(rotationFromMatrix([])).toBe(0);
+    expect(rotationFromMatrix([0, 0, 0, 0, 0, 0, 0, 0, 1])).toBe(0);
+    expect(rotationFromMatrix([5, 0, 0, 0, 5, 0, 0, 0, 1])).toBe(0);
   });
 });

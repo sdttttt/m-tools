@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractAacAsc } from "./esds";
+import { esdsAudioObjectType, extractAacAsc } from "./esds";
 
 // Builds an esds payload with the descriptor tree the muxers produce:
 // version/flags + ES_Descriptor(0x03){ ES_ID, flags,
@@ -35,5 +35,32 @@ describe("extractAacAsc", () => {
   it("returns undefined for malformed payloads", () => {
     expect(extractAacAsc(new Uint8Array([0, 0, 0, 0]))).toBeUndefined();
     expect(extractAacAsc(new Uint8Array())).toBeUndefined();
+  });
+});
+
+describe("esdsAudioObjectType", () => {
+  // Same tree shape as esdsWithAsc, but the object type byte is a parameter.
+  const esdsWithOti = (oti: number, withDsi: boolean): Uint8Array => {
+    const dcdBody = [oti, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const dsi = withDsi ? [0x05, 2, 0x12, 0x10] : [];
+    const dcd = [0x04, dcdBody.length + dsi.length, ...dcdBody, ...dsi];
+    const esBody = [0, 1, 0, ...dcd];
+    const es = [0x03, esBody.length, ...esBody];
+    return new Uint8Array([0, 0, 0, 0, ...es]);
+  };
+
+  it("reports 0x40 for MPEG-4 AAC", () => {
+    expect(esdsAudioObjectType(esdsWithOti(0x40, true))).toBe(0x40);
+    expect(esdsAudioObjectType(esdsWithOti(0x40, false))).toBe(0x40);
+  });
+
+  it("reports MPEG audio object types for MP3-in-mp4a", () => {
+    expect(esdsAudioObjectType(esdsWithOti(0x69, false))).toBe(0x69);
+    expect(esdsAudioObjectType(esdsWithOti(0x6b, false))).toBe(0x6b);
+  });
+
+  it("returns null for unusable payloads", () => {
+    expect(esdsAudioObjectType(new Uint8Array())).toBeNull();
+    expect(esdsAudioObjectType(new Uint8Array([0, 0, 0, 0]))).toBeNull();
   });
 });

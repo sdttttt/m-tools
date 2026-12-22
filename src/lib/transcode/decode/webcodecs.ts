@@ -93,7 +93,7 @@ export const WEB_CODECS_DECODER: VideoDecoderAdapter = {
         }
         while (pending.length > 0) {
           const frame = pending.shift();
-          if (frame) out(wrapFrame(frame));
+          if (frame) await out(wrapFrame(frame));
         }
       }
       check();
@@ -105,7 +105,7 @@ export const WEB_CODECS_DECODER: VideoDecoderAdapter = {
       }
       while (pending.length > 0) {
         const frame = pending.shift();
-        if (frame) out(wrapFrame(frame));
+        if (frame) await out(wrapFrame(frame));
       }
       check();
     } finally {

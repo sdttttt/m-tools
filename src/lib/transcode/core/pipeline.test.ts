@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { transcodeVideo, createSampleNormalizer, type TranscodeAdapters } from "./pipeline";
+import {
+  transcodeVideo,
+  createSampleNormalizer,
+  FrameChannel,
+  type TranscodeAdapters,
+} from "./pipeline";
 import type { DemuxerAdapter, DemuxSession } from "./demuxer";
 import type { VideoDecoderAdapter } from "./decoder";
 import type { VideoEncoderAdapter } from "./encoder";
@@ -427,5 +432,64 @@ describe("createSampleNormalizer", () => {
     expect(out.timestampUs).toBe(0);
     expect(out.dtsUs).toBe(0);
     expect(out.durationUs).toBe(33_333);
+  });
+});
+
+describe("FrameChannel", () => {
+  it("blocks the producer at the high-water mark until the consumer drains", async () => {
+    frameLog.closed = 0;
+    const channel = new FrameChannel(2);
+    await channel.push(makeFrame(0));
+    await channel.push(makeFrame(33_333));
+    let pushed = false;
+    const third = channel.push(makeFrame(66_666)).then(() => {
+      pushed = true;
+    });
+    await settle();
+    expect(pushed).toBe(false);
+
+    const iterator = channel.drain();
+    const first = await iterator.next();
+    expect(first.value?.timestampUs).toBe(0);
+    await third;
+    expect(pushed).toBe(true);
+
+    channel.end();
+    const rest = await iterator.next();
+    expect(rest.value?.timestampUs).toBe(33_333);
+    expect((await iterator.next()).value?.timestampUs).toBe(66_666);
+    expect((await iterator.next()).done).toBe(true);
+  });
+
+  it("closes queued and in-flight frames on abortPending", async () => {
+    frameLog.closed = 0;
+    const channel = new FrameChannel(1);
+    await channel.push(makeFrame(0));
+    let settled = false;
+    const blocked = channel.push(makeFrame(1)).then(() => {
+      settled = true;
+    });
+    await settle();
+    expect(settled).toBe(false);
+    channel.abortPending();
+    await blocked;
+    expect(settled).toBe(true);
+    // Queued frame closed by abortPending; the in-flight one by push itself.
+    expect(frameLog.closed).toBe(2);
+  });
+
+  it("wakes a blocked producer on fail and reports the error to the consumer", async () => {
+    frameLog.closed = 0;
+    const channel = new FrameChannel(1);
+    await channel.push(makeFrame(0));
+    const blocked = channel.push(makeFrame(33_333));
+    const iterator = channel.drain();
+    expect((await iterator.next()).done).toBe(false);
+    channel.fail(new Error("测试故障"));
+    // Buffered frames still drain first (encode what was decoded), then
+    // the consumer sees the decoder's failure.
+    expect((await iterator.next()).done).toBe(false);
+    await expect(iterator.next()).rejects.toThrow("测试故障");
+    await blocked;
   });
 });

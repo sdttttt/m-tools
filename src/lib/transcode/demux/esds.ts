@@ -43,13 +43,13 @@ function nestedOffset(
   return null;
 }
 
-// Descends the strict ES → DecoderConfig → DecoderSpecificInfo tree.
-function findSpecificInfo(
+// Finds a descriptor of `tag` in [from, to) and returns its body range.
+function findDescriptor(
   bytes: Uint8Array,
   from: number,
   to: number,
   tag: number,
-): { start: number; length: number } | null {
+): { bodyStart: number; bodyEnd: number } | null {
   if (from >= to) return null;
   if (bytes[from] !== tag) return null;
   const len = readDescriptorLength(bytes, from + 1);
@@ -57,10 +57,27 @@ function findSpecificInfo(
   const bodyStart = len.end;
   const bodyEnd = bodyStart + len.length;
   if (bodyEnd > to) return null;
-  if (tag === 0x05) return { start: bodyStart, length: len.length };
-  const offset = nestedOffset(tag, bytes, bodyStart, bodyEnd);
+  return { bodyStart, bodyEnd };
+}
+
+// Descends the strict ES → DecoderConfig → DecoderSpecificInfo tree.
+function findSpecificInfo(
+  bytes: Uint8Array,
+  from: number,
+  to: number,
+  tag: number,
+): { start: number; length: number } | null {
+  const found = findDescriptor(bytes, from, to, tag);
+  if (!found) return null;
+  if (tag === 0x05) return { start: found.bodyStart, length: found.bodyEnd - found.bodyStart };
+  const offset = nestedOffset(tag, bytes, found.bodyStart, found.bodyEnd);
   if (offset == null) return null;
-  return findSpecificInfo(bytes, bodyStart + offset, bodyEnd, tag === 0x03 ? 0x04 : 0x05);
+  return findSpecificInfo(
+    bytes,
+    found.bodyStart + offset,
+    found.bodyEnd,
+    tag === 0x03 ? 0x04 : 0x05,
+  );
 }
 
 /**
@@ -73,4 +90,20 @@ export function extractAacAsc(esds: Uint8Array): Uint8Array | undefined {
   const found = findSpecificInfo(esds, 4, esds.length, 0x03);
   if (!found || found.length <= 0 || found.start + found.length > esds.length) return undefined;
   return esds.slice(found.start, found.start + found.length);
+}
+
+/** Reads the DecoderConfigDescriptor's objectTypeIndication from an esds
+ * box payload (version/flags included). 0x40 = MPEG-4 AAC (ASC rides in
+ * its DecoderSpecificInfo); 0x69/0x6B are MPEG audio — MP3 bytes in an
+ * mp4a sample entry, which must not be muxed as AAC. null = unusable box;
+ * the caller keeps its existing codec assumption. */
+export function esdsAudioObjectType(esds: Uint8Array): number | null {
+  if (esds.length < 5) return null;
+  const es = findDescriptor(esds, 4, esds.length, 0x03);
+  if (!es) return null;
+  const offset = nestedOffset(0x03, esds, es.bodyStart, es.bodyEnd);
+  if (offset == null) return null;
+  const config = findDescriptor(esds, es.bodyStart + offset, es.bodyEnd, 0x04);
+  if (!config || config.bodyStart >= config.bodyEnd) return null;
+  return esds[config.bodyStart]!;
 }

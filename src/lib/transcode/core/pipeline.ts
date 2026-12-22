@@ -87,6 +87,7 @@ export async function transcodeVideo(
       fps: video.fps,
       quality: options.quality,
       maxHeight: options.maxHeight,
+      rotationDeg: video.rotationDeg,
     });
     if (!pick) throw new Error("当前浏览器无法编码所选目标格式（缺少可用编码器）");
     // The pipeline owns the frame count; the encoder only maps progress.
@@ -181,51 +182,63 @@ export async function transcodeVideo(
   }
 }
 
-/** Async frame queue between the decoder callback and the encoder iterable:
- * the producer never blocks on the consumer, and `abortPending` closes
- * unconsumed frames when either side fails. */
-class FrameChannel {
+/** Async frame queue between the decoder callback and the encoder iterable.
+ * Bounded at `highWater`: the producer's push blocks once the consumer is
+ * that far behind, so a fast hardware decoder cannot buffer an unbounded
+ * backlog of frames ahead of a slow encoder (each 1080p VideoFrame is
+ * megabytes — hundreds of queued frames OOM the tab on long videos).
+ * `abortPending` closes unconsumed frames when either side fails. */
+export class FrameChannel {
   private frames: DecodedFrame[] = [];
   private failure: unknown = null;
   private finished = false;
-  private wake: (() => void) | null = null;
+  private consumerWake: (() => void) | null = null;
+  private producerWake: (() => void) | null = null;
 
-  push(frame: DecodedFrame): void {
-    // A frame arriving after the consumer failed (decoder raced the abort)
-    // closes immediately so nothing leaks.
+  constructor(private readonly highWater = 16) {}
+
+  /** Producer side. Resolves once the frame is buffered (after waiting for
+   * the consumer when the queue is full); closes the frame instead when the
+   * channel finished (abort/failure) while the push was waiting. */
+  async push(frame: DecodedFrame): Promise<void> {
+    while (this.frames.length >= this.highWater && !this.finished) {
+      await new Promise<void>((resolve) => {
+        this.producerWake = resolve;
+      });
+    }
     if (this.finished) {
       frame.close();
       return;
     }
     this.frames.push(frame);
-    this.wake?.();
-    this.wake = null;
+    this.consumerWake?.();
+    this.consumerWake = null;
   }
 
   end(): void {
     this.finished = true;
-    this.wake?.();
-    this.wake = null;
+    this.wakeAll();
   }
 
   fail(err: unknown): void {
     this.failure = err;
     this.finished = true;
-    this.wake?.();
-    this.wake = null;
+    this.wakeAll();
   }
 
   abortPending(): void {
     for (const frame of this.frames.splice(0)) frame.close();
     this.finished = true;
-    this.wake?.();
-    this.wake = null;
+    this.wakeAll();
   }
 
   async *drain(): AsyncGenerator<DecodedFrame> {
     for (;;) {
       while (this.frames.length > 0) {
         const frame = this.frames.shift()!;
+        // One frame consumed — let a blocked producer resume.
+        this.producerWake?.();
+        this.producerWake = null;
         yield frame;
       }
       if (this.finished) {
@@ -233,9 +246,16 @@ class FrameChannel {
         return;
       }
       await new Promise<void>((resolve) => {
-        this.wake = resolve;
+        this.consumerWake = resolve;
       });
     }
+  }
+
+  private wakeAll(): void {
+    this.consumerWake?.();
+    this.consumerWake = null;
+    this.producerWake?.();
+    this.producerWake = null;
   }
 }
 

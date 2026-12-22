@@ -24,10 +24,6 @@ import type { AudioTrackInfo, VideoTrackInfo } from "./core/types";
 const DEMUXERS: readonly DemuxerAdapter[] = [MP4_DEMUXER];
 const ENCODERS = [H264_ENCODER, H265_ENCODER, AV1_ENCODER];
 
-// Firefox has no AAC encoder; the probe picks Opus there before the first
-// conversion runs.
-let REENCODE_CODEC: "aac" | "opus" = "aac";
-
 const STATIC_AUDIO_DECODERS: AudioCodecKind[] = ["aac", "mp3", "opus", "vorbis", "flac"];
 
 const ADAPTERS: TranscodeAdapters = {
@@ -39,8 +35,16 @@ const ADAPTERS: TranscodeAdapters = {
     switch (strategy) {
       case "passthrough":
         return createPassthroughPipe(source);
-      case "reencode":
-        return createReencodePipe(source, REENCODE_CODEC);
+      case "reencode": {
+        // The re-encode codec comes from the same caps the planner used
+        // (probed capabilities are written back below), so both sides
+        // agree on AAC vs Opus.
+        const audio = ADAPTERS.caps.audio;
+        return createReencodePipe(
+          source,
+          audio.aacEncode ? "aac" : audio.opusEncode ? "opus" : "aac",
+        );
+      }
       case "fallback":
         return createFallbackPipe();
     }
@@ -94,7 +98,10 @@ async function audioEncodeAvailable(codec: "aac" | "opus"): Promise<boolean> {
 }
 
 /** Probes what this browser can do; the page uses the result to enable
- * target options and to drive the strategy selector's audio branches. */
+ * target options and to drive the strategy selector's audio branches. The
+ * result is also written back into the module's adapter bundle, so the
+ * pipeline plans (and picks the re-encode codec) against probed truth —
+ * not the optimistic static defaults. */
 export async function probeTranscodeCaps(): Promise<TranscodeCaps> {
   const [h264, h265, av1, aacEncode, opusEncode] = await Promise.all([
     encodeAvailable("h264"),
@@ -103,23 +110,24 @@ export async function probeTranscodeCaps(): Promise<TranscodeCaps> {
     audioEncodeAvailable("aac"),
     audioEncodeAvailable("opus"),
   ]);
-  REENCODE_CODEC = aacEncode ? "aac" : opusEncode ? "opus" : "aac";
 
   const audioDecoderCodecs: AudioCodecKind[] = [];
   if (typeof AudioDecoder !== "undefined") {
-    const candidates: [AudioCodecKind, string][] = [
-      ["aac", "mp4a.40.2"],
-      ["mp3", "mp3"],
-      ["opus", "opus"],
-      ["vorbis", "vorbis"],
-      ["flac", "flac"],
+    // Per-codec configs: Opus decoders only accept 48 kHz, the rest probe
+    // at a common rate.
+    const candidates: [AudioCodecKind, string, number][] = [
+      ["aac", "mp4a.40.2", 44_100],
+      ["mp3", "mp3", 44_100],
+      ["opus", "opus", 48_000],
+      ["vorbis", "vorbis", 44_100],
+      ["flac", "flac", 44_100],
     ];
     await Promise.all(
-      candidates.map(async ([kind, codec]) => {
+      candidates.map(async ([kind, codec, sampleRate]) => {
         try {
           const support = await AudioDecoder.isConfigSupported({
             codec,
-            sampleRate: 44_100,
+            sampleRate,
             numberOfChannels: 2,
           });
           if (support.supported) audioDecoderCodecs.push(kind);
@@ -131,17 +139,21 @@ export async function probeTranscodeCaps(): Promise<TranscodeCaps> {
   }
 
   const targets: Record<EncodeTarget, boolean> = { h264, h265, av1 };
-  return {
+  const probed: TranscodeCaps = {
     ...ADAPTERS.caps,
     encodeTargets: ADAPTERS.caps.encodeTargets.filter((t) => targets[t]),
     audio: {
       ...ADAPTERS.caps.audio,
-      audioDecoderCodecs: audioDecoderCodecs.length > 0 ? audioDecoderCodecs : ["aac"],
+      // Honest empty list: a browser without AudioDecoder must fall to the
+      // WebAudio fallback (or a graceful drop), never to a doomed reencode.
+      audioDecoderCodecs,
       aacEncode,
       opusEncode,
       webAudio: typeof AudioContext === "function" || typeof OfflineAudioContext === "function",
     },
   };
+  ADAPTERS.caps = probed;
+  return probed;
 }
 
 // ---------------------------------------------------------------------------

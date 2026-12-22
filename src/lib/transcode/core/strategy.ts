@@ -73,8 +73,10 @@ export function detectContainer(name: string, head: Uint8Array): ContainerKind |
     if (extOf(name) === "mkv") return "mkv";
     return "mkv";
   }
-  // MPEG-TS: 0x47 sync byte repeating at the 188-byte packet pitch.
-  if (head[0] === 0x47 && head[188] === 0x47 && head[376] === 0x47) return "mpegts";
+  // MPEG-TS: 0x47 sync byte repeating at the 188-byte packet pitch. Callers
+  // pass a 256-byte head window, so two syncs is all that fits — already
+  // specific enough with the extension tiebreak below.
+  if (head.length > 188 && head[0] === 0x47 && head[188] === 0x47) return "mpegts";
   // MPEG-PS pack header.
   if (head[0] === 0 && head[1] === 0 && head[2] === 1 && head[3] === 0xba) return "mpegps";
   if (
@@ -203,6 +205,23 @@ export function resolveDimensions(width: number, height: number, maxHeight?: num
   if (w % 2 !== 0) w -= 1;
   if (h % 2 !== 0) h -= 1;
   return { width: Math.max(2, w), height: Math.max(2, h) };
+}
+
+// ---------------------------------------------------------------------------
+// Display rotation (ISO-BMFF track matrix)
+
+/** Display rotation in degrees (0/90/180/270) derived from a track's
+ * transformation matrix. The linear part [a b; c d] carries the rotation;
+ * atan2(b, a) is the clockwise display angle phones write (90° portrait
+ * videos are coded landscape with this matrix). Missing or degenerate
+ * matrices read as upright. */
+export function rotationFromMatrix(matrix?: ArrayLike<number>): number {
+  if (!matrix || matrix.length < 2) return 0;
+  const a = matrix[0]!;
+  const b = matrix[1]!;
+  if (a === 0 && b === 0) return 0;
+  const deg = Math.round((Math.atan2(b, a) * 180) / Math.PI);
+  return ((deg % 360) + 360) % 360;
 }
 
 // ---------------------------------------------------------------------------

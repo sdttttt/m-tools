@@ -50,6 +50,10 @@ export interface VideoTrackInfo {
   description?: Uint8Array;
   width: number;
   height: number;
+  /** Display rotation from the track's transformation matrix, degrees
+   * (0/90/180/270). Phone portrait videos are coded landscape with a
+   * quarter-turn matrix; the encode side bakes the rotation into pixels. */
+  rotationDeg?: number;
   /** Average frame rate (fps); 0 when the container does not say. */
   fps: number;
   frameCount: number;

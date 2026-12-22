@@ -78,7 +78,15 @@ export function createWebCodecsEncoder(spec: WebCodecsEncoderSpec): VideoEncoder
 
     async pick(params: EncodeParams): Promise<EncoderPick | null> {
       if (typeof VideoEncoder === "undefined") return null;
-      const dims = resolveDimensions(params.width, params.height, params.maxHeight);
+      // Quarter-turn rotation swaps the output aspect: the level tables,
+      // bitrate and size cap all run on the upright (post-rotation) dims.
+      const rotation = (((params.rotationDeg ?? 0) % 360) + 360) % 360;
+      const swap = rotation === 90 || rotation === 270;
+      const dims = resolveDimensions(
+        swap ? params.height : params.width,
+        swap ? params.width : params.height,
+        params.maxHeight,
+      );
       const fps = params.fps > 0 ? params.fps : 30;
       const bitrateBps = videoBitrateBps(dims.width, dims.height, fps, spec.target, params.quality);
       const codecStrings = probeSequenceFor(spec.target, dims.width, dims.height, fps);
@@ -109,6 +117,7 @@ export function createWebCodecsEncoder(spec: WebCodecsEncoderSpec): VideoEncoder
               bitrateBps,
               width: dims.width,
               height: dims.height,
+              rotationDeg: rotation,
               gopFrames: Math.max(1, Math.round(fps * spec.gopSeconds)),
               expectedFrames: 0,
               frameDurationUs: Math.max(1, Math.round(1e6 / fps)),
@@ -178,16 +187,19 @@ export function createWebCodecsEncoder(spec: WebCodecsEncoderSpec): VideoEncoder
       let framesDone = 0;
       const scaled = pick.width;
       const scaledHeight = pick.height;
+      const rotation = pick.rotationDeg ?? 0;
+      const swap = rotation === 90 || rotation === 270;
       let canvas: OffscreenCanvas | null = null;
 
       try {
         for await (const decoded of frames) {
           check();
           let frame: VideoFrame;
-          if (decoded.width === scaled && decoded.height === scaledHeight) {
+          if (rotation === 0 && decoded.width === scaled && decoded.height === scaledHeight) {
             frame = decoded.resource as VideoFrame;
           } else {
-            // Downscale through a canvas; never upscale.
+            // Downscale (and rotate, per the source's display matrix)
+            // through a canvas; never upscale.
             canvas ??= new OffscreenCanvas(scaled, scaledHeight);
             canvas.width = scaled;
             canvas.height = scaledHeight;
@@ -196,7 +208,19 @@ export function createWebCodecsEncoder(spec: WebCodecsEncoderSpec): VideoEncoder
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = "high";
             const source = decoded.resource as VideoFrame;
-            ctx.drawImage(source, 0, 0, scaled, scaledHeight);
+            if (rotation === 0) {
+              ctx.drawImage(source, 0, 0, scaled, scaledHeight);
+            } else {
+              // Scale the coded frame to the output aspect, then spin it
+              // around the canvas center; for quarter turns the swapped
+              // output dims make the scale exact.
+              const s = swap ? scaled / decoded.height : scaled / decoded.width;
+              const drawW = decoded.width * s;
+              const drawH = decoded.height * s;
+              ctx.translate(scaled / 2, scaledHeight / 2);
+              ctx.rotate((rotation * Math.PI) / 180);
+              ctx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
+            }
             frame = new VideoFrame(canvas, {
               timestamp: decoded.timestampUs,
               duration: decoded.durationUs > 0 ? decoded.durationUs : undefined,

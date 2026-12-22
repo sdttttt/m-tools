@@ -22,7 +22,7 @@ export const MJPEG_DECODER: VideoDecoderAdapter = {
   ): Promise<void> {
     for await (const sample of chunks) {
       signal.throwIfAborted();
-      out(await decodeJpegFrame(sample));
+      await out(await decodeJpegFrame(sample));
     }
   },
 };
