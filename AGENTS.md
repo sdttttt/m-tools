@@ -38,8 +38,8 @@ GitHub Pages（master push 自动部署）。曾用 MyGo 打包桌面端，现�
    保存用 saveBlob（Chromium 对话框 / 其他浏览器下载）
 ```
 
-- 无应用版本号（随桌面打包一起移除）；网页页脚显示构建日期：vite 构建时注入
-  `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
+- 无应用版本号（随桌面打包一起移除）；网页页脚显示构建时间（英文，UTC）：vite 构建时注入
+  `__BUILD_DATE__`（UTC，`YYYY-MM-DD HH:mm:ss`）。
 
 ## 目录结构
 
@@ -307,8 +307,8 @@ resources/）已整体移除，不要再引入。
 
 ## 构建与部署
 
-- 无应用版本号（随桌面打包一起移除）；页脚构建日期由 vite define 注入
-  `__BUILD_DATE__`（UTC，`YYYY-MM-DD`）。
+- 无应用版本号（随桌面打包一起移除）；页脚构建时间由 vite define 注入
+  `__BUILD_DATE__`（UTC，`YYYY-MM-DD HH:mm:ss`）。
 - 网页部署走 `.github/workflows/pages.yml`：master push → `bun run build:web` →
   `actions/deploy-pages`；产物 base 是相对路径，Pages 项目子路径直接可用。
 

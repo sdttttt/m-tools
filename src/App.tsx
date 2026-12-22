@@ -178,7 +178,7 @@ const AppShell: Component<RouteSectionProps> = (props) => {
       </header>
       <main class="flex-1 px-4 py-3">{props.children}</main>
       <footer class="d-flex flex-items-center flex-justify-between px-4 py-2 text-small">
-        <span class="color-fg-muted">构建于 {__BUILD_DATE__}</span>
+        <span class="color-fg-muted">Built {__BUILD_DATE__} UTC</span>
         <button type="button" class="text-link" onClick={() => navigate("/deps")}>
           第三方依赖
         </button>

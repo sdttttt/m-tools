@@ -11,7 +11,7 @@ export default defineConfig({
   base: "./",
   define: {
     // Build date (UTC) shown in the page footer; stamped at build time.
-    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 19).replace("T", " ")),
   },
   plugins: [solid()],
   resolve: {
