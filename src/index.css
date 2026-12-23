@@ -89,8 +89,10 @@
 /* Kobalte ToggleButton marks its pressed state with data-pressed (empty
    string when pressed in current versions); Primer buttons key their
    selected look off .selected / [aria-selected]. Give pressed toggles the
-   same depressed surface — presence selector, both "" and "true" match. */
-.btn[data-pressed] {
+   same depressed surface — presence selector, both "" and "true" match;
+   native aria-pressed toggles (layout switch) get it too. */
+.btn[data-pressed],
+.btn[aria-pressed="true"] {
   background-color: var(--button-default-bgColor-selected, var(--color-btn-selected-bg));
   box-shadow: var(--shadow-inset, var(--color-primer-shadow-inset));
 }
@@ -510,6 +512,93 @@
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* Sidebar shell (layoutMode "sidebar" in lib/layout.ts): Primer CSS
+   ships no ActionList styles, so the modern GitHub sidebar look
+   (settings/file-tree: flat inset rounded rows, gray hover and
+   selected surfaces, no dividers) is rebuilt here from Primer tokens.
+   Selected rows are keyed off aria-current with semibold text. The
+   column stretches with the shell so its border fills the viewport;
+   the nav inside is the sticky part, staying put while long tool
+   pages scroll. Narrow screens stack the column above the content
+   instead (no drawer JS). */
+.app-shell {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Header/footer rules frame the sidebar column so its border reads as
+   anchored, not truncated mid-page (GitHub's header carries the same
+   rule). Present in both layout modes. */
+.app-header {
+  border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));
+}
+
+.app-footer {
+  border-top: 1px solid var(--borderColor-muted, var(--color-border-muted));
+}
+
+.app-sidebar {
+  flex-shrink: 0;
+  width: 260px;
+  padding: 16px 8px 24px;
+  background-color: var(--bgColor-default, var(--color-canvas-default));
+  border-right: 1px solid var(--borderColor-muted, var(--color-border-muted));
+}
+
+.app-sidebar > nav {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.app-sidebar-heading {
+  padding: 8px 8px 4px;
+  font-size: var(--text-body-size-small, 12px);
+  font-weight: var(--base-text-weight-semibold, 600);
+  color: var(--fgColor-muted, var(--color-fg-muted));
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-sidebar-item {
+  display: block;
+  margin: 2px 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--fgColor-default, var(--color-fg-default));
+}
+
+.app-sidebar-item:hover {
+  text-decoration: none;
+  background-color: var(--bgColor-muted, var(--color-canvas-subtle));
+}
+
+.app-sidebar-item[aria-current="page"] {
+  background-color: var(--bgColor-muted, var(--color-canvas-subtle));
+  font-weight: var(--base-text-weight-semibold, 600);
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .app-sidebar {
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));
+  }
+
+  .app-sidebar > nav {
+    position: static;
+    max-height: none;
+  }
 }
 
 /* Truncation inside flex children needs min-width: 0. */
