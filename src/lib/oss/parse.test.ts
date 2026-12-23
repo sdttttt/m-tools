@@ -63,18 +63,31 @@ libwebp 的 BSD 3-Clause 全文见下节许可全文。
 
 ### MIT License
 
+\`\`\`text
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software...
+\`\`\`
 
 ### Apache License 2.0
 
+\`\`\`text
 Apache License
 Version 2.0, January 2004
+\`\`\`
 
 ### BSD 3-Clause License
 
+\`\`\`text
 Redistribution and use in source and binary forms, with or without
 modification, are permitted...
+\`\`\`
+
+### Zlib License
+
+\`\`\`text
+This software is provided as-is, without any express or implied
+warranty...
+\`\`\`
 `;
 
 describe("parseNotices", () => {
@@ -160,8 +173,13 @@ describe("parseNotices", () => {
       "MIT License",
       "Apache License 2.0",
       "BSD 3-Clause License",
+      "Zlib License",
     ]);
     expect(parsed.texts[0]!.body).toContain("Permission is hereby granted");
     expect(parsed.texts[1]!.body).toContain("Version 2.0, January 2004");
+    // Fence markers never leak into the rendered body.
+    for (const text of parsed.texts) {
+      expect(text.body).not.toContain("```");
+    }
   });
 });

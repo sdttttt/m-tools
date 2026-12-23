@@ -112,6 +112,10 @@ export function parseNotices(md: string): ParsedNotices {
   let note: string[] | null = null;
   let textName: string | null = null;
   let textBody: string[] | null = null;
+  // License texts sit inside code fences; only lines between the fences
+  // are license text, so markers and trailing prose (e.g. attribution
+  // notes after the last fence) never leak into the rendered body.
+  let textOpen = false;
 
   const flushTable = () => {
     if (header == null) return;
@@ -205,6 +209,7 @@ export function parseNotices(md: string): ParsedNotices {
         flushText();
         textName = label;
         textBody = [];
+        textOpen = false;
       } else if (mode === "group") {
         flushPending();
         subLicense = label;
@@ -213,6 +218,14 @@ export function parseNotices(md: string): ParsedNotices {
     }
 
     if (mode !== "group" && mode !== "texts") continue;
+
+    if (mode === "texts") {
+      if (/^\s*```/.test(line)) {
+        textOpen = !textOpen;
+        continue;
+      }
+      if (!textOpen) continue;
+    }
 
     if (line.startsWith("|")) {
       flushBullet();

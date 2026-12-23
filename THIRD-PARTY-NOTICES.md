@@ -13,23 +13,26 @@
 
 ### MIT
 
-| 包                                                                                                                                                                                                                                      | 版本                                                                                                                                                                          | 版权声明                                                                         |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `solid-js`、`@solidjs/web`、`@solidjs/router`                                                                                                                                                                                           | 2.0.6 / 2.0.5 / 2.0.1                                                                                                                                                         | Copyright (c) 2016-2025 Ryan Carniato                                            |
-| `@kobalte/core`、`@kobalte/utils`                                                                                                                                                                                                       | 2.1.1 / 2.0.0                                                                                                                                                                 | Copyright (c) 2024 jer3m01 / Copyright (c) 2022 Fabien Marie-Louise              |
-| `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                                                                                                                                                                           | 1.8.1 / 1.8.1 / 0.2.13                                                                                                                                                        | Copyright (c) 2021-present Floating UI contributors                              |
-| `@solid-primitives/*`（a11y、controlled-signal、event-listener、focus、form、i18n、interaction、keyboard、keyed、map、media、platform、presence、props、refs、resize-observer、rootless、scroll、static-store、trigger、upload、utils） | 1.0.1 / 1.0.0 / 3.0.0 / 1.1.1 / 1.0.2 / 3.0.1 / 1.2.2 / 2.1.0 / 3.0.0 / 1.0.0 / 4.0.0 / 1.0.0 / 1.1.1 / 4.0.0 / 3.0.0 / 4.1.2 / 2.0.1 / 3.1.1 / 1.0.1 / 3.0.0 / 1.0.0 / 7.1.1 | Copyright (c) 2021 Solid Primitives Working Group                                |
-| `@primer/css`（CSS 框架，仅编译样式表进产物）                                                                                                                                                                                           | 22.3.5                                                                                                                                                                        | Copyright (c) 2021 GitHub Inc.                                                   |
-| `gifenc`（GIF 编码）                                                                                                                                                                                                                    | 1.0.3                                                                                                                                                                         | Copyright (c) 2021 Matt DesLauriers                                              |
-| `image-q`（调色板量化与抖动）                                                                                                                                                                                                           | 4.0.0                                                                                                                                                                         | Copyright (c) 2015 Igor Bezkrovny                                                |
-| `gifuct-js`（GIF 解码）                                                                                                                                                                                                                 | 2.1.2                                                                                                                                                                         | Copyright (c) 2015 Matt Way                                                      |
-| `js-yaml`（Clash 订阅解析）                                                                                                                                                                                                             | 5.6.1                                                                                                                                                                         | Copyright (C) 2011-2015 Vitaly Puzrin                                            |
-| `utif`（TIFF 解码）                                                                                                                                                                                                                     | 3.1.0                                                                                                                                                                         | Copyright (c) 2017 Photopea                                                      |
-| `fflate`（deflate 压缩）                                                                                                                                                                                                                | 0.8.4                                                                                                                                                                         | Copyright (c) 2026 Arjun Barrett                                                 |
-| `fast-png`（16-bit PNG 解码）                                                                                                                                                                                                           | 8.0.0                                                                                                                                                                         | Copyright (c) 2015 Michaël Zasso                                                 |
-| `pica`（图像高质量缩放，Lanczos3）                                                                                                                                                                                                      | 10.0.3                                                                                                                                                                        | Copyright (C) 2014-2017 Vitaly Puzrin                                            |
-| `@codemirror/state` / `view` / `commands`（CodeMirror 6 编辑器）                                                                                                                                                                        | 6.7.6 / 6.44.3 / 6.11.2                                                                                                                                                       | Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
-| `mp4-muxer`（MP4 封装，视频转码）                                                                                                                                                                                                       | 5.2.2                                                                                                                                                                         | Copyright (c) 2023 Vanilagy                                                      |
+| 包                                                                                                                                             | 版本                                                                                                  | 版权声明                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `solid-js`、`@solidjs/web`、`@solidjs/router`                                                                                                  | 2.0.6 / 2.0.5 / 2.0.1                                                                                 | Copyright (c) 2016-2025 Ryan Carniato                                            |
+| `@kobalte/core`、`@kobalte/utils`                                                                                                              | 2.1.1 / 2.0.0                                                                                         | Copyright (c) 2024 jer3m01 / Copyright (c) 2022 Fabien Marie-Louise              |
+| `@floating-ui/core`、`@floating-ui/dom`、`@floating-ui/utils`                                                                                  | 1.8.1 / 1.8.1 / 0.2.13                                                                                | Copyright (c) 2021-present Floating UI contributors                              |
+| `@solid-primitives/*`（a11y、controlled-signal、event-listener、focus、form、interaction、keyboard、platform、presence、props、scroll、utils） | 1.0.1 / 1.0.0 / 3.0.0 / 1.1.1 / 1.0.2 / 1.2.2 / 2.1.0 / 1.0.0 / 1.1.1 / 4.0.0 / 3.1.1 / 7.1.0 + 7.1.1 | Copyright (c) 2021 Solid Primitives Working Group                                |
+| `@primer/css`（CSS 框架，仅编译样式表进产物）                                                                                                  | 22.3.5                                                                                                | Copyright (c) 2021 GitHub Inc.                                                   |
+| `gifenc`（GIF 编码）                                                                                                                           | 1.0.3                                                                                                 | Copyright (c) 2021 Matt DesLauriers                                              |
+| `image-q`（调色板量化与抖动）                                                                                                                  | 4.0.0                                                                                                 | Copyright (c) 2015 Igor Bezkrovny                                                |
+| `gifuct-js`（GIF 解码）                                                                                                                        | 2.1.2                                                                                                 | Copyright (c) 2015 Matt Way                                                      |
+| `js-yaml`（Clash 订阅解析）                                                                                                                    | 5.6.1                                                                                                 | Copyright (C) 2011-2015 Vitaly Puzrin                                            |
+| `utif`（TIFF 解码）                                                                                                                            | 3.1.0                                                                                                 | Copyright (c) 2017 Photopea                                                      |
+| `fflate`（deflate 压缩）                                                                                                                       | 0.8.4                                                                                                 | Copyright (c) 2026 Arjun Barrett                                                 |
+| `fast-png`（16-bit PNG 解码）                                                                                                                  | 8.0.0                                                                                                 | Copyright (c) 2015 Michaël Zasso                                                 |
+| `iobuffer`、`js-binary-schema-parser`（fast-png / utif / gifuct-js 的传递依赖）                                                                | 6.0.1 / 2.0.3                                                                                         | Copyright (c) 2015 Michaël Zasso / Copyright (c) 2015 Matt Way                   |
+| `pica`（图像高质量缩放，Lanczos3）                                                                                                             | 10.0.3                                                                                                | Copyright (C) 2014-2017 Vitaly Puzrin                                            |
+| `@codemirror/state` / `view` / `language` / `commands`（CodeMirror 6 编辑器）                                                                  | 6.7.6 / 6.44.3 / 6.13.1 / 6.11.2                                                                      | Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
+| `@lezer/common`、`@lezer/highlight`、`@marijn/find-cluster-break`、`style-mod`、`w3c-keyname`（CodeMirror 生态传递依赖）                       | 1.5.7 / 1.2.5 / 1.0.4 / 4.1.5 / 2.2.8                                                                 | Copyright (C) 2016-2024 by Marijn Haverbeke and others（逐包年份见各自 LICENSE） |
+| `@solidjs/signals`（solid-js 响应式内核）                                                                                                      | 2.0.6                                                                                                 | Copyright (c) 2023-2025 Ryan Carniato                                            |
+| `mp4-muxer`（MP4 封装，视频转码）                                                                                                              | 5.2.2                                                                                                 | Copyright (c) 2023 Vanilagy                                                      |
 
 ### Apache-2.0
 
@@ -39,6 +42,7 @@
 | `browser-fs-access`（文件选择/保存统一封装）                  | 0.40.0 | https://github.com/GoogleChromeLabs/browser-fs-access （作者 Thomas Steiner） |
 | `@jsquash/webp`（libwebp 的 WASM 封装，WebP 无损编码）        | 1.5.0  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
 | `@jsquash/png`（Rust png crate 的 WASM 封装，PNG 全色重编码） | 3.1.1  | https://github.com/jamsinclair/jSquash （作者 Jamie Sinclair）                |
+| `wasm-feature-detect`（@jsquash/* 的传递依赖）                | 1.10.1 | https://github.com/GoogleChromeLabs/wasm-feature-detect （作者 Surma）        |
 
 `@jsquash/*` 的 WASM 产物内编译自下列上游库（均随产物分发，声明一并保留）：
 
@@ -55,6 +59,14 @@
 | `diff`（文本 diff 引擎，jsdiff） | 9.0.0 | Copyright (c) 2009-2015, Kevin Decker <kpdecker@gmail.com>                                 |
 
 libwebp 的 BSD 3-Clause 全文见下节许可全文（其 "Neither the name..." 条款指 Google）。
+
+### MIT AND Zlib
+
+| 包                                     | 版本   | 版权声明                                                     |
+| -------------------------------------- | ------ | ------------------------------------------------------------ |
+| `pako`（fast-png 的 deflate 传递依赖） | 1.0.11 | Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn |
+
+pako 以 MIT 与 Zlib 双许可发布，两部分全文见下节许可全文。
 
 ## 2. 仓库内复制的第三方源码（保留 MIT 许可）
 
@@ -324,5 +336,24 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-各组件的版权行见上文对应表格（Go 侧组件版权行 `Copyright 2009 The Go Authors`，Go 项目另附
-专利授权声明 `PATENTS`；libwebp 的版权行为 `Copyright (c) Google Inc.`）。
+### Zlib License
+
+```text
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+```

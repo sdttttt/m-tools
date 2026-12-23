@@ -84,7 +84,8 @@ m-tools/
 │   │   │                 #   thumbnails（胶片帧）/gif（convert/preview 主管线）/palette（全局调色板
 │   │   │                 #   + image-q sierra2_4a 抖动）/task（单任务互斥 + AbortController）/types
 │   │   └── oss/          # 第三方依赖页数据：解析 THIRD-PARTY-NOTICES.md（vite ?raw 构建期内嵌，
-│   │                     #   仓库 md 是唯一数据源）→ 分组条目 + 许可全文
+│   │                     #   仓库 md 是唯一数据源）→ 分组条目 + 许可全文；check.ts 校验 md 与
+│   │                     #   vite build.license 产出的真实 shipped 清单的漂移（scripts/ 消费）
 │   ├── types/            # 无类型 npm 包的最小声明（gifenc.d.ts / utif.d.ts 等）
 │   └── index.css         # 唯一 CSS：primer 引入 + 字体/selection/动效 + Kobalte 桥接 + 补缺工具类 + trim 时间轴
 ├── .github/workflows/
@@ -105,14 +106,15 @@ resources/）已整体移除，不要再引入。
 
 ## 常用命令
 
-| 命令                                    | 作用                                                   |
-| --------------------------------------- | ------------------------------------------------------ |
-| `bun run dev`                           | 前端 dev server（浏览器调试，`http://localhost:5173`） |
-| `bun run test`                          | vitest 单元测试（纯逻辑）                              |
-| `bun run build:web`                     | 前端产物 `dist/`（Pages 部署）                         |
-| `bun run typecheck` / `lint` / `format` | 前端检查（tsc / oxlint / oxfmt，作用于 src/ 与配置）   |
-| `cd worker && bun run typecheck`        | Worker TS 类型检查（tsc + workers-types）              |
-| `cd worker && bunx cf deploy`           | 部署拉取代理 Worker（首次先 `bunx cf auth login`）     |
+| 命令                                    | 作用                                                          |
+| --------------------------------------- | ------------------------------------------------------------- |
+| `bun run dev`                           | 前端 dev server（浏览器调试，`http://localhost:5173`）        |
+| `bun run test`                          | vitest 单元测试（纯逻辑）                                     |
+| `bun run build:web`                     | 前端产物 `dist/`（Pages 部署；末尾跑 check:notices 漂移门禁） |
+| `bun run check:notices`                 | 单独校验 THIRD-PARTY-NOTICES.md 与 dist/.vite/license.json    |
+| `bun run typecheck` / `lint` / `format` | 前端检查（tsc / oxlint / oxfmt，作用于 src/ 与配置）          |
+| `cd worker && bun run typecheck`        | Worker TS 类型检查（tsc + workers-types）                     |
+| `cd worker && bunx cf deploy`           | 部署拉取代理 Worker（首次先 `bunx cf auth login`）            |
 
 ## 开发约定
 
@@ -169,7 +171,9 @@ resources/）已整体移除，不要再引入。
 - 生成物：根 `bun.lock` 正常提交；`dist/` 进 .gitignore。
 - 依赖纪律：新增进 bundle 的依赖必须无 copyleft（GPL / AGPL / MPL / EPL 一律排除），确认后把
   版权行补进 `THIRD-PARTY-NOTICES.md`（构建期依赖单独小节）。缺类型的包在 `src/types/*.d.ts`
-  写最小声明。
+  写最小声明。 shipped 清单由 `build.license`（vite 内置，从 bundle 模块图导出
+  `dist/.vite/license.json`）自动产出，`scripts/check-notices.ts` 在每次 build:web 末尾校验
+  md 覆盖无缺漏 / 无过期条目 / 版本一致 / 无 copyleft，违者构建失败——人工只管改 md。
 
 ## 功能实现边界（前端能力决策）
 
@@ -341,6 +345,8 @@ resources/）已整体移除，不要再引入。
   `lightningcss`（MPL-2.0）仅构建期、不进产物，沿用既有声明方式。
 - 网页在第三方依赖页（`#/deps`）构建期内嵌并解析 `THIRD-PARTY-NOTICES.md`（vite `?raw`，
   解析器在 `src/lib/oss/`、有测试锁结构）；仓库 md 仍是唯一数据源，新增依赖时只改它。
+  md 覆盖面必须与真实 shipped 集合（bundle 模块图导出的 license.json）一致——传递依赖
+  同样要记，被 tree-shake 掉的包不记；`scripts/check-notices.ts` 机械强制这一点。
 
 ## Git
 

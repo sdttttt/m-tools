@@ -30,17 +30,25 @@ describe("real THIRD-PARTY-NOTICES.md", () => {
       "Apache-2.0",
       "BSD 3-Clause",
       "MIT",
+      "MIT AND Zlib",
       "MIT OR Apache-2.0",
     ]);
   });
 
-  it("ships the three license full texts", () => {
+  it("ships the four license full texts, fence-free", () => {
     expect(parsed.texts.map((t) => t.name)).toEqual([
       "MIT License",
       "Apache License 2.0",
       "BSD 3-Clause License",
+      "Zlib License",
     ]);
     expect(parsed.texts.every((t) => t.body.length > 200)).toBe(true);
+    // Fence markers and trailing prose stay in the markdown file, not in
+    // the rendered body.
+    for (const text of parsed.texts) {
+      expect(text.body).not.toContain("```");
+      expect(text.body).not.toContain("版权行见上文");
+    }
   });
 
   it("leaves no raw markdown markers in display text", () => {

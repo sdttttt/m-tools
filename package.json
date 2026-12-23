@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:web": "tsc --noEmit && vite build",
+    "build:web": "tsc --noEmit && vite build && bun scripts/check-notices.ts",
+    "check:notices": "bun scripts/check-notices.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint .",
     "format": "oxfmt --write .",
