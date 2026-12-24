@@ -35,11 +35,13 @@ export function MotionButton<T extends ValidComponent = "button">(
  * FadeSwap replays an enter animation whenever `when` flips: Solid's keyed
  * <Show> remounts the subtree, so the CSS keyframe starts on insertion.
  * Use for one-shot view replacements (tool grid vs an open tool page).
+ * `class` fully replaces the default enter animation — pass a directional
+ * swap class (lib/motion.ts) to slide instead of rising.
  */
 export function FadeSwap(props: { when: unknown; class?: string; children: JSX.Element }) {
   return (
     <Show when={props.when} keyed>
-      <div class={props.class ? `enter-view ${props.class}` : "enter-view"}>{props.children}</div>
+      <div class={props.class ?? "enter-view"}>{props.children}</div>
     </Show>
   );
 }

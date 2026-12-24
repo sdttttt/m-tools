@@ -10,8 +10,10 @@ import { Card, CardContent, CardDescription, CardTitle } from "~/components/ui/c
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { GitHubIcon } from "~/components/GitHubIcon";
 import { ThreeBarsIcon } from "~/components/ThreeBarsIcon";
-import { ENTER, ENTER_VIEW, FadeSwap, MotionButton } from "~/components/motion";
+import { ENTER, FadeSwap, MotionButton } from "~/components/motion";
+import { AppSidebar } from "~/components/AppSidebar";
 import { layoutMode, setLayoutMode } from "~/lib/layout";
+import { routeOrder, slideEnterClass } from "~/lib/motion";
 
 // Tool pages are code-split: each lazy() call becomes its own chunk that
 // loads on first visit, keeping the entry bundle to the grid + shell.
@@ -98,7 +100,7 @@ const TOOL_VIEWS: Record<ToolId, Component> = {
 function HomeGrid() {
   const navigate = useNavigate();
   return (
-    <div class={`tool-grid gap-4 ${ENTER_VIEW}`}>
+    <div class={`tool-grid gap-4 ${enterSwapFor("/")}`}>
       <For each={TOOLS}>
         {(t, i) => (
           <Card
@@ -117,13 +119,27 @@ function HomeGrid() {
   );
 }
 
+const TOOL_ORDER = TOOLS.map((t) => t.id);
+/** Last mounted view's reading order (lib/motion.ts). Module scope on
+ * purpose: it survives the per-route remounts of HomeGrid/ToolPage so
+ * the slide direction is derived from the actual previous view. */
+let lastSwapOrder: number | null = null;
+/** Enter class for the view at `pathname`, consumed once per mount. */
+function enterSwapFor(pathname: string): string {
+  const order = routeOrder(pathname, TOOL_ORDER);
+  const cls = slideEnterClass(lastSwapOrder, order);
+  lastSwapOrder = order;
+  return cls;
+}
+
 function ToolPage(props: { id: ToolId }) {
   const Comp = TOOL_VIEWS[props.id];
   // Route components remount on navigation; the keyed <Show> inside
-  // FadeSwap replays the enter animation on insertion, and <Loading>
-  // covers the lazy chunk fetch on first visit.
+  // FadeSwap replays the enter animation on insertion (directional:
+  // forward nav slides from the right, backward from the left), and
+  // <Loading> covers the lazy chunk fetch on first visit.
   return (
-    <FadeSwap when={props.id}>
+    <FadeSwap when={props.id} class={enterSwapFor(`/${props.id}`)}>
       <Loading
         fallback={
           <div class="d-flex flex-column flex-items-center gap-3 p-6">
@@ -145,37 +161,6 @@ function RedirectToHome() {
   const navigate = useNavigate();
   navigate("/", { replace: true });
   return null;
-}
-
-/** Sidebar-mode nav column (lib/layout.ts): flat GitHub-style list over
- * the tools, with the deps meta page as a second group. Highlighting is
- * plain Primer: aria-current="page" on the active entry. */
-function AppSidebar(props: { active: string | null }) {
-  const navigate = useNavigate();
-  const go = (path: string) => (e: MouseEvent) => {
-    e.preventDefault();
-    navigate(path);
-  };
-  const item = (id: string, label: string) => (
-    <a
-      class="app-sidebar-item"
-      href={`#/${id}`}
-      aria-current={props.active === id ? "page" : undefined}
-      onClick={go(`/${id}`)}
-    >
-      {label}
-    </a>
-  );
-  return (
-    <aside class="app-sidebar">
-      <nav aria-label="工具导航">
-        <div class="app-sidebar-heading">工具</div>
-        <For each={TOOLS}>{(t) => item(t.id, t.name)}</For>
-        <div class="app-sidebar-heading">其他</div>
-        {item("deps", "第三方依赖")}
-      </nav>
-    </aside>
-  );
 }
 
 const AppShell: Component<RouteSectionProps> = (props) => {
@@ -230,7 +215,7 @@ const AppShell: Component<RouteSectionProps> = (props) => {
       </header>
       <Show when={sidebar()} fallback={<main class="flex-1 px-4 py-3">{props.children}</main>}>
         <div class="app-shell flex-1">
-          <AppSidebar active={active()} />
+          <AppSidebar active={active()} tools={TOOLS} />
           <main class="app-main px-4 py-3">{props.children}</main>
         </div>
       </Show>

@@ -81,6 +81,39 @@
   animation: enter-in 0.25s ease-out both;
 }
 
+/* Directional view swaps (lib/motion.ts): moving down the sidebar's
+   reading order slides the view in from the right, moving up from the
+   left — same timing as enter-view. */
+@keyframes swap-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes swap-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.swap-fwd {
+  animation: swap-in-right 0.25s ease-out both;
+}
+
+.swap-back {
+  animation: swap-in-left 0.25s ease-out both;
+}
+
 /* Button press feedback (MotionButton): shrink while held. */
 .btn-press:active {
   transform: scale(0.97);
@@ -572,6 +605,12 @@
   padding: 5px 8px;
   border-radius: 6px;
   color: var(--fgColor-default, var(--color-fg-default));
+  transition: background-color 0.12s ease;
+  /* Positioned + z-raised: the sliding indicator is absolutely placed
+     and would otherwise paint over the row text (positioned elements
+     draw above in-flow content regardless of DOM order). */
+  position: relative;
+  z-index: 1;
 }
 
 .app-sidebar-item:hover {
@@ -579,9 +618,26 @@
   background-color: var(--bgColor-muted, var(--color-canvas-subtle));
 }
 
+/* The active row's background comes from the sliding indicator block,
+   not the row itself — same muted token, so hover overlaps seamlessly
+   while the block glides between rows. */
 .app-sidebar-item[aria-current="page"] {
-  background-color: var(--bgColor-muted, var(--color-canvas-subtle));
   font-weight: var(--base-text-weight-semibold, 600);
+}
+
+.app-sidebar-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-radius: 6px;
+  background-color: var(--bgColor-muted, var(--color-canvas-subtle));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.18s ease-out,
+    height 0.18s ease-out,
+    opacity 0.15s ease-out;
 }
 
 @media (max-width: 768px) {
