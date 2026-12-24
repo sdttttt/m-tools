@@ -183,7 +183,6 @@ class Mp4Session implements DemuxSession {
   private readonly videoTrackId: number;
   private readonly audioTrackId: number | null;
   private readonly annexB: boolean;
-  private readonly audioAsc: Uint8Array | undefined;
   private closed = false;
 
   constructor(
@@ -192,14 +191,12 @@ class Mp4Session implements DemuxSession {
     videoTrackId: number,
     audioTrackId: number | null,
     annexB: boolean,
-    audioAsc: Uint8Array | undefined,
   ) {
     this.mp4 = mp4;
     this.info = info;
     this.videoTrackId = videoTrackId;
     this.audioTrackId = audioTrackId;
     this.annexB = annexB;
-    this.audioAsc = audioAsc;
   }
 
   videoChunks(track: number): AsyncIterable<EncodedSample> {
@@ -431,7 +428,7 @@ export const MP4_DEMUXER: DemuxerAdapter = {
     };
 
     const annexB = !description && (kind === "h264" || kind === "hevc");
-    return new Mp4Session(mp4, info, vTrack.id, audioTrackId, annexB, audioAsc);
+    return new Mp4Session(mp4, info, vTrack.id, audioTrackId, annexB);
   },
 };
 

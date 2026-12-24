@@ -297,7 +297,6 @@ describe("transcodeVideo orchestration", () => {
     const encoder = makeEncoder();
     // 使输出为解码序（I P B B）：时间戳回跳一次。
     const ctsSequence = [0, 66_666, 33_333, 99_999];
-    let index = 0;
     encoder.encode = async (frames, picked, hooks) => {
       let emitted = 0;
       for await (const frame of frames) {
